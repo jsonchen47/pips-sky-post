@@ -1,3 +1,9 @@
+# Combat balance follow-up — 0.6.3
+
+Ten consecutive recalls made bosses disproportionately difficult on new and learning cards. Use a shared ten-charge meter, with new +10, learning/relearning +4, regular +1. All-new encounters need one recall per hit, all-learning encounters three, and regular encounters ten. Mixed cards cooperate. Excess charge is discarded after a hit to keep each submitted answer to one hit maximum. Three hits win; missed cards clear only current charge and retain prior hits. New-card misses retain their damage shield.
+
+The HUD describes charge rather than labelling weighted progress as a count of cards. It shows how many recalls of the current category remain and a short “Again resets charge” explanation. The same HUD is checked in five compact layouts. The Settings explanation also corrects a stale 10,000 m alien threshold to 3,000 m. Versioned rules preserve earlier events and partial active combat progress without converting saves.
+
 # Release follow-up — 0.6.2
 
 The space goal was too distant at 10,000 m. Move full space and the alien to 3,000 m, introduce darkening at 1,800 m and stars at 2,200 m, and derive all atmosphere labels from the same content thresholds. The dragon remains a distance encounter at 8,000 m. Replayed old events retain their encounter thresholds, while current reviews use the new threshold without losing flight or active boss progress. The browser walkthrough reaches the new boundary through actual answer buttons and checks all five compact layouts.

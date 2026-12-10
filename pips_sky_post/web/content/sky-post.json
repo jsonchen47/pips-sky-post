@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "id": "sky-post",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "title": "Pip’s Sky Post",
-  "rules_version": 10,
+  "rules_version": 11,
   "license": "MIT",
   "assets": {
     "pip": "assets/pip.svg",
@@ -211,6 +211,11 @@
     "card_factor": {
       "new": 0,
       "learning": 0.75,
+      "review": 1
+    },
+    "recall_charge": {
+      "new": 10,
+      "learning": 4,
       "review": 1
     }
   }

@@ -72,7 +72,7 @@ class CurrentFlight(unittest.TestCase):
   for boss in ('dragon','alien'):
    g=Game(distance=Run(boss=boss))
    for n in range(30):
-    g,e=review(g,3,'new')
+    g,e=review(g,3,'review')
     if n<29:self.assertEqual(g.distance.boss_hits,(n+1)//10)
    self.assertEqual(g.distance.boss,'');self.assertEqual(getattr(g,boss+'_wins'),1);self.assertTrue(getattr(g.distance,boss+'_defeated'))
    self.assertEqual(e['boss_event'],'victory')
@@ -85,7 +85,7 @@ class CurrentFlight(unittest.TestCase):
   self.assertEqual((g.distance.lift,g.distance.streak,g.distance.boss_combo),(55,20,0))
  def test_boss_carries_across_journey_leg(self):
   g=Game(journey=Run(boss='dragon',boss_hits=1,boss_combo=7,level=0,reviews=39))
-  g,e=review(g,3,'new','journey');g,e=review(g,3,'new','journey')
+  g,e=review(g,3,'review','journey');g,e=review(g,3,'review','journey')
   self.assertEqual((g.journey.level,g.journey.boss,g.journey.boss_hits,g.journey.boss_combo),(1,'dragon',1,9))
  def test_grounded_boss_cannot_spend_rockets_on_miss(self):
   g,e=review(Game(distance=Run(lift=1,boss='dragon',boss_hits=2,boss_combo=9)),1,'review')
@@ -106,7 +106,7 @@ class CurrentFlight(unittest.TestCase):
   ledger.reconcile([1,2]);self.assertEqual(ledger.state,final)
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/'profile.json';ledger.save(p);loaded=Ledger.load(p)
-   self.assertEqual(loaded.state,final);self.assertEqual(loaded.events[-1]['rules_version'],10)
+   self.assertEqual(loaded.state,final);self.assertEqual(loaded.events[-1]['rules_version'],11)
  def test_finish_grounded(self):
   g,e=finish_flight(Game(distance=Run(phase='grounded',lift=0,reviews=10,distance=300)))
   self.assertEqual(g.distance.phase,'finished');self.assertTrue(e['finished'])

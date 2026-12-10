@@ -1,3 +1,13 @@
+# Combat balance validation — Pip’s Sky Post 0.6.3
+
+**115 automated tests pass.** Seven new tests cover both bosses and every category: one new recall, three learning/relearning recalls or ten regular recalls per hit; three-hit victories; mixed charge and discarded overflow; equal Hard/Good/Easy rewards; miss resets and practice shields; frozen rules 8–10 retaining one-charge recalls; active encounters across upgrades; save/load and duplicate-safe undo/redo of victories; and charge carried across Journey deliveries. Python/JavaScript parity compares 1,450 consecutive state/effect snapshots, including a new mixed-category combat sequence.
+
+The full browser walkthrough checks both bosses through actual answer buttons, learning charge at 4/8/10, a ten-regular-card hit, a single-new-card victory, stamp undo/redo, misses, launches, rescues, all Journey destinations and five dock sizes. Adding another combat hint initially caused a panel/Pip overlap at 360×300; condensing the counter and compact line spacing fixes that overlap. The targeted layout pass verifies all five sizes with the learning charge hint and rest invitation visible. Native FSRS and SM-2 each use the baseline 12-case / 23-check suite in disposable synthetic profiles. No personal collection is modified.
+
+Evidence: `unit-v6.3.log`, `walkthrough-v6.3.log`, `layout-v6.3.log`, `native-v6.3-fsrs.log`, `native-v6.3-sm2.log`, `current-walkthrough.json`, `current-layout.json`, `gui-fsrs.json`, `gui-sm2.json`, and the rules-11 balance simulation (17 scenarios, 100 trials each). Earlier release findings below retain their historical numbers.
+
+---
+
 # Release validation — Pip’s Sky Post 0.6.2
 
 **108 automated tests pass.** New coverage checks the exact 3,000 m encounter boundary, active bosses and flight preservation, historical rules 8/9 retaining the 10,000 m threshold, and undo across the upgrade. A JavaScript atmosphere test checks 1,800 / 2,200 / 2,800 / 3,000 m boundaries, data-driven labels, dark colours and distance-independent territory selection. Python/JavaScript parity still compares 1,398 consecutive snapshots.

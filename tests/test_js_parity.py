@@ -23,6 +23,9 @@ class PreviewParity(unittest.TestCase):
   events += [dict(type='review',rating=3,card_kind='review',mode='distance',glide_seconds=0) for _ in range(500)]
   events += [dict(type='restart',mode='journey')]
   events += [dict(type='review',rating=3,card_kind='new',mode='journey',glide_seconds=5) for _ in range(220)]
+  events += [dict(type='restart',mode='distance')]
+  events += [dict(type='review',rating=3,card_kind='review',mode='distance',glide_seconds=0) for _ in range(41)]
+  events += [dict(type='review',rating=rating,card_kind=kind,mode='distance',glide_seconds=0) for rating,kind in [(3,'learning'),(3,'learning'),(1,'new'),(3,'review'),(3,'learning'),(3,'new'),(3,'learning'),(3,'learning'),(3,'learning'),(3,'new')]]
   expected=[];game=Game()
   for event in events:
    game,effect=restart_flight(game,event['mode']) if event['type']=='restart' else finish_flight(game) if event['type']=='finish' else review(game,event['rating'],event['card_kind'],event['mode'],glide_seconds=event['glide_seconds'])

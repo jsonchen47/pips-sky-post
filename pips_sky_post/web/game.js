@@ -116,7 +116,7 @@
     $('scene-wrap').style.setProperty('--sky-ink',world.ink);
     $('boss-hud').hidden=!f.boss;
     $('scene-wrap').classList.toggle('has-boss',!!f.boss);
-    if(f.boss){const boss=pack.bosses[f.boss];text('boss-title',boss.name);text('boss-hits',`${f.boss_hits} / ${boss.hits} hits`);text('boss-combo',`${f.boss_combo} / ${boss.combo} recalls · miss resets combo`);$('boss-combo-fill').style.width=(f.boss_combo/boss.combo*100)+'%';}
+    if(f.boss){const boss=pack.bosses[f.boss];text('boss-title',boss.name);text('boss-hits',`${f.boss_hits} / ${boss.hits} hits · ${f.boss_combo} / ${boss.combo} charge`);const charge=pack.bosses.recall_charge[state.card_kind],needed=Math.ceil(Math.max(0,boss.combo-f.boss_combo)/charge);text('boss-combo',`${needed} ${state.card_kind==='learning'?'learning':state.card_kind} recall${needed===1?'':'s'} to hit`);text('boss-rule',`Recall +${charge} · Again resets charge`);$('boss-combo-fill').style.width=(f.boss_combo/boss.combo*100)+'%';}
     text('encounter-stamps',`Dragon stamps: ${state.game?.dragon_wins||0} · Alien stamps: ${state.game?.alien_wins||0}`);
     celebration(f);
     const view=state.view||'flight',enteredRoute=view==='route'&&lastView!=='route';

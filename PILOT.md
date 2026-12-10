@@ -1,3 +1,7 @@
+# Boss tuning — 0.6.3
+
+Both bosses need one new recall, three learning/relearning recalls, or ten regular recalls for a hit, using weighted charge for mixed cards. This is a prototype choice to reflect unfamiliarity. With independent answers and no landings, expected attempts per hit are about 10 at 10% new-card recall, 14 at 50% learning recall, and 13.4 at 95% regular recall. These are mathematical examples, not observed learning rates; real card mixes, clustered misses and landings change the experience. Testers should still rate recall honestly. Compare perceived effort across categories before treating this balance as final.
+
 # Pilot for 10–20 testers
 
 The goal is to learn whether Sky Post makes starting and returning to study more appealing while preserving honest Anki ratings. Current balance values are prototype settings. This build collects no telemetry; use a voluntary tester diary or interview.
@@ -40,9 +44,9 @@ Seeded production-rule simulations used 100 trials per scenario. Each Journey re
 | Regular, 98%, clustered, 4.2 s | 1% | 97 / 99 / 99 / 99% |
 | Regular, 95%, untimed | 0% | 100 / 100 / 100 / 100% |
 
-Version 0.6.2 brings space and the alien encounter down to 3,000 m, with darkening at 1,800 m and stars from 2,200 m. The dragon remains at 8,000 m forward distance. Rocket budgets and card scoring are unchanged from 0.6.1: two Distance rescues; 2/2/1/1 in Journey; regular/red 10 m/s falls and fixed 50/60 m boosts; new-card practice at 0.5 m/s with a 50 m boost and no extra miss/boss damage.
+Version 0.6.3 retains space and the alien encounter down to 3,000 m, with darkening at 1,800 m and stars from 2,200 m. The dragon remains at 8,000 m forward distance. Rocket budgets and card scoring are unchanged from 0.6.1: two Distance rescues; 2/2/1/1 in Journey; regular/red 10 m/s falls and fixed 50/60 m boosts; new-card practice at 0.5 m/s with a 50 m boost and no extra miss/boss damage.
 
-At ten seconds, 10% recall roughly balances new-card height. All-new/all-miss sessions wait on the launchpad and complete no deliveries; they are not airborne survival trials. There is no universal 98% threshold independent of speed and card mix. The earlier alien now affects more fast-climbing runs, so assess whether reaching space sooner feels rewarding and whether its ten-recall combo remains enjoyable. Hard red sessions still frequently lose on later levels. These remain prototype difficulty values for a human pilot.
+At ten seconds, 10% recall roughly balances new-card height. All-new/all-miss sessions wait on the launchpad and complete no deliveries; they are not airborne survival trials. There is no universal 98% threshold independent of speed and card mix. The earlier alien now affects more fast-climbing runs, so assess whether reaching space sooner feels rewarding and whether the category-weighted hit meter feels fair. Hard red sessions still frequently lose on later levels. These remain prototype difficulty values for a human pilot.
 
 The clustered model has a 75% chance of another miss immediately after a miss, with the success-to-miss transition selected for the stated overall rate. These simulations describe prototype behaviour rather than a particular learner. Each scenario uses 100 seeded trials; a flight can survive below its equilibrium rate by using starting height and rescue rockets.
 

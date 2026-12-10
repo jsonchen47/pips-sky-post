@@ -241,7 +241,7 @@ def review(game: Game, rating: int, kind: str, mode: str = 'distance',
             effect.update(boss_event='strike',boss_name=active_boss)
             if run.phase=='flying':effect['message']='New-card shield · combo reset' if rules_version>=9 and kind=='new' else f'{spec["name"]} struck · combo reset'
         else:
-            run.boss_combo+=1
+            run.boss_combo+=bosses.get('recall_charge', {}).get(kind, 1)
             if run.boss_combo>=spec['combo']:
                 run.boss_combo=0;run.boss_hits+=1
                 effect.update(boss_event='hit',boss_name=active_boss,message=f'Hit! {spec["name"]} · {run.boss_hits} / {spec["hits"]}')
@@ -254,7 +254,7 @@ def review(game: Game, rating: int, kind: str, mode: str = 'distance',
         boss='alien' if not run.alien_defeated and run.lift*10>=bosses['alien']['height'] else 'dragon' if not run.dragon_defeated and route>=bosses['dragon']['distance'] else ''
         if boss:
             run.boss=boss;run.boss_combo=run.boss_hits=0
-            effect.update(boss_event='appeared',boss_name=boss,message=f'{bosses[boss]["name"]} ahead · 10 recalls make a hit')
+            effect.update(boss_event='appeared',boss_name=boss,message=(f'{bosses[boss]["name"]} ahead · fill the hit meter' if rules_version>=11 else f'{bosses[boss]["name"]} ahead · 10 recalls make a hit'))
     return state,effect
 
 

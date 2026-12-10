@@ -253,7 +253,7 @@ class JournalTests(unittest.TestCase):
             loaded.save(path);self.assertEqual(Ledger.load(path).state,loaded.state)
             effect=loaded.commit(2,2,3,'review')
             self.assertEqual(loaded.state.distance.lift,80)
-            self.assertEqual(loaded.events[-1]['rules_version'],10)
+            self.assertEqual(loaded.events[-1]['rules_version'],11)
             loaded.reconcile([]);self.assertEqual(loaded.state.distance.lift,75)
 
     def test_v3_save_reconciles_undone_reviews_before_upgrade(self):

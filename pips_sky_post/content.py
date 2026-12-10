@@ -17,10 +17,10 @@ BALANCE, LEVELS, RULES_VERSION = PACK['balance'], PACK['levels'], PACK['rules_ve
 COSMETICS = {item['key']: item['cost'] for item in PACK['cosmetics']}
 
 # Review events retain the balance they were awarded under.
-HISTORICAL_PACKS = {v: json.loads((WEB / f'content/legacy-v{v}.json').read_text(encoding='utf-8')) for v in (4,5,6,7,8,9)}
+HISTORICAL_PACKS = {v: json.loads((WEB / f'content/legacy-v{v}.json').read_text(encoding='utf-8')) for v in (4,5,6,7,8,9,10)}
 BALANCES = {**{v: p['balance'] for v,p in HISTORICAL_PACKS.items()}, RULES_VERSION: BALANCE}
 LEVELS_BY_VERSION = {**{v: p['levels'] for v,p in HISTORICAL_PACKS.items()}, RULES_VERSION: LEVELS}
 
 BOSSES = PACK['bosses']
 
-BOSSES_BY_VERSION = {**{v:HISTORICAL_PACKS[v]['bosses'] for v in (8,9)}, RULES_VERSION:BOSSES}
+BOSSES_BY_VERSION = {**{v:HISTORICAL_PACKS[v]['bosses'] for v in (8,9,10)}, RULES_VERSION:BOSSES}

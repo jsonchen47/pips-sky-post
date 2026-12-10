@@ -72,13 +72,13 @@
   }else{[state,effect]=airborne(state,rating,kind,mode,seconds);run=state[mode];}
   if(active_boss){const spec=bosses[active_boss];
    if(rating===1){run.boss_combo=0;Object.assign(effect,{boss_event:'strike',boss_name:active_boss});if(run.phase==='flying')effect.message=kind==='new'?'New-card shield · combo reset':`${spec.name} struck · combo reset`;}
-   else{run.boss_combo++;if(run.boss_combo>=spec.combo){run.boss_combo=0;run.boss_hits++;Object.assign(effect,{boss_event:'hit',boss_name:active_boss,message:`Hit! ${spec.name} · ${run.boss_hits} / ${spec.hits}`});
+   else{run.boss_combo+=bosses.recall_charge?.[kind]??1;if(run.boss_combo>=spec.combo){run.boss_combo=0;run.boss_hits++;Object.assign(effect,{boss_event:'hit',boss_name:active_boss,message:`Hit! ${spec.name} · ${run.boss_hits} / ${spec.hits}`});
     if(run.boss_hits>=spec.hits){run[active_boss+'_defeated']=true;state[active_boss+'_wins']++;run.boss='';run.boss_hits=0;Object.assign(effect,{boss_event:'victory',message:`${spec.name} defeated! A new stamp for your post`});}
    }}
   }else if(run.phase==='flying'){
    const route=run.distance+(mode==='journey'?[0,2000,4500,7500][run.level]:0);
    const boss=!run.alien_defeated&&run.lift*10>=bosses.alien.height?'alien':!run.dragon_defeated&&route>=bosses.dragon.distance?'dragon':'';
-   if(boss){run.boss=boss;run.boss_combo=run.boss_hits=0;Object.assign(effect,{boss_event:'appeared',boss_name:boss,message:`${bosses[boss].name} ahead · 10 recalls make a hit`});}
+   if(boss){run.boss=boss;run.boss_combo=run.boss_hits=0;Object.assign(effect,{boss_event:'appeared',boss_name:boss,message:`${bosses[boss].name} ahead · fill the hit meter`});}
   }
   return [state,effect];
  }
