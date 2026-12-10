@@ -1,8 +1,8 @@
 # Pip’s Sky Post
 
-A local Anki desktop add-on about a sugar glider carrying lost letters. Version **0.6.1** adds launch and rescue gates, tougher new/red cards, changing territories, space, and dragon/alien encounters.
+A local Anki desktop add-on about a sugar glider carrying lost letters. Version **0.6.2** brings full space and the alien encounter down to 3,000 metres, with a gradual darkening sky and stars on the way up.
 
-![Pip’s Sky Post during a space encounter](docs/screenshots/study-and-space.png)
+![Pip’s Sky Post during a space encounter](docs/screenshots/space-3000.png)
 
 ## Install
 
@@ -10,7 +10,7 @@ Install from [AnkiWeb](https://ankiweb.net/shared/info/1395185067) with code **1
 
 For installation from a file:
 
-1. Download [pips-sky-post-0.6.1.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.6.1/pips-sky-post-0.6.1.ankiaddon).
+1. Download [pips-sky-post-0.6.2.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.6.2/pips-sky-post-0.6.2.ankiaddon).
 2. In Anki choose **Tools → Add-ons → Install from file**, select the package, and restart Anki.
 3. Select a deck. Pip’s resizable sidebar opens on the overview; studying uses Anki’s normal cards and answer buttons. Narrow windows put the game underneath.
 
@@ -59,9 +59,9 @@ Modes preserve separate flights and encounters. Seeds, clothing, letters and sta
 
 ## A larger world and encounters
 
-Forward distance changes the scenery: **Cloud Coast → Lantern Gardens (2,000 m) → Coral Canyons (4,500 m) → Frostwake Isles (7,500 m) → Aurora Reach (11,000 m)**. Journey uses cumulative route offsets. Height independently darkens the atmosphere from 2,500 m; stars appear above 3,500 m, with full space at 10,000 m.
+Forward distance changes the scenery: **Cloud Coast → Lantern Gardens (2,000 m) → Coral Canyons (4,500 m) → Frostwake Isles (7,500 m) → Aurora Reach (11,000 m)**. Journey uses cumulative route offsets. Height independently darkens the atmosphere from 1,800 m; stars appear from 2,200 m, with full space at 3,000 m.
 
-A **Poststorm Dragon** appears after 8,000 m travelled. A **Star Courier Alien** appears at 10,000 m above ground. One encounter runs at a time; space gets priority if both thresholds are crossed together.
+A **Poststorm Dragon** appears after 8,000 m travelled. A **Star Courier Alien** appears at 3,000 m above ground. One encounter runs at a time; space gets priority if both thresholds are crossed together.
 
 Each needs **ten consecutive correct cards per hit and three hits to defeat**. A miss resets only the current ten-card combo; landed hits stay. Its attack costs at least 500 m or 40% of height, scaled to 75% strength for red, subject to the ordinary miss penalty minimum. The new-card shield blocks boss damage while a miss still resets the combat combo. Bubbles cushion 50 m. Grounded misses cannot spend rockets. Surviving Journey encounters carry into the next leg. Each boss can be beaten once per Distance run or Journey tour, awarding a persistent stamp; the next qualifying review can start the other encounter. Start over clears that mode’s active encounter.
 
@@ -73,7 +73,7 @@ Undo/redo replays recorded active glide, pre-answer category, mode and rules ver
 
 During review, Sky Post temporarily suppresses the tested Speed Focus implementation and native auto-advance, restoring them on exit. Saved deck options are unchanged. Other timer add-ons and timers embedded in templates are not integrated.
 
-Saves are local under `user_files/profiles/`, keyed by profile folder path, and do not sync through Anki. Back up that folder to move progress. Renaming/moving a profile creates a separate save. Version-1 and schema-2 migrations preserve backup copies; unreadable saves are kept for repair. Schema 3 and frozen rules 4–8 preserve previous rewards alongside new rules 9. Upgrading caps remaining rockets at two without refilling spent rockets or resetting collections.
+Saves are local under `user_files/profiles/`, keyed by profile folder path, and do not sync through Anki. Back up that folder to move progress. Renaming/moving a profile creates a separate save. Version-1 and schema-2 migrations preserve backup copies; unreadable saves are kept for repair. Schema 3 and frozen rules 4–9 preserve previous rewards alongside new rules 10. Upgrading caps remaining rockets at two without refilling spent rockets or resetting collections.
 
 Artwork is authored editable SVG. Content, territory palettes, sky thresholds and encounters live in `web/content/sky-post.json`. The add-on loads no remote assets or telemetry. See [CONTENT-PACKS.md](CONTENT-PACKS.md), [PILOT.md](PILOT.md), [LICENSING.md](LICENSING.md), [UX-REVIEW.md](UX-REVIEW.md) and [TEST-REPORT.md](TEST-REPORT.md). Release details and listing copy are in [RELEASE-NOTES.md](RELEASE-NOTES.md) and [ANKIWEB-LISTING.html](ANKIWEB-LISTING.html).
 

@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "id": "sky-post",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "title": "Pip’s Sky Post",
-  "rules_version": 9,
+  "rules_version": 10,
   "license": "MIT",
   "assets": {
     "pip": "assets/pip.svg",
@@ -182,10 +182,10 @@
     }
   ],
   "sky": {
-    "darken_start": 2500,
-    "full_space": 10000,
-    "stars_start": 3500,
-    "stars_full": 8000,
+    "darken_start": 1800,
+    "full_space": 3000,
+    "stars_start": 2200,
+    "stars_full": 2800,
     "journey_offsets": [
       0,
       2000,
@@ -202,7 +202,7 @@
     },
     "alien": {
       "name": "Star Courier Alien",
-      "height": 10000,
+      "height": 3000,
       "combo": 10,
       "hits": 3
     },

@@ -1,3 +1,13 @@
+# Release validation — Pip’s Sky Post 0.6.2
+
+**108 automated tests pass.** New coverage checks the exact 3,000 m encounter boundary, active bosses and flight preservation, historical rules 8/9 retaining the 10,000 m threshold, and undo across the upgrade. A JavaScript atmosphere test checks 1,800 / 2,200 / 2,800 / 3,000 m boundaries, data-driven labels, dark colours and distance-independent territory selection. Python/JavaScript parity still compares 1,398 consecutive snapshots.
+
+The full browser walkthrough passes nine grouped scenarios, including reaching the alien at exactly 3,000 m through real answer buttons, both three-hit boss victories, all four Journey deliveries, exact rescues, undo/redo and five dock sizes. FSRS and SM-2 each pass the native 12-case / 23-check suite in disposable synthetic Anki profiles. Screenshots `space-3000.png` and `dragon-encounter.png` come from those sample-card browser interactions. Seventeen seeded balance scenarios use 100 trials each with rules 10.
+
+Current evidence is in `test-results/unit-v6.2.log`, `walkthrough-v6.2.log`, `native-v6.2-fsrs.log`, `native-v6.2-sm2.log`, `balance-v6.2.log`, `current-walkthrough.json`, `gui-fsrs.json`, `gui-sm2.json` and rules-10 `balance-simulation.json`. Earlier release findings and the synthetic-testing limitations follow.
+
+---
+
 # Release validation — Pip’s Sky Post 0.6.1
 
 December 10, 2026. **103 automated tests pass**, including six two-rocket upgrade/replay checks and four new-card practice/historical replay checks, and six cosmetic threshold/upgrade/profile checks, and three manual-to-AnkiWeb save import checks. The Python/JavaScript parity test still compares 1,398 successive snapshots. Frozen rules 8 preserve earlier launch, new-card boost and boss damage; current rules 9 use two rockets and forgiving new-card practice.

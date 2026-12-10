@@ -65,7 +65,7 @@ class CurrentFlight(unittest.TestCase):
   self.assertEqual((g.distance.phase,g.distance.lift,g.distance.rockets,g.distance.boss),('ready',0,2,''))
   self.assertEqual((g.seeds,g.completed_stops,g.dragon_wins,g.alien_wins,g.best_distance),(500,3,2,1,1400))
  def test_dragon_and_alien_thresholds_and_priority(self):
-  for height,distance,boss in [(100,7970,'dragon'),(995,0,'alien'),(995,7970,'alien')]:
+  for height,distance,boss in [(100,7970,'dragon'),(295,0,'alien'),(295,7970,'alien')]:
    g,e=review(Game(distance=Run(lift=height,distance=distance)),3,'review')
    self.assertEqual(g.distance.boss,boss);self.assertEqual(e['boss_event'],'appeared');self.assertEqual(g.distance.boss_combo,0)
  def test_ten_consecutive_recalls_three_hits(self):
@@ -106,7 +106,7 @@ class CurrentFlight(unittest.TestCase):
   ledger.reconcile([1,2]);self.assertEqual(ledger.state,final)
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/'profile.json';ledger.save(p);loaded=Ledger.load(p)
-   self.assertEqual(loaded.state,final);self.assertEqual(loaded.events[-1]['rules_version'],9)
+   self.assertEqual(loaded.state,final);self.assertEqual(loaded.events[-1]['rules_version'],10)
  def test_finish_grounded(self):
   g,e=finish_flight(Game(distance=Run(phase='grounded',lift=0,reviews=10,distance=300)))
   self.assertEqual(g.distance.phase,'finished');self.assertTrue(e['finished'])
@@ -171,3 +171,24 @@ class PracticeBalance(unittest.TestCase):
   self.assertEqual(g.distance.lift,100)
   g.distance.boss='dragon';g,e=review(g,1,'new',rules_version=8)
   self.assertEqual(g.distance.lift,75)
+
+class LowerSpaceThreshold(unittest.TestCase):
+ def test_alien_requires_actual_three_thousand_metres(self):
+  for lift,seconds,expected in [(294,0,''),(295,.001,''),(295,0,'alien')]:
+   g,e=review(Game(distance=Run(lift=lift)),3,'review',glide_seconds=seconds)
+   self.assertEqual(g.distance.boss,expected)
+ def test_prior_rules_keep_their_ten_thousand_metre_encounter(self):
+  for version in (8,9):
+   g,e=review(Game(distance=Run(lift=295)),3,'review',rules_version=version)
+   self.assertEqual(g.distance.boss,'')
+   g,e=review(Game(distance=Run(lift=995)),3,'review',rules_version=version)
+   self.assertEqual(g.distance.boss,'alien')
+ def test_existing_flight_and_rewards_survive_upgrade(self):
+  with tempfile.TemporaryDirectory() as directory:
+   p=Path(directory)/'prior.json';old=Ledger(rules_version=9);old.base.distance=Run(lift=350,peak_lift=350,distance=4000);old.base.seeds=2000;old.save(p)
+   current=Ledger.load(p);self.assertEqual(current.state,old.state)
+   current.commit(1,1,3,'review');self.assertEqual(current.state.distance.boss,'alien');self.assertEqual(current.state.seeds,2010)
+   current.reconcile([]);self.assertEqual(current.state,old.state)
+ def test_active_encounter_is_not_replaced_on_upgrade(self):
+  g,e=review(Game(distance=Run(lift=400,boss='dragon',boss_hits=1,boss_combo=5)),3,'review')
+  self.assertEqual((g.distance.boss,g.distance.boss_hits,g.distance.boss_combo),('dragon',1,6))

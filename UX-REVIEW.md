@@ -1,3 +1,7 @@
+# Release follow-up — 0.6.2
+
+The space goal was too distant at 10,000 m. Move full space and the alien to 3,000 m, introduce darkening at 1,800 m and stars at 2,200 m, and derive all atmosphere labels from the same content thresholds. The dragon remains a distance encounter at 8,000 m. Replayed old events retain their encounter thresholds, while current reviews use the new threshold without losing flight or active boss progress. The browser walkthrough reaches the new boundary through actual answer buttons and checks all five compact layouts.
+
 # Release follow-up — 0.6.1
 
 The rocket budget is now two in Distance and 2/2/1/1 in Journey. New cards are practice rather than a high-accuracy challenge: 0.5 m/s glide, fixed 50 m boost, no extra miss or boss damage. Repeated failures keep the study streak and held bubble. A ten-second session with 90% new misses balances height; 95% misses remain playable in the targeted 200-card check. Red/regular difficulty is retained. Save upgrades cap remaining rockets without refills or lost collections, and historical launches/attacks use their original versioned definitions.
