@@ -6,6 +6,10 @@ A local Anki desktop add-on about a sugar glider carrying lost letters. Version 
 
 ## Install
 
+Install from [AnkiWeb](https://ankiweb.net/shared/info/1395185067) with code **1395185067** using Tools → Add-ons → Get Add-ons, then restart Anki.
+
+For installation from a file:
+
 1. Download [pips-sky-post-0.6.1.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.6.1/pips-sky-post-0.6.1.ankiaddon).
 2. In Anki choose **Tools → Add-ons → Install from file**, select the package, and restart Anki.
 3. Select a deck. Pip’s resizable sidebar opens on the overview; studying uses Anki’s normal cards and answer buttons. Narrow windows put the game underneath.
