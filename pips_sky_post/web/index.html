@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pip's Sky Post</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="sky-post" aria-label="Pip's Sky Post">
+    <header class="masthead">
+      <button class="wordmark" data-action="view" data-value="flight" aria-label="Return to flight">
+        <span class="postmark" aria-hidden="true">✉</span>
+        <span>Pip’s <i>Sky Post</i><small>A LITTLE FURTHER, TOGETHER.</small></span>
+      </button>
+      <span class="seed-bank" title="Lifetime seeds"><span aria-hidden="true">❧</span><b id="seed-count">0</b></span>
+    </header>
+    <nav class="tabs" aria-label="Sky Post views">
+      <button data-action="view" data-value="flight" aria-current="page">Flight</button>
+      <button data-action="view" data-value="route">Route <span id="unread" class="unread" hidden></span></button>
+      <button data-action="view" data-value="wardrobe">Wardrobe</button>
+      <button data-action="view" data-value="settings" class="settings-tab" aria-label="Settings">⚙</button>
+    </nav>
+    <div class="mode-switcher" role="group" aria-label="Game mode"><button data-action="mode" data-value="distance" id="mode-distance" aria-pressed="true">Distance</button><button data-action="mode" data-value="journey" id="mode-journey" aria-pressed="false">Journey</button><button id="finish-button" data-action="finish" disabled>Finish Flight</button><button id="restart-button" data-action="restart" title="Restart this mode; keeps seeds, letters and wardrobe">Start over</button></div>
+    <section id="flight-view" class="view flight-view" aria-label="Current flight">
+      <div class="flight-top">
+        <div class="destination"><span class="eyebrow" id="mode-label">2 ROCKETS · 3 LIVES</span><h1 id="destination-name">A little further.</h1></div>
+        <div class="timer-dial" id="timer-dial" role="timer" aria-label="Time until answer reveal"><span id="seconds">10</span><small id="timer-label">SECONDS</small></div>
+      </div>
+      <div class="flight-numbers"><span><b id="distance">0</b> <small>metres flown</small></span><span class="streak"><span aria-hidden="true">✦</span> <b id="streak">0</b> <small>streak</small></span><span class="rocket-counter" id="rocket-counter" title="Rescue rockets remaining"><i aria-hidden="true"></i><b id="rocket-count">2</b><small>rescues</small></span></div>
+      <div class="scene-wrap" id="scene-wrap"><div id="altimeter" class="altimeter" role="meter" aria-label="Height above ground" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="1000"><span><b id="altitude">1,000</b><small>m above ground</small><small id="altitude-scale">Scale 0–1,000 m</small><small id="ground-warning" hidden></small></span><div class="altitude-track" aria-hidden="true"><i id="altitude-fill"></i></div></div><div id="boss-hud" class="boss-hud" hidden role="status"><b id="boss-title"></b><span id="boss-hits"></span><small id="boss-combo"></small><i><em id="boss-combo-fill"></em></i></div><div id="territory-label" class="territory-label"></div><div id="milestone" class="milestone" role="status" hidden></div><div id="scene" aria-label="Pip gliding between paper islands"></div><div id="shield-label" class="shield-label" hidden>◇ Learning shield</div><div id="celebration" class="celebration" hidden role="status" aria-live="polite"><div id="celebration-pip" class="celebration-pip"></div><div class="celebration-copy"><span class="eyebrow" id="celebration-label">A LITTLE WORTH CELEBRATING</span><h2 id="celebration-title">Great job!</h2><p class="final-score" id="final-score"></p><p id="personal-best"></p><p class="next-flight" id="next-flight">Your next rating starts a new flight.</p></div></div><div class="scene-caption" id="scene-caption">Your next card is a little gust of wind.</div></div>
+      <div class="flight-bottom">
+        <div class="lift-row"><span>Peak</span><div class="lift-track" role="meter" aria-label="Height above ground" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="lift-fill"></i></div><span id="lift-value">100</span></div>
+        <div class="delivery-row"><span id="route-label">0 / 1,000 m to delivery</span><span id="card-count">0 / 25 cards</span></div>
+        <div class="delivery-track"><i id="route-fill"></i></div>
+        <div class="feedback" id="feedback" role="status" aria-live="polite">A small beginning is still a beginning.</div>
+        <div class="rest-note" id="rest-note" hidden><b>A good place to rest.</b><span>You’ve reviewed 25 more cards. Your post is saved.</span><div><button data-action="rest">Rest here</button><button data-action="continue">Keep gliding</button></div></div>
+        <div class="controls"><button id="pause-button" data-action="pause">Ⅱ Pause</button><button id="timer-button" data-action="timer" aria-pressed="true">◷ Timer on</button><button id="more-button" data-action="more" title="Add ten seconds to this question">+10s</button></div>
+        <p class="microcopy" id="microcopy">Take a breath. The answer buttons are still yours.</p>
+      </div>
+    </section>
+    <section id="route-view" class="view scroll-view" aria-label="Route and letters" hidden>
+      <div class="section-heading"><span class="eyebrow">THE LETTERS FIND A WAY</span><h1>A sky to reconnect.</h1><p>One delivery. One lantern. One little gust home.</p><p class="route-hint" id="route-hint">Reach these destinations in Journey mode.</p></div>
+      <div id="route-map" class="route-map"></div>
+      <article class="letter" id="letter"><span class="stamp" aria-hidden="true">PIP’S<br>SKY POST</span><span class="eyebrow" id="letter-from">THE FIRST LETTER</span><h2 id="letter-title">An unusually windy morning</h2><p id="letter-text"></p><button id="letter-next" data-action="view" data-value="flight">Back to flight ↗</button></article>
+      <p class="microcopy">Letters wait for you. Open them whenever you like.</p>
+    </section>
+    <section id="wardrobe-view" class="view scroll-view" aria-label="Wardrobe" hidden>
+      <div class="section-heading"><span class="eyebrow">A FEW THINGS FOR THE JOURNEY</span><h1>Pip’s little wardrobe.</h1><p>Earn seeds through recall. These keepsakes unlock automatically.</p></div>
+      <p id="encounter-stamps" class="encounter-stamps"></p><div id="wardrobe-pip" class="wardrobe-pip"></div><div id="wardrobe-items" class="wardrobe-items"></div>
+      <p class="microcopy">Seeds are yours to keep. Dressing up never spends them.</p>
+    </section>
+    <section id="settings-view" class="view scroll-view" aria-label="Settings" hidden>
+      <div class="section-heading"><span class="eyebrow">MAKE A LITTLE ROOM</span><h1>Your kind of flight.</h1><p>A pace that feels good today.</p></div>
+      <label class="setting"><span><b>Flight countdown</b><small>Reveal the answer when time runs out. You always choose the rating.</small></span><input id="setting-timer" type="checkbox" data-setting="timer"></label>
+      <label class="setting"><span><b>Seconds per question</b><small>More Time adds another ten seconds.</small></span><input id="setting-seconds" type="number" min="3" max="120" value="10" data-setting="seconds"></label>
+      <label class="setting"><span><b>Quiet little sounds</b><small>A soft note for a successful recall.</small></span><input id="setting-sound" type="checkbox" data-setting="sound"></label>
+      <label class="setting"><span><b>Reduced motion</b><small>Keep the paper scenery still and use simple status messages.</small></span><input id="setting-motion" type="checkbox" data-setting="reduced_motion"></label>
+      <div class="rules-note"><h2>Catch the next gust.</h2><p>Regular recalls give a fixed 50 m boost. The glide loses 10 m per second. Five seconds balances the boost; ten seconds leaves you 50 m lower. Your boost starts from your current height.</p><p>Regular misses cost at least 300 m, or 30% of your current height. A bubble softens that dip by 50 m and keeps your streak. Red recalls boost 60 m and glide at 10 m/s; misses cost at least 200 m or 20% of height. New cards are practice: a 50 m boost, a gentle 0.5 m/s glide, and no extra miss penalty, including boss attacks. Their study streak stays intact.</p><p>Your first recall launches Pip. Distance gives you two rescue rockets: three lives including the initial flight. On landing, a correct answer spends one rescue rocket to relaunch. Start over resets this mode; returning to Decks preserves it.</p><p>At 8,000 m travelled, a dragon guards the route. At 10,000 m high, an alien appears. Ten consecutive recalls land a hit; three hits win a stamp. Any miss resets the combo and causes a bigger fall. Hits already landed stay counted.</p><p>There is no height ceiling. Faster recalls can keep climbing. Hard, Good, and Easy earn identical boosts. Audio, typing, dialogs, Pause, and leaving Anki hold the glide.</p></div>
+      <p class="microcopy">Progress stays on this computer, separately for each Anki profile.</p>
+    </section>
+  </main>
+  <script src="./content.js"></script>
+  <script src="./art.js"></script>
+  <script src="./rules.js"></script>
+  <script src="./world.js"></script>
+  <script src="./flight.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>

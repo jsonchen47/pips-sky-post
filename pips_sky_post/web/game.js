@@ -1,0 +1,241 @@
+/* UI adapter. Anki uses Python's journal; the sample preview uses parity-tested rules. */
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id),demo=new URLSearchParams(location.search).get('demo')==='1';
+  let state=null,initialized=false,pack,names,items,letters,lastEffect=0,pose='glide',lastView='flight',selectedLetter=0;
+  let lastMapKey='',lastWardrobeKey='',renderedMode=null,dismissedBatch=0,poseTimeout,journeyTimeout,feedback='Your first little gust is waiting.',soundContext;
+  const format=n=>Number(n).toLocaleString();
+  function text(id,value){const node=$(id);if(node&&node.textContent!==String(value))node.textContent=String(value);}
+  function send(action,value){
+    if(!state)return;
+    if(action==='continue'||action==='rest'){
+      dismissedBatch=Math.floor(state.session_reviews/25);
+      if(action==='continue'&&state.paused||action==='rest'&&!state.paused)send('pause');
+      $('rest-note').hidden=true;return;
+    }
+    if(demo)demoCommand(action,value);
+    else if(typeof pycmd==='function')pycmd('pip:'+JSON.stringify({action,value}));
+  }
+  function chime(){
+    if(!state.settings.sound)return;
+    try{
+      soundContext ||= new (window.AudioContext||window.webkitAudioContext)();
+      if(soundContext.state==='suspended')soundContext.resume();
+      const t=soundContext.currentTime,gain=soundContext.createGain();gain.connect(soundContext.destination);
+      gain.gain.setValueAtTime(.025,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.28);
+      [523.25,659.25].forEach((f,i)=>{const osc=soundContext.createOscillator();osc.type='sine';osc.frequency.value=f;osc.connect(gain);osc.start(t+i*.07);osc.stop(t+.3);});
+    }catch(_){/* Optional audio never affects a review. */}
+  }
+  let milestoneTimeout;
+  function effect(value){
+    if(!value||value.serial===lastEffect)return;
+    $('milestone').hidden=true;clearTimeout(milestoneTimeout);
+    if(value.milestone&&value.mode===state.mode&&state.flight.phase==='flying'){
+      text('milestone',`${format(value.milestone)} m travelled · Look how far you’ve flown!`);$('milestone').hidden=false;
+      milestoneTimeout=setTimeout(()=>$('milestone').hidden=true,2200);
+    }
+    lastEffect=value.serial;pose=value.pose||'glide';feedback=value.message||feedback;
+    if(value.kind==='success'&&!state.settings.reduced_motion&&!state.paused){
+      const scene=$('scene-wrap');scene.classList.remove('paper-journey');void scene.offsetWidth;scene.classList.add('paper-journey');
+      clearTimeout(journeyTimeout);journeyTimeout=setTimeout(()=>scene.classList.remove('paper-journey'),700);
+      chime();
+    }
+    clearTimeout(poseTimeout);poseTimeout=setTimeout(()=>{pose='glide';renderActor();},value.rocket_used||value.first_launch?1500:850);
+  }
+  function renderActor(){if(state&&initialized)SkyFlight.update(state,pose);}
+  function celebration(f){
+    const ended=['finished','level_clear','journey_clear','defeat'].includes(f.phase);$('celebration').hidden=!ended;
+    $('scene-wrap').classList.toggle('has-celebration',ended);
+    $('flight-view').classList.toggle('is-ended',ended);
+    if(!ended)return;
+    let title='Great job!',score=`${format(f.distance)} m`,note='Your next rating starts a new flight.';
+    if(state.mode==='journey'){
+      title=f.phase==='defeat'?'Good effort!':f.phase==='journey_clear'?'Journey complete!':'Delivered!';
+      score=f.phase==='defeat'?`${format(f.distance)} m flown`:pack.levels[f.level].name;
+      note=f.phase==='defeat'?'Your next rating retries this delivery.':f.phase==='journey_clear'?'Your next rating starts a fresh tour.':'Your next rating starts the next delivery.';
+    }
+    text('celebration-title',title);text('final-score',score);text('next-flight',note);
+    text('personal-best',state.mode==='distance'?(f.new_best?'A new personal best!':`Personal best · ${format(state.best_distance)} m`):f.phase==='defeat'?'Your seeds and earlier letters are safe.':'A letter is waiting in Route.');
+    $('celebration').classList.toggle('is-retry',f.phase==='defeat');
+  }
+  function update(value){
+    if(!initialized){state=value;return;}
+    const switched=renderedMode!==null&&renderedMode!==value.mode;
+    renderedMode=value.mode;
+    if(switched)$('milestone').hidden=true;
+    state=value;effect(value.effect);
+    const f=state.flight,journey=state.mode==='journey',level=pack.levels[f.level],completed=state.completed_stops;
+    if(switched)feedback=journey?`Journey resumed · ${f.reviews} / ${level.reviews} cards`:`Distance resumed · ${format(f.distance)} m`;
+    $('sky-post').className=(state.settings.reduced_motion?'reduced-motion ':'')+(state.equipped||[]).map(k=>'wear-'+k).join(' ');
+    for(const mode of ['distance','journey'])$('mode-'+mode).setAttribute('aria-pressed',state.mode===mode);
+    $('finish-button').hidden=journey;$('finish-button').disabled=journey||!['flying','grounded'].includes(f.phase)||f.reviews===0;
+    text('mode-label',journey?`DELIVERY ${f.level+1} OF 4`:'2 ROCKETS · 3 LIVES');
+    text('destination-name',journey?level.name:SkyWorld.at(SkyWorld.route(state)).name);
+    text('seed-count',format(state.seeds));text('distance',format(f.distance));text('streak',f.streak);text('rocket-count',f.rockets);
+    $('rocket-counter').setAttribute('aria-label',`${f.rockets} rescue rockets remaining; recall to relaunch`);
+    const frame=SkyRules.project(f,state.card_kind,f.phase==='flying'?(state.glide_seconds||0):0);
+    const height=Math.ceil(frame.lift*10),peak=Math.max(f.peak_lift??100,f.lift)*10;
+    const scale=Math.max(1000,Math.ceil(peak/1000)*1000);
+    text('altitude',format(height));$('altimeter').setAttribute('aria-valuenow',height);
+    $('altimeter').setAttribute('aria-valuemax',scale);
+    $('altimeter').setAttribute('aria-valuetext',`${height} metres above ground`);
+    text('altitude-scale',`Scale 0–${format(scale)} m`);
+    const critical=f.phase==='flying'&&frame.raw_penalty>0&&frame.miss_penalty>=frame.lift;
+    $('ground-warning').hidden=!critical&&height>0;
+    text('ground-warning',height===0?'Recall to launch':f.rockets>0?'Next miss: rescue':'Next miss: landing');
+    $('altimeter').classList.toggle('low-altitude',height<=200||critical);
+    $('altitude-fill').style.transform=`scaleY(${height/scale})`;
+    text('lift-value',`${format(Math.round(peak))} m`);$('lift-fill').style.width=(height/scale*100)+'%';
+    const meter=$('lift-fill').parentElement;meter.setAttribute('aria-valuemax',scale);meter.setAttribute('aria-valuenow',height);
+    const timerOn=state.settings.timer,seconds=Math.ceil(Math.max(0,state.remaining));
+    text('seconds',timerOn?(state.timed_out?'↟':seconds):'∞');
+    text('timer-label',state.overview?'READY':['finished','defeat','level_clear','journey_clear'].includes(f.phase)?'RESTING':!timerOn?'UNTIMED':state.side!=='question'?'HOVERING':state.blocked?'WAITING':'SECONDS');
+    $('timer-dial').classList.toggle('untimed',!timerOn);
+    $('timer-dial').style.setProperty('--progress',(timerOn?(1-state.descent_progress)*100:100)+'%');
+    $('timer-dial').setAttribute('aria-label',timerOn?`${seconds} seconds remaining; ${state.side==='question'?'question':'answer revealed'}`:'Untimed flight');
+    text('pause-button',state.paused?'▶ Resume':'Ⅱ Pause');text('timer-button',timerOn?'◷ Timer on':'◷ Untimed');
+    $('pause-button').setAttribute('aria-pressed',state.paused);$('timer-button').setAttribute('aria-pressed',timerOn);
+    $('more-button').disabled=state.side!=='question'||!timerOn;
+    $('shield-label').hidden=state.card_kind==='review'&&!f.bubble;
+    text('shield-label',f.bubble?'◇ Bubble · softer next dip':state.card_kind==='new'?'◇ New · practice shield':'◇ Learning · softer misses');
+    text('route-label',journey?`${f.reviews} / ${level.reviews} cards to delivery`:state.best_distance?`Personal best · ${format(state.best_distance)} m`:'Your first distance score');
+    text('card-count',`${f.reviews} cards`);
+    $('route-fill').style.width=(journey?Math.min(1,f.reviews/level.reviews):state.best_distance?Math.min(1,f.distance/state.best_distance):f.reviews%25/25)*100+'%';
+    const batch=Math.floor((state.session_reviews||0)/25);
+    $('rest-note').hidden=!(batch>dismissedBatch);
+    text('feedback',feedback);
+    text('scene-caption',state.paused?'A little pause. Your reviews still count.':state.blocked&&state.side==='question'?state.blocked+'.':state.side!=='question'?(state.timed_out?'A leaf catches Pip. You still choose the rating.':'Hovering while you check your answer.'):state.card_kind==='new'?'New cards: gentle glide; your shield covers misses.':!timerOn?'The sky can wait while you think.':'A recall brings the next upward gust.');
+    text('microcopy',state.paused?'Paused flight. Rate normally; rewards stay saved.':'Hard, Good and Easy earn the same reward.');
+    if(state.overview)text('scene-caption','Your flight is saved. Start studying when you’re ready.');
+    if(['ready','grounded'].includes(f.phase)){
+      text('scene-caption',f.phase==='ready'?'Pip is ready. Recall a card to launch.':'Jetpack equipped. Recall a card to use one rocket.');
+      if(!state.effect)text('feedback','Your first recall launches Pip.');
+    }
+    const world=SkyWorld.palette(SkyWorld.route(state),height);
+    text('territory-label',`${world.name} · ${world.zone}`);
+    $('scene-wrap').style.setProperty('--sky-ink',world.ink);
+    $('boss-hud').hidden=!f.boss;
+    $('scene-wrap').classList.toggle('has-boss',!!f.boss);
+    if(f.boss){const boss=pack.bosses[f.boss];text('boss-title',boss.name);text('boss-hits',`${f.boss_hits} / ${boss.hits} hits`);text('boss-combo',`${f.boss_combo} / ${boss.combo} recalls · miss resets combo`);$('boss-combo-fill').style.width=(f.boss_combo/boss.combo*100)+'%';}
+    text('encounter-stamps',`Dragon stamps: ${state.game?.dragon_wins||0} · Alien stamps: ${state.game?.alien_wins||0}`);
+    celebration(f);
+    const view=state.view||'flight',enteredRoute=view==='route'&&lastView!=='route';
+    if(enteredRoute){const waiting=Array.from({length:completed+1},(_,i)=>i).filter(i=>!state.letters_read.includes(i));if(waiting.length)selectedLetter=waiting[waiting.length-1];}
+    lastView=view;
+    for(const key of ['flight','route','wardrobe','settings'])$(key+'-view').hidden=key!==view;
+    for(const tab of document.querySelectorAll('.tabs button')){if(tab.dataset.value===view)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current');}
+    $('unread').hidden=!Array.from({length:completed+1},(_,i)=>i).some(i=>!state.letters_read.includes(i));
+    text('route-hint',journey?'Every rated card carries the letter closer.':'Deliver these letters in Journey mode. Switch modes above whenever you like.');
+    renderActor();
+    if(view==='route')renderRoute();
+    if(enteredRoute)setTimeout(()=>{if(state.view==='route'&&!state.letters_read.includes(selectedLetter))send('letter',selectedLetter);},0);
+    if(view==='wardrobe')renderWardrobe();
+    if(view==='settings'){
+      for(const [id,key] of [['setting-timer','timer'],['setting-sound','sound'],['setting-motion','reduced_motion']])$(id).checked=state.settings[key];
+      if(document.activeElement!==$('setting-seconds'))$('setting-seconds').value=state.settings.seconds;
+    }
+  }
+  function renderRoute(){
+    const completed=state.completed_stops,current=state.mode==='journey'?state.flight.level+1:completed,key=[completed,current,state.letters_read.join(',')].join(':');
+    if(key!==lastMapKey){
+      lastMapKey=key;
+      $('route-map').innerHTML=names.map((name,i)=>`<button class="route-stop ${i>completed?'locked':i===current?'current':''}" data-letter="${i}" ${i>completed?'disabled':''}>${SkyArt.islandSvg(i)}<span><span class="stop-title">${name}</span><small>${i===0?'THE FIRST LETTER':`${pack.levels[i-1].reviews} CARDS · ${pack.levels[i-1].rockets} RESCUES`}</small></span><span class="stop-seal">${i>completed?'⌑':state.letters_read.includes(i)?'✓':'✉'}</span></button>`).join('');
+      selectedLetter=Math.min(selectedLetter,completed);
+    }
+    showLetter(selectedLetter);
+  }
+  function showLetter(index){const letter=letters[index];if(!letter)return;selectedLetter=index;text('letter-from',letter.from);text('letter-title',letter.title);text('letter-text',letter.text);}
+  function renderWardrobe(){
+    const key=state.unlocked.join(',')+':'+state.equipped.join(',');if(key===lastWardrobeKey)return;lastWardrobeKey=key;
+    $('wardrobe-pip').innerHTML=SkyArt.pipSvg();
+    $('wardrobe-items').innerHTML=items.map(item=>{const unlocked=state.unlocked.includes(item.key),equipped=state.equipped.includes(item.key);return `<button class="wardrobe-item" data-action="equip" data-value="${item.key}" ${!unlocked?'disabled':''}>${SkyArt.cosmetic(item.key)}<span><h2>${item.name}</h2><p>${item.detail}<br>${format(item.cost)} lifetime seeds</p></span><span class="equip-state">${!unlocked?'Locked':equipped?'Wearing ✓':'Wear'}</span></button>`;}).join('');
+  }
+  async function init(){
+    try{
+      await Promise.all([SkyContent.ready,SkyArt.ready]);pack=SkyContent.data;items=pack.cosmetics;letters=pack.letters;names=['Home',...pack.levels.map(l=>l.name)];
+      $('scene').innerHTML=SkyArt.scene();$('celebration-pip').innerHTML=SkyArt.pipSvg();initialized=true;
+      document.addEventListener('click',e=>{
+        const letter=e.target.closest('[data-letter]');if(letter&&!letter.disabled){const n=Number(letter.dataset.letter);showLetter(n);send('letter',n);return;}
+        const button=e.target.closest('button[data-action]');if(button&&!button.disabled)send(button.dataset.action,button.dataset.value);
+      });
+      document.addEventListener('change',e=>{
+        const key=e.target.dataset.setting;if(!key)return;
+        const value=e.target.type==='checkbox'?e.target.checked:Number(e.target.value);
+        if(key==='seconds'&&(!Number.isInteger(value)||value<3||value>120)){e.target.value=state.settings.seconds;return;}
+        send('settings',{[key]:value});
+      });
+      if(demo)startDemo();else{if(state)update(state);let attempts=0;const ready=setInterval(()=>{if(typeof pycmd==='function'){clearInterval(ready);send('ready');}else if(++attempts>100)clearInterval(ready);},50);}
+    }catch(error){$('scene').textContent='The sky could not load. Your Anki cards are still available.';console.error(error);}
+  }
+  // Sample-card adapter. The add-on itself never accepts demo messages.
+  let journal,ui,nextId=1,nextEffect=1,lastTick=performance.now(),redoIds=[];
+  function replay(){
+    let game=SkyRules.initial();
+    const active=new Set(journal.filter(e=>e.type==='review'&&e.active).map(e=>e.id));
+    for(const event of journal){
+      if(event.type==='review'&&event.active)game=SkyRules.review(game,event.rating,event.card_kind,event.mode,event.glide_seconds||0)[0];
+      if(event.type==='restart')game=SkyRules.restart(game,event.mode)[0];
+      if(event.type==='finish'&&(event.anchor===null||active.has(event.anchor)))game=SkyRules.finish(game)[0];
+    }
+    return game;
+  }
+  function demoPublish(){
+    ui.game=replay();ui.flight=ui.game[ui.mode];ui.settings.mode=ui.mode;
+    ui.seeds=ui.game.seeds;ui.best_distance=ui.game.best_distance;ui.completed_stops=ui.game.completed_stops;
+    ui.unlocked=items.filter(i=>ui.seeds>=i.cost).map(i=>i.key);ui.session_reviews=ui.game.reviews;update(ui);
+    parent.postMessage({type:'pip-demo-history',canUndo:journal.some(e=>e.type==='review'&&e.active),canRedo:redoIds.length>0},location.origin);
+  }
+  function startDemo(){
+    journal=[];ui={mode:'distance',settings:{enabled:true,timer:true,seconds:10,sound:false,reduced_motion:false,mode:'distance'},equipped:[],letters_read:[],active:true,side:'question',card_kind:'new',paused:false,view:'flight',remaining:10,timer_total:10,descent_progress:0,glide_seconds:0,card_token:1,timed_out:false,blocked:'',effect:null};
+    window.addEventListener('message',e=>{
+      if(e.origin!==location.origin||e.source!==parent)return;const d=e.data;
+      if(d?.type==='pip-demo-card'){if(ui.card_kind!==d.card_kind){ui.glide_seconds=0;ui.remaining=ui.settings.seconds;ui.timed_out=false;ui.side=d.side||'question';}ui.card_kind=d.card_kind;demoPublish();}
+      if(d?.type==='pip-demo-reveal'){ui.side='answer';demoPublish();}
+      if(d?.type==='pip-demo-answer'&&ui.side==='answer'&&[1,2,3,4].includes(d.rating)){
+        const [,outcome]=SkyRules.review(replay(),d.rating,d.card_kind,ui.mode,Math.round(ui.glide_seconds*1000)/1000);
+        journal.push({type:'review',id:nextId++,cid:d.cid,rating:d.rating,card_kind:d.card_kind,mode:ui.mode,glide_seconds:Math.round(ui.glide_seconds*1000)/1000,active:true});redoIds=[];
+        ui.effect={...outcome,serial:nextEffect++};ui.side='question';ui.remaining=ui.settings.seconds;ui.timer_total=ui.settings.seconds;ui.descent_progress=0;ui.glide_seconds=0;ui.timed_out=false;ui.card_token++;
+        demoPublish();parent.postMessage({type:'pip-demo-next'},location.origin);
+      }
+      if(d?.type==='pip-demo-undo'){
+        const event=[...journal].reverse().find(e=>e.type==='review'&&e.active);
+        if(event){event.active=false;redoIds.push(event.id);ui.effect={serial:nextEffect++,pose:'glide',message:'Flight updated to match your reviews'};ui.side='answer';ui.descent_progress=0;ui.glide_seconds=0;demoPublish();parent.postMessage({type:'pip-demo-undo-done',index:event.cid-1},location.origin);}
+      }
+      if(d?.type==='pip-demo-redo'){
+        const id=redoIds.pop(),event=journal.find(e=>e.type==='review'&&e.id===id);
+        if(event){event.active=true;ui.effect={serial:nextEffect++,pose:'glide',message:'Flight restored'};ui.side='question';ui.remaining=ui.settings.seconds;ui.descent_progress=0;ui.glide_seconds=0;ui.timed_out=false;ui.card_token++;demoPublish();parent.postMessage({type:'pip-demo-redo-done',index:event.cid},location.origin);}
+      }
+    });
+    demoPublish();parent.postMessage({type:'pip-demo-ready'},location.origin);
+    setInterval(()=>{
+      const now=performance.now(),elapsed=(now-lastTick)/1000;lastTick=now;
+      if(ui.side==='question'&&ui.settings.timer&&!ui.paused&&ui.view==='flight'&&['flying','ready','grounded'].includes(ui.flight.phase)&&!document.hidden&&elapsed<1){
+        const spent=Math.min(elapsed,ui.remaining);ui.glide_seconds+=spent;
+        ui.descent_progress=Math.min(1,ui.descent_progress+(1-ui.descent_progress)*Math.min(1,elapsed/Math.max(.00001,ui.remaining)));
+        ui.remaining=Math.max(0,ui.remaining-spent);
+        if(ui.remaining===0){ui.side='answer';ui.timed_out=true;parent.postMessage({type:'pip-demo-timeout'},location.origin);}
+      }
+      // Avoid replaying the entire preview journal for a timer tick.
+      update(ui);
+    },100);
+  }
+  function demoCommand(action,value){
+    if(action==='pause')ui.paused=!ui.paused;
+    if(action==='mode'&&['distance','journey'].includes(value)){ui.mode=value;ui.view='flight';}
+    if(action==='view')ui.view=value;
+    if(action==='timer')ui.settings.timer=!ui.settings.timer;
+    if(action==='more'&&ui.side==='question'){ui.remaining+=10;ui.timer_total=Math.max(ui.timer_total,ui.remaining);}
+    if(action==='settings'){Object.assign(ui.settings,value);if(value.seconds&&ui.side==='question'){ui.remaining=value.seconds;ui.timer_total=Math.max(ui.timer_total,value.seconds);}}
+    if(action==='equip'&&ui.unlocked.includes(value)){const i=ui.equipped.indexOf(value);if(i<0)ui.equipped.push(value);else ui.equipped.splice(i,1);}
+    if(action==='letter'&&!ui.letters_read.includes(value))ui.letters_read.push(value);
+    if(action==='restart'){const [,outcome]=SkyRules.restart(replay(),ui.mode);journal.push({type:'restart',mode:ui.mode});ui.glide_seconds=ui.descent_progress=0;ui.view='flight';ui.effect={...outcome,serial:nextEffect++};}
+    if(action==='finish'&&ui.mode==='distance'){
+      const [,outcome]=SkyRules.finish(replay());
+      if(outcome){ui.glide_seconds=ui.descent_progress=0;const anchor=[...journal].reverse().find(e=>e.type==='review'&&e.active&&e.mode==='distance')?.id??null;journal.push({type:'finish',anchor});ui.view='flight';ui.effect={...outcome,serial:nextEffect++};}
+    }
+    demoPublish();
+    if(['pause','more','timer','mode','finish','restart'].includes(action)||action==='view'&&value==='flight')parent.postMessage({type:'pip-demo-focus'},location.origin);
+  }
+  window.SkyPost={update,send,getState:()=>state};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();

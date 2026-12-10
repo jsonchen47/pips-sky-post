@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "id": "sky-post",
+  "version": "1.4.0",
+  "title": "Pip’s Sky Post",
+  "rules_version": 8,
+  "license": "MIT",
+  "assets": {
+    "pip": "assets/pip.svg",
+    "islands": [
+      "assets/island-0.svg",
+      "assets/island-1.svg",
+      "assets/island-2.svg",
+      "assets/island-3.svg",
+      "assets/island-4.svg"
+    ],
+    "cosmetics": {
+      "acorn": "assets/acorn.svg",
+      "satchel": "assets/satchel.svg",
+      "night": "assets/night.svg"
+    },
+    "territories": "assets/territories.svg",
+    "encounters": "assets/encounters.svg"
+  },
+  "levels": [
+    {
+      "id": "lantern",
+      "name": "Lantern Village",
+      "reviews": 40,
+      "rockets": 3
+    },
+    {
+      "id": "windmill",
+      "name": "Windmill Ridge",
+      "reviews": 50,
+      "rockets": 2
+    },
+    {
+      "id": "observatory",
+      "name": "Star Observatory",
+      "reviews": 60,
+      "rockets": 1
+    },
+    {
+      "id": "post-office",
+      "name": "Old Post Office",
+      "reviews": 70,
+      "rockets": 1
+    }
+  ],
+  "letters": [
+    {
+      "from": "A NOTE FROM THE POSTMASTER",
+      "title": "An unusually windy morning",
+      "text": "Dear Pip,\n\nThe storm has muddled the mail, and the wind lanterns have gone quiet. There are letters out there with nowhere to land.\n\nTake the little satchel. Follow the first breeze. Someone is waiting to hear from someone.\n\nYou don’t have to reach everyone today.\n\nWith a pocketful of seeds,\nThe Postmaster"
+    },
+    {
+      "from": "DELIVERED TO LANTERN VILLAGE",
+      "title": "A light in the window",
+      "text": "The baker unfolds a letter dusted with flour. It is her brother’s recipe for cloud buns, finally home after the storm.\n\nShe laughs, lights the village lantern, and tucks a warm bun into Pip’s satchel. Beyond the rooftops, a new breeze wakes.\n\n‘If you pass the windmills,’ she says, ‘tell them we’re baking again.’"
+    },
+    {
+      "from": "DELIVERED TO WINDMILL RIDGE",
+      "title": "The wind remembers",
+      "text": "An old mole has been waiting beside a very still windmill. Pip’s letter contains a drawing from his grandchildren: three lopsided windmills and one enormous sun.\n\nHe pins it above the door. The lantern flickers; the sails begin to turn.\n\n‘The observatory needs a breeze,’ he says. ‘And perhaps a cloud bun.’"
+    },
+    {
+      "from": "DELIVERED TO STAR OBSERVATORY",
+      "title": "A way through the blue",
+      "text": "The astronomer’s letter is an invitation to come home for supper. She has been so busy finding lost stars that she forgot someone might be looking for her.\n\nShe lights the highest lantern. A ribbon of wind curls toward the Old Post Office.\n\n‘There’s one last envelope,’ she whispers. ‘I think it’s for you.’"
+    },
+    {
+      "from": "DELIVERED TO PIP",
+      "title": "You brought us a little closer",
+      "text": "Dear Pip,\n\nThere are cloud buns cooling in the village. The windmills are turning. Someone at the observatory is coming home for supper.\n\nYou carried more than letters. You gave us little reasons to open our doors again.\n\nThere will be more post tomorrow. For now, come sit with us.\n\nWith love,\nEveryone along the way"
+    }
+  ],
+  "balance": {
+    "initial_lift": 100,
+    "max_lift": null,
+    "distance_rockets": 3,
+    "base_metres": 20,
+    "tailwind_metres": 100,
+    "cards": {
+      "new": {
+        "boost": 7,
+        "penalty": 12,
+        "bonus": 20,
+        "seeds": 20,
+        "glide_per_second": 1,
+        "penalty_fraction": 0.12
+      },
+      "learning": {
+        "boost": 6,
+        "penalty": 20,
+        "bonus": 15,
+        "seeds": 15,
+        "glide_per_second": 1,
+        "penalty_fraction": 0.2
+      },
+      "review": {
+        "boost": 5,
+        "penalty": 30,
+        "bonus": 10,
+        "seeds": 10,
+        "glide_per_second": 1,
+        "penalty_fraction": 0.3
+      }
+    },
+    "bubble_absorb": 5
+  },
+  "cosmetics": [
+    {
+      "key": "acorn",
+      "name": "Acorn helmet",
+      "cost": 100,
+      "detail": "For particularly adventurous breezes."
+    },
+    {
+      "key": "satchel",
+      "name": "Eucalyptus satchel",
+      "cost": 250,
+      "detail": "Room for a letter and a cloud bun."
+    },
+    {
+      "key": "night",
+      "name": "Night cape",
+      "cost": 500,
+      "detail": "A little star to carry with you."
+    }
+  ],
+  "territories": [
+    {
+      "id": "coast",
+      "name": "Cloud Coast",
+      "start": 0,
+      "top": "#bed4d1",
+      "bottom": "#dce5d4",
+      "terrain": "#56877a",
+      "ground": "#56877a",
+      "accent": "#d6ac4a"
+    },
+    {
+      "id": "gardens",
+      "name": "Lantern Gardens",
+      "start": 2000,
+      "top": "#b6d8c5",
+      "bottom": "#e7e5bb",
+      "terrain": "#56846d",
+      "ground": "#577e61",
+      "accent": "#d6ac4a"
+    },
+    {
+      "id": "coral",
+      "name": "Coral Canyons",
+      "start": 4500,
+      "top": "#dcb9ac",
+      "bottom": "#f0d8b6",
+      "terrain": "#b77566",
+      "ground": "#a96657",
+      "accent": "#e3bb69"
+    },
+    {
+      "id": "frost",
+      "name": "Frostwake Isles",
+      "start": 7500,
+      "top": "#abcbdc",
+      "bottom": "#e5eeeb",
+      "terrain": "#7c9eaf",
+      "ground": "#799eaa",
+      "accent": "#f4ebd8"
+    },
+    {
+      "id": "aurora",
+      "name": "Aurora Reach",
+      "start": 11000,
+      "top": "#617fa2",
+      "bottom": "#a7cbc4",
+      "terrain": "#557d87",
+      "ground": "#446c7c",
+      "accent": "#b7d9b6"
+    }
+  ],
+  "sky": {
+    "darken_start": 2500,
+    "full_space": 10000,
+    "stars_start": 3500,
+    "stars_full": 8000,
+    "journey_offsets": [
+      0,
+      2000,
+      4500,
+      7500
+    ]
+  },
+  "bosses": {
+    "dragon": {
+      "name": "Poststorm Dragon",
+      "distance": 8000,
+      "combo": 10,
+      "hits": 3
+    },
+    "alien": {
+      "name": "Star Courier Alien",
+      "height": 10000,
+      "combo": 10,
+      "hits": 3
+    },
+    "strike_lift": 50,
+    "strike_fraction": 0.4,
+    "card_factor": {
+      "new": 0.5,
+      "learning": 0.75,
+      "review": 1
+    }
+  }
+}

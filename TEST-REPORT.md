@@ -1,0 +1,64 @@
+# Release validation — Pip’s Sky Post 0.6.1
+
+December 10, 2026. **103 automated tests pass**, including six two-rocket upgrade/replay checks and four new-card practice/historical replay checks, and six cosmetic threshold/upgrade/profile checks, and three manual-to-AnkiWeb save import checks. The Python/JavaScript parity test still compares 1,398 successive snapshots. Frozen rules 8 preserve earlier launch, new-card boost and boss damage; current rules 9 use two rockets and forgiving new-card practice.
+
+**Native FSRS and SM-2 both pass again**, each with 12 baseline cases and 23 acceptance checks from the packaged current add-on in disposable synthetic profiles. The updated full browser walkthrough passes nine grouped scenarios, including exact accounting for two rescues / three lives, final landing, undo/redo, all deliveries, both bosses and five layouts. A targeted three-check real-time new-card walkthrough then verifies a ten-second miss costs only 5 m, a recall adds exactly 50 m from current height, and undo/redo restores those events. No JavaScript execution errors were observed.
+
+Seventeen balance scenarios use 100 seeded trials each. Ten-second new-card sessions with 90% and 95% misses spend no rescue rockets within the 200-card horizon. At 90% missed, mean final height is about 997 m; at 95% missed, about 542 m. These are prototype simulations, not a human learning study.
+
+Current evidence: `test-results/unit-v6.1.log`, `walkthrough-v6.1.log`, `current-walkthrough.json`, `practice-v6.1.json`, `practice-v6.1.png`, `native-v6.1-fsrs.log`, `native-v6.1-sm2.log`, `gui-fsrs.json`, `gui-sm2.json` and rules-9 `balance-simulation.json`. The detailed previous-release findings and validation limits follow; its numbers describe version 0.6.0.
+
+---
+
+# Validation — Pip’s Sky Post 0.6.0
+
+December 10, 2026, macOS, Anki 25.09.4, Python 3.13 / PyQt6 and Chromium. All study cards and profiles were synthetic; the personal Anki collection was not modified.
+
+## Rules and replay
+
+**84 automated tests pass.** The suite includes 20 current launch/encounter/balance tests, retained historical rule-7 checks, migration/journal tests, older rules, countdown and timer compatibility. Python/JavaScript parity compares **1,398 successive state/effect snapshots**, including both bosses, all Journey deliveries, restarts, finishes, random card mixes and millisecond glide durations.
+
+Current assertions cover 50/60/70 m boosts from the glided height, harder new/red penalties, five-second regular neutrality, height scaling, equal Hard/Good/Easy rewards, waiting on initial misses, free first launch, grounded misses spending nothing, correct rescue spending one charge, exactly three rescue charges before loss, correct ratings at the floor, final-card delivery precedence, independent modes, uncapped height, encounters at both thresholds, alien priority, ten-card hit combos, three-hit wins, scaled attacks, partial bubbles, preserved hits on a miss, carry across Journey legs, victory deduplication, restart preservation, profile save/reload and undo/redo.
+
+Historical rules 4–7 retain their rewards. Invalid times cannot append reviews; unreadable saves are preserved. Earlier UI scripts now live under `tests/legacy_ui/` as historical references; they describe the prior prototype, not the current rules.
+
+## Native Anki
+
+**FSRS and SM-2 both pass**, each with 12 baseline card cases and 23 acceptance checks using the packaged add-on in a disposable temporary profile. New, learning, relearning, established review, all rating buttons, cloze, image, audio and typed-answer cards are exercised. Expected outcomes use the active glide duration observed at actual submission.
+
+Native checks verify the launchpad sidebar on deck overview; flight preservation when returning to the main deck screen; normal answer buttons; undo/redo; profile save reload; Pause/More Time; typing/audio/focus/dialog holds; Speed Focus and native auto-advance suppression/restoration; timeout revealing once without grading; manual recall after timeout; bottom docking; Route/Wardrobe/Settings; voluntary finishes and best-score rollback; separate modes; next-rating restart; final landing; last-card Journey wins; and archive installation preserving save bytes. Installed Speed Focus source is copied only into the disposable QA environment.
+
+## UI and rendering
+
+The current full walkthrough uses actual card buttons through launch, repeated misses, rescues, loss, manual finish, Start over, all four Journey deliveries, final letter, earned wardrobe, alien, dragon, combo-breaking attacks and both victories. Real timed glides of three/five/ten seconds end at **1,020 / 1,000 / 950 m** after a regular recall from 1,000 m. Timeout leaves grading manual.
+
+Scenery fixtures exercise all five territories and space independently of gameplay progression. Screenshots are inspected in addition to rectangle/clipping assertions. Five standalone dock sizes are **420×850, 350×650, 594×300, 360×300 and 900×300**. Layout checks include character bounds, controls, horizontal overflow, boss/altimeter separation, and combat visibility. Reduced motion keeps numeric height and feedback accurate. The UI walkthrough records nine grouped acceptance scenarios and no JavaScript execution errors. A subsequent targeted two-scenario pass rechecks all territories and all five sizes with the rest invitation visible after the compact footer fix; it also asserts that the invitation never covers the controls.
+
+The rendering diagnostic submits 20 ratings and records local click-to-state latency, long tasks, and idle/paused scene mutations in `test-results/performance.json`. It is a local diagnostic, not a hardware benchmark. Animations do not gate the next card.
+
+## Balance and evidence
+
+Fifteen production-rule scenarios use **100 seeded trials each**. Distance stops after 200 ratings or a finished run; Journey levels are independent first attempts. Waiting phases continue rather than being misclassified as defeats. All-new/all-miss sessions remain on the launchpad and complete no deliveries. Harder red sessions commonly exhaust rescues; later levels are particularly demanding. Perfect five-second regular recalls hold altitude; perfect ten-second recalls eventually exhaust three rockets. See [PILOT.md](PILOT.md) for the generated results and interpretation.
+
+Current evidence is under `test-results/`:
+
+| Artifact | Evidence |
+| --- | --- |
+| `unit-v6.log` | 84 automated tests |
+| `gui-fsrs.json`, `gui-sm2.json`, `native-v6-*.log` | Native 12-case / 23-check runs |
+| `current-walkthrough.json`, `current-walkthrough.log` | Current full browser walkthrough |
+| `current-layout.json`, `layout-current.log` | Follow-up scenery/layout pass with the rest invitation visible |
+| `current-*.png` | Launchpad, launch, jetpack, score, Journey, bosses, territories, space and dock sizes |
+| `review-*.png`, `review-narrow-*.png`, `distance-score-*.png`, `journey-score-*.png` | Native Anki captures |
+| `performance.json` | Local latency and scene observations |
+| `balance-simulation.json` | Seeded rules-8 balance results |
+
+Older evidence retained in that folder refers to earlier prototypes and is not presented as current validation.
+
+## Limits
+
+Synthetic automation is not a personal-deck or 10–20-person pilot. Other operating systems, Anki versions, arbitrary third-party add-ons and timers embedded in templates are untested. Speed Focus coverage applies to the installed `spdf` implementation. Native integration is version-sensitive.
+
+The audio card uses a silent WAV, supplemented by playback-hook checks. Sound quality and assistive-technology behaviour were not assessed. Offscreen Qt, MathJax component and shutdown-close warnings occur; completed native logs have no Python traceback or Sky Post error report. Boss/territory screenshots are Chromium previews; native QA covers integration and ordinary reviewer/dock flows.
+
+Untimed mode and Pause intentionally remove further fall. Saves are profile-local and do not sync through Anki. Unsubmitted glide time restarts when reopening a card. Finish is anchored to its preceding review; Start over is a persistent journal action rather than a new Anki undo-menu item. Commercial clearance and human playtesting remain future work.

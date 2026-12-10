@@ -1,0 +1,87 @@
+# Pip’s Sky Post
+
+A local Anki desktop add-on about a sugar glider carrying lost letters. Version **0.6.1** adds launch and rescue gates, tougher new/red cards, changing territories, space, and dragon/alien encounters.
+
+![Pip’s Sky Post during a space encounter](docs/screenshots/study-and-space.png)
+
+## Install
+
+1. Download [pips-sky-post-0.6.1.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.6.1/pips-sky-post-0.6.1.ankiaddon).
+2. In Anki choose **Tools → Add-ons → Install from file**, select the package, and restart Anki.
+3. Select a deck. Pip’s resizable sidebar opens on the overview; studying uses Anki’s normal cards and answer buttons. Narrow windows put the game underneath.
+
+If moving from an earlier file-installed copy to AnkiWeb, disable the old “Pip’s Sky Post” entry before restarting so both copies do not run. The new copy imports that profile’s existing manual-install save once without overwriting an existing save.
+
+Targets **Anki 25.09.4 on macOS**. Upgrade over the previous version. Existing submitted progress, seeds, scores, clothing, letters and both modes’ flights are retained. Previous reviews replay with their recorded rules. Anki mobile/web clients cannot run this desktop add-on.
+
+## Launch, glide and rescue
+
+A fresh flight waits on the launchpad. **The first correct answer launches Pip to 1,000 m without spending a rocket.** Misses before launch keep him on the ground. There is no height ceiling: the camera follows a larger world, with a numeric altimeter, height guides and saved peak height.
+
+Regular and red cards fall **10 metres per active second** while the question is visible. New cards fall gently at **0.5 metres per second**. Recall adds a fixed boost from the height reached while thinking:
+
+| Pre-answer card type | Recall boost | Extra Again penalty |
+| --- | ---: | --- |
+| New | 50 m | None; practice shield also blocks boss damage |
+| Learning/relearning (“red”) | 60 m | At least 200 m or 20% of current height |
+| Regular review | 50 m | At least 300 m or 30% of current height |
+
+Use whichever penalty is larger. Hard, Good and Easy earn identical rewards. At five seconds a regular recall is neutral and red gains 10 m. At ten seconds regular/red recalls end 50/40 m lower; a new recall gains 45 m. New misses lose only the slow glide, with no extra penalty. At ten seconds per new card, one recall and nine misses roughly balance height; even a 95% miss sequence loses only about 2.5 m per card. This gives unfamiliar cards room for failed attempts.
+
+The optional countdown defaults to ten seconds. Timeout reveals once and opens the parachute; **you still choose the rating**. Revealing the answer pauses falling. More Time extends the question at the same fall rate; changing duration retains the fall already made. Untimed mode and Pause remove further time pressure. Audio, typing, dialogs, loss of focus and browsing the other tabs pause active glide time.
+
+**At ground, Pip equips a jetpack. A wrong answer leaves him there; a correct answer spends one rescue rocket and relaunches to 1,000 m.** Distance starts with two rockets: three lives including the initial flight. A landing with none left ends the run. Reaching the floor during a question also requires a rescue on the committed rating, including a correct one. The final Journey delivery wins before a landing spends a rocket.
+
+Returning to the main deck screen preserves the flight. **Start over** resets only the selected mode to its launchpad and restores its rocket budget, preserving seeds, clothing, letters, completed deliveries, stamps and best scores. A Distance restart banks its current score. An unsubmitted question’s timer restarts when reopened.
+
+## Flight rewards and modes
+
+While airborne, every rating moves forward 20 m; recall adds another 10/15/20 m and seeds for regular/red/new. Waiting on the ground counts study effort and Journey card progress without moving forward. A tailwind gives 100 forward metres at streaks 5, 15, 25… A bubble arrives at 10, 20, 30…, holding one maximum. It cushions the next nonzero miss penalty by 50 m and preserves the study streak; protected new misses do not spend it. New/red misses preserve the study streak; boss combos always reset on any miss.
+
+**Distance** is the default, with 500 m milestones and a previous-best marker. **Finish Flight** banks a score voluntarily. Pip dances while the next Anki question remains available; its timer waits. The next submitted rating starts the next flight exactly once, with launch requiring a recall.
+
+**Journey** carries letters through four deliveries:
+
+| Destination | Rated cards | Rockets |
+| --- | ---: | ---: |
+| Lantern Village | 40 | 2 |
+| Windmill Ridge | 50 | 2 |
+| Star Observatory | 60 | 1 |
+| Old Post Office | 70 | 1 |
+
+Every rated card advances effort, including misses while waiting for launch. Delivery completes after a launch/airborne review; waiting on the launchpad alone cannot deliver a letter. Defeat retries only the current level. The last rating wins before a rescue or defeat; celebrations wait for the next rating. After the final delivery, another tour begins. Route holds collected letters.
+
+Modes preserve separate flights and encounters. Seeds, clothing, letters and stamps are shared. The acorn helmet, satchel and night cape unlock automatically at 1,000, 2,500 and 5,000 lifetime seeds; equipping never spends seeds. Previously earned cosmetics remain available after upgrading. A rest invitation appears every 25 reviews.
+
+## A larger world and encounters
+
+Forward distance changes the scenery: **Cloud Coast → Lantern Gardens (2,000 m) → Coral Canyons (4,500 m) → Frostwake Isles (7,500 m) → Aurora Reach (11,000 m)**. Journey uses cumulative route offsets. Height independently darkens the atmosphere from 2,500 m; stars appear above 3,500 m, with full space at 10,000 m.
+
+A **Poststorm Dragon** appears after 8,000 m travelled. A **Star Courier Alien** appears at 10,000 m above ground. One encounter runs at a time; space gets priority if both thresholds are crossed together.
+
+Each needs **ten consecutive correct cards per hit and three hits to defeat**. A miss resets only the current ten-card combo; landed hits stay. Its attack costs at least 500 m or 40% of height, scaled to 75% strength for red, subject to the ordinary miss penalty minimum. The new-card shield blocks boss damage while a miss still resets the combat combo. Bubbles cushion 50 m. Grounded misses cannot spend rockets. Surviving Journey encounters carry into the next leg. Each boss can be beaten once per Distance run or Journey tour, awarding a persistent stamp; the next qualifying review can start the other encounter. Start over clears that mode’s active encounter.
+
+## Controls, saves and compatibility
+
+Normal Anki grading and shortcuts remain. **Tools → Pip’s Sky Post → Enable Sky Post** toggles the game. Sound starts muted. Reduced motion uses static scene feedback with accurate timer/height numbers. Animations never gate grading.
+
+Undo/redo replays recorded active glide, pre-answer category, mode and rules version, including launch, rescues, boss hits/stamps, scores and level boundaries. Finish follows its preceding review’s undo state. Start over is a persistent journal action; it is not a separate Anki undo-menu item.
+
+During review, Sky Post temporarily suppresses the tested Speed Focus implementation and native auto-advance, restoring them on exit. Saved deck options are unchanged. Other timer add-ons and timers embedded in templates are not integrated.
+
+Saves are local under `user_files/profiles/`, keyed by profile folder path, and do not sync through Anki. Back up that folder to move progress. Renaming/moving a profile creates a separate save. Version-1 and schema-2 migrations preserve backup copies; unreadable saves are kept for repair. Schema 3 and frozen rules 4–8 preserve previous rewards alongside new rules 9. Upgrading caps remaining rockets at two without refilling spent rockets or resetting collections.
+
+Artwork is authored editable SVG. Content, territory palettes, sky thresholds and encounters live in `web/content/sky-post.json`. The add-on loads no remote assets or telemetry. See [CONTENT-PACKS.md](CONTENT-PACKS.md), [PILOT.md](PILOT.md), [LICENSING.md](LICENSING.md), [UX-REVIEW.md](UX-REVIEW.md) and [TEST-REPORT.md](TEST-REPORT.md). Release details and listing copy are in [RELEASE-NOTES.md](RELEASE-NOTES.md) and [ANKIWEB-LISTING.html](ANKIWEB-LISTING.html).
+
+## Develop and validate
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 tests/balance_simulation.py
+python3 -m http.server 8785 --bind 127.0.0.1
+node tests/current_walkthrough.mjs
+node tests/performance.mjs
+python3 build.py
+```
+
+The Node UI tests need Playwright and Chromium; their defaults point to the local bundled runtime. Native QA uses `tests/gui_smoke.py` with Anki’s Python environment, optionally `--fsrs`, and creates disposable synthetic profiles. The [interactive preview](http://127.0.0.1:8785/preview/) uses sample cards, Space to reveal, 1–4 to rate, Undo/Redo, and selectable card types. It never connects to a personal collection.

@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "id": "sky-post",
+  "version": "1.3.1",
+  "title": "Pip’s Sky Post",
+  "rules_version": 7,
+  "license": "MIT",
+  "assets": {
+    "pip": "assets/pip.svg",
+    "islands": [
+      "assets/island-0.svg",
+      "assets/island-1.svg",
+      "assets/island-2.svg",
+      "assets/island-3.svg",
+      "assets/island-4.svg"
+    ],
+    "cosmetics": {
+      "acorn": "assets/acorn.svg",
+      "satchel": "assets/satchel.svg",
+      "night": "assets/night.svg"
+    }
+  },
+  "levels": [
+    {
+      "id": "lantern",
+      "name": "Lantern Village",
+      "reviews": 40,
+      "rockets": 3
+    },
+    {
+      "id": "windmill",
+      "name": "Windmill Ridge",
+      "reviews": 50,
+      "rockets": 2
+    },
+    {
+      "id": "observatory",
+      "name": "Star Observatory",
+      "reviews": 60,
+      "rockets": 1
+    },
+    {
+      "id": "post-office",
+      "name": "Old Post Office",
+      "reviews": 70,
+      "rockets": 1
+    }
+  ],
+  "letters": [
+    {
+      "from": "A NOTE FROM THE POSTMASTER",
+      "title": "An unusually windy morning",
+      "text": "Dear Pip,\n\nThe storm has muddled the mail, and the wind lanterns have gone quiet. There are letters out there with nowhere to land.\n\nTake the little satchel. Follow the first breeze. Someone is waiting to hear from someone.\n\nYou don’t have to reach everyone today.\n\nWith a pocketful of seeds,\nThe Postmaster"
+    },
+    {
+      "from": "DELIVERED TO LANTERN VILLAGE",
+      "title": "A light in the window",
+      "text": "The baker unfolds a letter dusted with flour. It is her brother’s recipe for cloud buns, finally home after the storm.\n\nShe laughs, lights the village lantern, and tucks a warm bun into Pip’s satchel. Beyond the rooftops, a new breeze wakes.\n\n‘If you pass the windmills,’ she says, ‘tell them we’re baking again.’"
+    },
+    {
+      "from": "DELIVERED TO WINDMILL RIDGE",
+      "title": "The wind remembers",
+      "text": "An old mole has been waiting beside a very still windmill. Pip’s letter contains a drawing from his grandchildren: three lopsided windmills and one enormous sun.\n\nHe pins it above the door. The lantern flickers; the sails begin to turn.\n\n‘The observatory needs a breeze,’ he says. ‘And perhaps a cloud bun.’"
+    },
+    {
+      "from": "DELIVERED TO STAR OBSERVATORY",
+      "title": "A way through the blue",
+      "text": "The astronomer’s letter is an invitation to come home for supper. She has been so busy finding lost stars that she forgot someone might be looking for her.\n\nShe lights the highest lantern. A ribbon of wind curls toward the Old Post Office.\n\n‘There’s one last envelope,’ she whispers. ‘I think it’s for you.’"
+    },
+    {
+      "from": "DELIVERED TO PIP",
+      "title": "You brought us a little closer",
+      "text": "Dear Pip,\n\nThere are cloud buns cooling in the village. The windmills are turning. Someone at the observatory is coming home for supper.\n\nYou carried more than letters. You gave us little reasons to open our doors again.\n\nThere will be more post tomorrow. For now, come sit with us.\n\nWith love,\nEveryone along the way"
+    }
+  ],
+  "balance": {
+    "initial_lift": 100,
+    "max_lift": null,
+    "distance_rockets": 3,
+    "base_metres": 20,
+    "tailwind_metres": 100,
+    "cards": {
+      "new": {
+        "boost": 20,
+        "penalty": 0,
+        "bonus": 20,
+        "seeds": 20,
+        "glide_per_second": 0.1
+      },
+      "learning": {
+        "boost": 15,
+        "penalty": 5,
+        "bonus": 15,
+        "seeds": 15,
+        "glide_per_second": 0.1
+      },
+      "review": {
+        "boost": 5,
+        "penalty": 30,
+        "bonus": 10,
+        "seeds": 10,
+        "glide_per_second": 1,
+        "penalty_fraction": 0.3
+      }
+    },
+    "bubble_absorb": 5
+  },
+  "cosmetics": [
+    {
+      "key": "acorn",
+      "name": "Acorn helmet",
+      "cost": 100,
+      "detail": "For particularly adventurous breezes."
+    },
+    {
+      "key": "satchel",
+      "name": "Eucalyptus satchel",
+      "cost": 250,
+      "detail": "Room for a letter and a cloud bun."
+    },
+    {
+      "key": "night",
+      "name": "Night cape",
+      "cost": 500,
+      "detail": "A little star to carry with you."
+    }
+  ]
+}

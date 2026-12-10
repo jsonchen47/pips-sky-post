@@ -1,0 +1,17 @@
+# Offline content packs
+
+Version 0.6.1 uses built-in schema 1, content 1.4.2, rules 9. `web/content/sky-post.json` defines levels, letters, balance, cosmetics, territory palettes/thresholds, atmosphere transitions, bosses and relative SVG paths. Assets are authored local vectors. Python validates schema, level bounds and local asset paths. This is a built-in format, not an arbitrary third-party pack loader.
+
+The renderer loads Pip, five islands, three cosmetics, terrain symbols, and encounter symbols. `world.js` maps accumulated distance to terrain and actual height to atmosphere, independently of scoring. One lift unit is ten metres; height is uncapped. `rules.js` provides the sample preview reducer; Python remains authoritative in Anki.
+
+Save schema 3 includes ready/grounded/flying/end phases, peak height, rockets, active boss, combat combo, hits, per-run boss flags and lifetime victory stamps. Review events record rules 9, pre-answer category, mode and active `glide_seconds`. Finish is anchored to the preceding active review. Explicit restart is an always-active mode-specific journal event. Undo/redo replays all outcomes rather than granting rewards a second time.
+
+Frozen rules 4–8 retain historical balance in `legacy-v4.json` through `legacy-v8.json`. Python keeps the historical cap/bubble and airborne/timed branches. Schema-2 migration uses `legacy_v3.py` and its frozen pack. Never change an existing rule version’s semantics: add a version and keep historical replay intact. Finite lift is quantized to three decimal places using nonnegative half-up rounding in both implementations.
+
+Future paid worlds need world IDs on saves/events, compatibility and migration, explicit artwork rights and offline entitlement behaviour. The existing authored assets retain their MIT license. Stamps now provide a starting collection; home-post-office upgrades, recurring characters and selectable themed worlds remain future work. See [LICENSING.md](LICENSING.md).
+
+Rules 9 cap active remaining rockets at two without adding resources to upgraded saves. Historical level budgets and restart events replay under their recorded version; fresh Distance uses two rockets, and Journey uses 2/2/1/1.
+
+New-card practice in rules 9 uses 0.05 lift/second, a 5-lift boost, no extra miss penalty and a zero boss damage factor. Frozen rules 8 retain the old 1-lift/second glide, 7-lift boost and 12-lift minimum penalty. Launch and attack replay explicitly select their recorded balance and boss definitions.
+
+Cosmetic milestone version 2 uses 1,000/2,500/5,000 seeds. Schema-3 saves record `cosmetics_version` and `legacy_unlocks`; older schema-1/2/3 saves infer earned items from their former milestones before saving the new marker. New saves never receive legacy thresholds.
