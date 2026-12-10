@@ -1,17 +1,66 @@
-<h2>Pip’s Sky Post</h2>
-<p><img src="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/study-and-space.png" alt="Pip’s Sky Post beside Anki cards during a space encounter"></p>
-<p>Turn your reviews into a cut-paper gliding adventure. Help Pip, a little sugar glider, deliver lost letters between floating villages.</p>
-<ul>
-<li><b>Recall launches and boosts Pip.</b> Glide while thinking, then receive a fixed upward boost when you recall the card. Hard, Good and Easy give identical rewards.</li>
-<li><b>Two rockets, three lives.</b> Your initial Distance flight plus two earned rescue launches. Landed? Recall a card to fire the jetpack. New cards have a practice shield: no extra miss or boss damage, a gentle 0.5 m/s glide and a 50 m recall boost. Learning cards have smaller penalties than established reviews.</li>
-<li><b>Two modes.</b> Chase a Distance personal best, or complete four story deliveries in Journey. Later Journey levels have fewer rescue rockets.</li>
-<li><b>Explore farther and higher.</b> Discover five territories, darkening skies and stars. A dragon guards distant routes, and an alien waits in space: ten consecutive recalls per hit, three hits to win.</li>
-<li><b>Make it yours.</b> Unlock an acorn helmet at 1,000 lifetime seeds, a satchel at 2,500 and a night cape at 5,000. Existing earned clothing stays unlocked. Choose a ten-second countdown or untimed play, Pause, reduced motion and optional sound.</li>
-<li><b>Keep your progress.</b> Flights save separately for each profile and mode. Returning to Decks preserves the flight. Start over resets the selected flight while keeping collected rewards.</li>
-</ul>
-<p>Your normal Anki cards, answer buttons and shortcuts remain available. Timeout reveals the answer once and leaves grading manual. Undo/redo restores the recorded game events.</p>
-<p><b>Compatibility:</b> tested with Anki 25.09.4 on macOS, using both FSRS and SM-2. This is a desktop add-on; AnkiMobile, AnkiDroid and browser reviews do not run it. Tested Speed Focus and native auto-advance timers are temporarily held during gameplay and restored on exit.</p>
-<p><b>Offline and local:</b> no analytics, accounts, advertising or purchases. Saves stay on your computer and do not sync through Anki.</p>
-<p><b>Version 0.6.1:</b> two rescue rockets, forgiving new-card practice, clearer life-count labels, and save-compatible upgrades. A rest invitation appears every 25 reviews; Finish Flight gives a stopping point whenever you choose.</p>
+<h2>A little adventure beside your Anki cards</h2>
+<p>Pip is a sugar glider delivering lost letters between floating villages. Your reviews power the flight: recall a card, catch an upward gust, collect seeds and see how far you can go.</p>
+<p><b>Free, offline desktop add-on.</b> Current release: 0.6.1. Tested on <b>Anki 25.09.4 for macOS</b>, with FSRS and SM-2. Your normal cards, answer buttons and keyboard shortcuts stay available.</p>
+<p><a href="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/study-flight.png"><img src="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/study-flight.png" width="900" alt="Sample Anki flashcards beside Pip’s live flight, altitude display and two rescue rockets"></a></p>
+<p><i>Flight beside sample cards. Screenshots use demonstration cards and synthetic study progress; no personal collection is shown. Click an image to see it at full size.</i></p>
 
-<p><b>Upgrading from a file-installed prototype?</b> Disable its old Pip’s Sky Post entry in Tools → Add-ons before restarting. The AnkiWeb copy imports that profile’s previous save once, keeping earned clothing and rewards. Existing destination saves are never overwritten.</p>
+<h2>Get started</h2>
+<ol>
+<li>In Anki, open <b>Tools → Add-ons → Get Add-ons</b> and enter <b>1395185067</b>.</li>
+<li>Restart Anki, select a deck and start studying. Pip prepares on the launchpad; your first recalled card launches him to 1,000 metres without spending a rocket.</li>
+<li>Reveal and rate cards normally. <b>Hard, Good and Easy earn identical game rewards</b>, so choose the rating that honestly fits your recall.</li>
+<li>Use <b>Timer</b> for timed or untimed flight. <b>Pause</b> holds the glide. Sound starts muted; reduced motion is available in Settings.</li>
+</ol>
+
+<h2>How height and answers work</h2>
+<p>With the timer on, Pip loses height while the question is visible. A recalled answer adds a fixed boost from the height he has reached, rather than restoring his earlier height. Height above ground and forward distance are separate, and both are displayed.</p>
+<table>
+<tr><th>Card before answering</th><th>Recall boost</th><th>Fall each second</th><th>Extra Again penalty</th></tr>
+<tr><td>New</td><td>50 m</td><td>0.5 m</td><td>None; the practice shield also blocks boss damage</td></tr>
+<tr><td>Learning / relearning (“red”)</td><td>60 m</td><td>10 m</td><td>200 m or 20% of current height, whichever is larger</td></tr>
+<tr><td>Regular review</td><td>50 m</td><td>10 m</td><td>300 m or 30% of current height, whichever is larger</td></tr>
+</table>
+<p>For a regular recall, five active seconds means a 50 m fall followed by a 50 m boost: no net height change. Ten seconds means a 100 m fall followed by the same boost, leaving Pip 50 m lower. New cards are much more forgiving, with room for many failed attempts while you learn.</p>
+<p>The optional countdown defaults to ten seconds. At zero, Anki reveals the answer once and Pip opens his parachute. <b>Grading stays manual.</b> Falling pauses while you check the revealed answer. <b>+10s</b> adds time at the same fall rate; untimed mode removes further time pressure.</p>
+
+<h2>Two rockets, three lives</h2>
+<p>Distance mode gives you the initial flight plus <b>two rescue rockets</b>. At ground, Pip equips a jetpack and waits. A wrong answer leaves him there; a recalled card spends one rocket and launches him back to 1,000 m. A landing with no rockets left ends the run, with a distance score and Pip’s celebration.</p>
+<p><a href="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/jetpack-rescue.png"><img src="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/jetpack-rescue.png" width="900" alt="Pip on the ground with his jetpack ready, waiting for a recalled card to relaunch"></a></p>
+<p><b>Finish Flight</b> banks your Distance score whenever you choose. <b>Start over</b> resets the selected flight while keeping collected rewards. Returning to Decks preserves your flight. A rest invitation appears every 25 reviews.</p>
+
+<h2>Choose Distance or Journey</h2>
+<ul>
+<li><b>Distance:</b> chase a personal best, pass 500 m milestones and keep gliding through changing scenery. There is no height ceiling.</li>
+<li><b>Journey:</b> carry letters through Lantern Village, Windmill Ridge, Star Observatory and the Old Post Office. Deliveries take 40, 50, 60 and 70 rated cards, with 2, 2, 1 and 1 rescue rockets respectively. Unsuccessful attempts still count toward delivery effort; Pip must launch before completing a delivery. Defeat retries the current leg while keeping earlier deliveries.</li>
+</ul>
+<p>Each mode has its own saved flight. Seeds, clothing, collected letters and boss stamps are shared within the profile. Open <b>Route</b> to see the destinations and read short letters whenever you like.</p>
+<p><a href="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/story-route.png"><img src="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/story-route.png" width="420" alt="The Journey route after a delivery to Lantern Village, with collected letters and later destinations"></a></p>
+
+<h2>Streaks, seeds and clothing</h2>
+<p>While airborne, every rated card adds 20 forward metres. Recall adds another 10 / 15 / 20 metres and the same number of seeds for regular / red / new cards. Grounded attempts count study effort without moving forward.</p>
+<ul>
+<li><b>Tailwind:</b> 100 bonus forward metres at success streaks 5, 15, 25 and so on.</li>
+<li><b>Bubble:</b> one held shield at streaks 10, 20, 30 and so on. It cushions the next nonzero miss penalty by 50 m and preserves the study streak. New/red misses also preserve that study streak.</li>
+<li><b>Wardrobe:</b> acorn helmet at <b>1,000 lifetime seeds</b>, eucalyptus satchel at <b>2,500</b>, and night cape at <b>5,000</b>. These unlock automatically; equipping never spends seeds. Previously earned items remain unlocked after upgrading.</li>
+</ul>
+<p><a href="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/wardrobe.png"><img src="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/wardrobe.png" width="420" alt="Pip wearing the earned acorn helmet, with satchel and night cape unlock goals of 2,500 and 5,000 seeds"></a></p>
+
+<h2>Farther routes, space and bosses</h2>
+<p>Explore Cloud Coast, Lantern Gardens, Coral Canyons, Frostwake Isles and Aurora Reach as forward distance grows. Climbing higher independently darkens the sky and reveals stars, reaching full space at 10,000 m above ground.</p>
+<p>A <b>Poststorm Dragon</b> appears after 8,000 m travelled; a <b>Star Courier Alien</b> appears at 10,000 m high. Each needs <b>ten consecutive recalls per hit and three hits to defeat</b>. A miss resets the current combat combo, while earlier hits stay counted. Boss attacks cause a larger fall; the new-card practice shield blocks their height damage. Combat combos are separate from the ordinary study streak. Victories earn persistent stamps.</p>
+<p><a href="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/study-and-space.png"><img src="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/study-and-space.png" width="900" alt="Pip facing the Star Courier Alien above 11,000 metres, with the hit counter, recall combo and starry sky visible"></a></p>
+
+<h2>Comfort, compatibility and saved progress</h2>
+<ul>
+<li>The resizable game panel sits beside cards and moves underneath them in narrow windows.</li>
+<li>Card audio, focused typing, dialogs, loss of focus and browsing Route / Wardrobe / Settings hold active glide time.</li>
+<li>Tested with cloze, image, audio and typed-answer cards. Animations do not delay the next card.</li>
+<li>Tested Speed Focus and native auto-advance timers are temporarily held during gameplay and restored on exit. Other timer add-ons and timers embedded in card templates are not integrated.</li>
+<li>Undo/redo restores recorded rewards, height, rockets, scores, deliveries and combat progress. An unfinished flight resumes; an unsubmitted question’s timer starts again when reopened.</li>
+<li>Progress stays on this computer, separately for each profile. It does not sync through Anki. No analytics, advertising, purchases or extra account are included.</li>
+</ul>
+<p><b>Desktop only:</b> this add-on does not run in AnkiMobile, AnkiDroid or browser reviews. Other Anki versions and operating systems have not been validated for this release.</p>
+
+<h2>Upgrading from the local prototype</h2>
+<p>If you see both <b>“Pip’s Sky Post”</b> and <b>“Pips Sky Post Glide Deliver Battle”</b> in Tools → Add-ons, disable the old <b>“Pip’s Sky Post”</b> entry before restarting. Keep the AnkiWeb entry. The new copy imports the matching profile’s previous save once without overwriting an existing destination save. Check that your progress appears before deleting the old entry.</p>
+<p><a href="https://github.com/jsonchen47/pips-sky-post">Source code and documentation</a> · <a href="https://github.com/jsonchen47/pips-sky-post/releases/tag/v0.6.1">Installer, source archive and checksums</a> · <a href="https://github.com/jsonchen47/pips-sky-post/issues">Report a bug or suggest an improvement</a></p>
