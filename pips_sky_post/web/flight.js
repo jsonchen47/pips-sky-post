@@ -212,7 +212,7 @@
           let shape;
           if(space)shape=`<path d="m-23 0 10-17 22 4 12 17-16 17-21-3Z" fill="${palette.terrain}"/><path d="m-9-9 12 3m-7 12 10 4" stroke="${palette.accent}" stroke-width="2" fill="none"/>`;
           else if((i%3+3)%3===0)shape=`<path d="m-25 8 10-18 28-4 16 9-16 18-25 2Z" fill="${palette.terrain}"/><path d="m-19 12 40-19" stroke="${palette.accent}" stroke-width="2"/>`;
-          else if((i%3+3)%3===1)shape=`<path d="M0-25v9m-12 8 24-2 3 24-25 3Z" stroke="${SkyArt.C.ink}" stroke-opacity=".45" fill="${SkyArt.C.gold}" stroke-width="2"/><path d="M-5-9v22m10-23v21" stroke="${SkyArt.C.cream}" stroke-width="2"/><path d="m-3 25 5 12-5 7" fill="none" stroke="${palette.accent}" stroke-width="2"/>`;
+          else if((i%3+3)%3===1)shape=`<g class="wind-lantern"><circle class="lantern-halo" r="60" fill="url(#lantern-glow)"/><path class="lantern-core" d="M-17-23Q0-29 18-23L22 18Q1 27-19 18Z" fill="url(#lantern-paper)" stroke="#c57a36" stroke-width="1.4"/><path d="M-17-23Q1-17 18-23M-19 18Q1 25 22 18" fill="none" stroke="#b96930" stroke-width="1.5"/><path d="M-9-22-10 18M10-23 12 19" stroke="#fff2b3" stroke-opacity=".55" fill="none"/><ellipse cx="1" cy="20" rx="16" ry="3.5" fill="#dc822e"/><path class="lantern-flame" d="M1 18Q-5 13 0 6Q0 10 3 10Q8 15 1 18Z" fill="#fff4b6"/></g>`;
           else shape=cloud(0,0,.48).replace('<path ','<path fill="'+SkyArt.C.cream+'" ');
           result+=`<g data-passer="${i}" transform="translate(${i*spacing+hash(i+17)*80} ${y}) scale(${scale})">${shape}</g>`;
         }

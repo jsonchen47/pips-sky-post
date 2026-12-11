@@ -18,7 +18,8 @@ MODES = ('distance', 'journey')
 KINDS = ('new', 'learning', 'review', 'overdue')
 PHASES = ('ready', 'grounded', 'flying', 'finished', 'level_clear', 'journey_clear', 'defeat')
 DEFAULT_SETTINGS = {'enabled': True, 'timer': True, 'seconds': 10, 'sound': False,
-                    'reduced_motion': False, 'mode': 'distance'}
+                    'reduced_motion': False, 'mode': 'distance', 'music': False, 'audio_muted': False,
+                    'sound_volume': 35, 'music_volume': 18}
 
 @dataclass
 class Run:
@@ -291,11 +292,14 @@ def restart_flight(game: Game, mode: str, rules_version: int = RULES_VERSION) ->
 
 def settings_from(value: dict) -> dict:
     result = dict(DEFAULT_SETTINGS)
-    for key in ('enabled', 'timer', 'sound', 'reduced_motion'):
+    for key in ('enabled', 'timer', 'sound', 'music', 'audio_muted', 'reduced_motion'):
         if type(value.get(key)) is bool:
             result[key] = value[key]
     if type(value.get('seconds')) is int and 3 <= value['seconds'] <= 120:
         result['seconds'] = value['seconds']
+    for key in ('sound_volume', 'music_volume'):
+        if type(value.get(key)) is int and 0 <= value[key] <= 100:
+            result[key] = value[key]
     if value.get('mode') in MODES:
         result['mode'] = value['mode']
     return result

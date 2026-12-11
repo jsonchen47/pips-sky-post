@@ -1,8 +1,8 @@
 # Pip’s Sky Post
 
-A local Anki desktop add-on about a sugar glider carrying lost letters. Version **0.6.6** adds a catchable wind power-up, a larger flight scene and automatic Anki light/dark themes, alongside passing scenery and visible distance posts.
+A local Anki desktop add-on about a sugar glider carrying lost letters. Version **0.6.7** adds original background music, distinct sound effects, separate volume controls and a quick mute. Floating paper lanterns glow yellow-orange, especially in dark mode, and Pip has a gentle rim light so he stays easy to follow.
 
-![A wind pickup ahead of Pip in the larger flight scene](docs/screenshots/pickup-ready-light.png)
+![Pip’s warm glow and passing lanterns in dark mode](docs/screenshots/audio-glow-dark.png)
 
 ## Install
 
@@ -10,7 +10,7 @@ Install from [AnkiWeb](https://ankiweb.net/shared/info/1395185067) with code **1
 
 For installation from a file:
 
-1. Download [pips-sky-post-0.6.6.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.6.6/pips-sky-post-0.6.6.ankiaddon).
+1. Download [pips-sky-post-0.6.7.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.6.7/pips-sky-post-0.6.7.ankiaddon).
 2. In Anki choose **Tools → Add-ons → Install from file**, select the package, and restart Anki.
 3. Select a deck. Pip’s resizable sidebar opens on the overview; studying uses Anki’s normal cards and answer buttons. Narrow windows put the game underneath.
 
@@ -74,6 +74,16 @@ Distance mode has a **post every 100 metres**, with a progress bar and metres re
 
 Movement rests while checking the answer, during Pause, typing/audio/focus holds, browsing menus, ground waiting and celebrations. Both the add-on’s reduced-motion setting and the operating system’s preference use static scenery and numeric progress. Motion never gates the next card.
 
+## Optional music and sound
+
+Audio starts off. The music-note button beside the seed counter enables game audio and provides a quick master mute. Settings has separate **Sound effects** and **Background music** switches, independent 0–100% sliders, and a sound preview. Preferences save separately for each profile. Existing users keep their old effects choice; music is off until enabled.
+
+An original, gently looping instrumental score is synthesized on this device. Recall, wind pickups, launches/rescues, landings, bubbles, boss encounters/hits, deliveries and endings use distinct soft cues. No audio files or services are downloaded. Card audio, typing/focus/dialog holds, Pause and leaving study silence the game. Music can continue in Settings for volume adjustment; Route/Wardrobe are quiet. Reduced motion does not force audio off.
+
+## Optional creator support
+
+**Support Pip** in Settings opens [jaysun47 on Ko-fi](https://ko-fi.com/jaysun47) for optional tips. Studying stays free; support does not change rewards, rockets or wardrobe unlocks. No purchase grants game items in this release. The add-on holds no payment credentials. See [MONETIZATION.md](MONETIZATION.md) for payout setup and future content options.
+
 ## More room for the sky, in either theme
 
 The header and footer use less vertical space, giving the scene about 68% of a 420×850 sidebar and 58% of a 350×650 sidebar. Controls remain available in smaller docks. Current height and peak height stay in the scene; Distance keeps its 100-metre post bar, and Journey keeps delivery progress.
@@ -105,7 +115,8 @@ python3 -m unittest discover -s tests -v
 python3 tests/balance_simulation.py
 python3 -m http.server 8785 --bind 127.0.0.1
 node tests/current_walkthrough.mjs
-node tests/performance.mjs
+node tests/audio_glow_walkthrough.mjs
+AUDIO_ON=1 node tests/performance.mjs
 python3 build.py
 ```
 

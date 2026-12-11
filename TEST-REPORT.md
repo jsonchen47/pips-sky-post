@@ -1,3 +1,19 @@
+# Audio, warm lanterns and support validation - Pip’s Sky Post 0.6.7
+
+**145 automated tests pass.** Audio settings cover independent channel choices, volume validation and profile save/load. Creator-link checks cover the configured Ko-fi page, fixed IDs, duplicate handling and rejected unsafe destinations. Audio policy checks cover quiet states and cue priority. Current scoring remains rules 13, with the existing 1,450 Python/JavaScript parity snapshots.
+
+The full browser walkthrough passes nine grouped scenarios, and all seven forward-motion checks pass. Nine additional audio/glow checks exercise a trusted audio-enable click, music playback, master mute/unmute, separate channel controls, volume endpoints, sound previews, card-audio/focus/dialog holds, Pause, leaving study and reduced motion. Repeated effect messages cannot duplicate a cue. Eleven effect families and the complete original score render non-silent, unclipped audio through the real Web Audio graph. This verifies playback and signal levels; it is not a listening study.
+
+Warm paper lanterns and Pip’s rim light were visually inspected in the narrow sidebar. Five dock sizes keep the mute control and timer clear of each other, without horizontal clipping. Dark mode strengthens the lantern halos and dims the scenery; light mode retains a subtle glow. Settings shows the configured Support Pip link; removing configuration hides the section. The native bridge opens only the configured Ko-fi URL and ignores arbitrary link values. The public creator page was checked in Chrome without submitting a payment.
+
+Native Anki 25.09.4 with FSRS and SM-2 each pass **16 card cases and 25 acceptance checks** in disposable synthetic profiles. Audio hooks silence the game while a card plays. Native theme tests change the temporary profile’s actual theme preference and restore it, avoiding a race caused by assigning Anki’s derived theme state directly. Personal collections, preferences and payment accounts are untouched.
+
+A local 20-rating diagnostic with music/effects enabled observes **70 ms p95 response**, no long tasks, visible active scenery and zero scene mutations during answer-side and Pause samples. This is a local diagnostic, not a hardware benchmark. Build checks compare the installed archive against source, exclude profile data and verify deterministic output.
+
+Evidence: `unit-v6.7.log`, `audio-glow-v6.7.json`, `audio-glow-v6.7.log`, `walkthrough-v6.7.log`, `current-walkthrough.json`, `forward-v6.7.log`, `forward-v6.5.json` (the existing script’s report filename), `performance-v6.7.log`, `performance.json`, `native-v6.7-fsrs.log`, `native-v6.7-sm2.log`, `gui-fsrs.json`, `gui-sm2.json`, `audio-glow-*.png`, `audio-settings-light.png` and `package-v6.7.json`. Older reports below retain historical numbers.
+
+---
+
 # Wind pickup, scene size and theme validation — Pip’s Sky Post 0.6.6
 
 **137 automated tests pass.** Ten new pickup tests cover four-recall appearance, fifth-card collection, the exclusive 9.000-second deadline, late correct answers, all categories, protected study streaks, repeated catches, simultaneous bubbles, ground contact, equal Hard/Good/Easy rewards, Journey carry/score ordering, save/load, duplicate submissions, undo/redo and historical rule-12 tailwinds. Python/JavaScript parity still compares 1,450 state/effect snapshots under current rules 13.

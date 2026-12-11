@@ -11,13 +11,15 @@ from aqt import gui_hooks, mw
 from aqt.qt import QAction, QApplication, QDockWidget, QEvent, QObject, QTimer, Qt, QWidget
 from aqt.sound import av_player
 from aqt.theme import theme_manager
-from aqt.utils import tooltip
+from aqt.utils import tooltip, openLink
 from aqt.webview import AnkiWebView
 
 from .compat import TimerOwnership
 from .core import COSMETICS, MODES, Ledger, settings_from
 from .countdown import Countdown
 from .storage import profile_save
+from .content import PACK
+from .support import creator_links
 from .scheduling import classify_card
 
 LOG = logging.getLogger(__name__)
@@ -140,7 +142,7 @@ class SkyPost:
         import re
         body = re.sub(r'<script[^>]*src="[^"]+"[^>]*></script>', '', body)
         self.web.stdHtml(body, css=[base + 'style.css'], js=[base + 'content.js', base + 'art.js',
-                         base + 'rules.js', base + 'world.js', base + 'motion.js', base + 'flight.js', base + 'game.js'],
+                         base + 'rules.js', base + 'world.js', base + 'motion.js', base + 'flight.js', base + 'audio.js', base + 'game.js'],
                          head='<meta name="viewport" content="width=device-width,initial-scale=1">', context=self,
                          default_css=False)
         self.place_dock()
@@ -176,6 +178,8 @@ class SkyPost:
         if self.ownership:
             self.ownership.release()
             self.ownership = None
+        if self.web:
+            self.web.eval('window.SkyAudio && window.SkyAudio.stop()')
         if self.dock:
             self.dock.hide()
         self.save()
@@ -361,6 +365,9 @@ class SkyPost:
         if self.web is None:
             return
         payload = self.ledger.payload()
+        payload['creator_links'] = creator_links(PACK.get('creator_links', []))
+        payload['card_audio'] = self.audio or av_player.current_player is not None or not av_player.queue_is_empty()
+        payload['audio_hold'] = self.typing or QApplication.activeModalWidget() is not None or QApplication.activeWindow() is not mw
         payload['theme'] = 'dark' if theme_manager.night_mode else 'light'
         payload['overdue_days'] = self.snapshot.get('overdue_days', 0) if self.snapshot else 0
         payload.update(overview=mw.state=='overview', active=self.active, side=self.side, card_kind=self.category, paused=self.paused,
@@ -415,6 +422,14 @@ class SkyPost:
                         self.effect = dict(effect, serial=self.effect_serial)
             elif action == 'view' and value in ('flight', 'route', 'wardrobe', 'settings'):
                 self.view = value
+            elif action == 'support':
+                link = next((entry for entry in creator_links(PACK.get('creator_links', [])) if entry['id'] == value), None)
+                if link:openLink(link['url'])
+            elif action == 'audio':
+                if not (self.ledger.settings['sound'] or self.ledger.settings['music']):
+                    self.ledger.settings.update(sound=True, music=True, audio_muted=False)
+                else:
+                    self.ledger.settings['audio_muted'] = not self.ledger.settings['audio_muted']
             elif action == 'settings' and isinstance(value, dict):
                 self.ledger.settings.update(settings_from(dict(self.ledger.settings, **value)))
                 if 'seconds' in value and self.side == 'question':
@@ -430,7 +445,7 @@ class SkyPost:
             self.save()
             self.publish()
             if (self.active and mw.state == 'review' and
-                    (action in ('pause', 'more', 'timer', 'mode', 'finish', 'restart') or action == 'view' and value == 'flight')):
+                    (action in ('pause', 'more', 'timer', 'mode', 'finish', 'restart', 'audio') or action == 'view' and value == 'flight')):
                 mw.reviewer.web.setFocus()
         except (ValueError, TypeError, AttributeError) as error:
             LOG.warning('Ignored malformed Sky Post command: %s', error)
@@ -438,9 +453,11 @@ class SkyPost:
 
     def av_begin(self, *args):
         self.audio = True
+        if self.active:self.publish()
 
     def av_end(self, *args):
         self.audio = False
+        if self.active:self.publish()
 
 
 def install() -> None:

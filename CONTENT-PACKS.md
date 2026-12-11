@@ -1,6 +1,6 @@
 # Offline content packs
 
-Version 0.6.6 uses built-in schema 1, content 1.5.0, rules 13. `web/content/sky-post.json` defines levels, letters, balance, cosmetics, territory palettes/thresholds, atmosphere transitions, bosses and relative SVG paths. Assets are authored local vectors. Python validates schema, level bounds and local asset paths. This is a built-in format, not an arbitrary third-party pack loader.
+Version 0.6.7 uses built-in schema 1, content 1.5.1, rules 13. `web/content/sky-post.json` defines levels, letters, balance, cosmetics, territory palettes/thresholds, atmosphere transitions, bosses and relative SVG paths. Assets are authored local vectors. Python validates schema, level bounds and local asset paths. This is a built-in format, not an arbitrary third-party pack loader.
 
 The renderer loads Pip, five islands, three cosmetics, terrain symbols, and encounter symbols. `world.js` maps accumulated distance to terrain and actual height to atmosphere, independently of scoring. One lift unit is ten metres; height is uncapped. `rules.js` provides the sample preview reducer; Python remains authoritative in Anki.
 
@@ -31,3 +31,7 @@ Rules 13 replace automatic tailwinds with `balance.wind_pickup`: chain 4, an exc
 The existing recorded `glide_seconds` supplies active thinking time. Audio, typing, focus, dialogs, Pause and answer-checking holds remain effective. Untimed questions do not accumulate additional active glide time. The renderer uses the same window for its ring and cue, and never grants a reward itself. It animates the pickup into Pip, places it away from boss/height panels, and keeps the rush’s local clock separate from score.
 
 Native `theme_manager.night_mode` is sent in the view payload and republished on `theme_did_change`; browser previews fall back to `prefers-color-scheme`. Theme state is presentation, not save/journal state. The authored `wind-pickup.svg` is covered by the project’s MIT notice.
+
+Version 0.6.7 retains rules 13. `audio.js` contains the original procedural score/effect synthesis and the presentation-only audio policy. Settings add independent `music`, `sound_volume`, `music_volume` and `audio_muted` values; existing `sound` choices survive. AudioContext creation is lazy, muted/held voices and schedulers are stopped, effects deduplicate by committed effect serial, and native AV hooks publish an immediate card-audio hold. Leaving the reviewer explicitly tears audio down. Sound previews are a short user-triggered exception from inactive Settings, not background playback.
+
+Optional `creator_links` contain one `tip` entry for `https://ko-fi.com/jaysun47`; an empty array hides the support section. Python validates known HTTPS provider hosts and fixed IDs before opening an external browser. The UI hides unconfigured support controls and sends IDs rather than URLs. No credentials, payment SDK, remote validation or purchase entitlement is bundled. Dark-mode lantern halos and Pip’s rim light are renderer effects; they do not change world/height rules.

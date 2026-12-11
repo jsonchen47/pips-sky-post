@@ -24,7 +24,7 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 os.environ.setdefault('QTWEBENGINE_CHROMIUM_FLAGS', '--disable-gpu')
 import aqt
 from aqt import gui_hooks
-from aqt.theme import theme_manager
+from aqt.theme import Theme, theme_manager
 from aqt.profiles import ProfileManager
 from aqt.qt import QApplication, QDialog, QTimer, Qt
 from anki.collection import Collection
@@ -127,6 +127,7 @@ report = {'anki_version': aqt.appVersion, 'scheduler': SUFFIX, 'isolated_profile
 stage, expected, finished = 0, Game(), False
 theme_checked = False
 theme_original = False
+theme_preference = None
 queued = set()
 last_before = None
 before_timer_count = 0
@@ -223,11 +224,7 @@ def ready_to_reveal():
     assert c.snapshot['overdue_days'] == case['overdue_days']
     assert not aqt.mw.reviewer.auto_advance_enabled
     if not theme_checked:
-        theme_checked = True
-        theme_original = theme_manager.night_mode
-        theme_manager.night_mode = not theme_original
-        gui_hooks.theme_did_change()
-        later(200, lambda: c.web.evalWithCallback("document.documentElement.dataset.theme", safe(check_theme_dark)))
+        c.web.evalWithCallback("({ready:!!document.getElementById('flight-sky'),theme:document.documentElement.dataset.theme})", safe(begin_theme_test))
         return
     if case['name'] == 'typed':
         c.ledger.settings['timer'] = True
@@ -292,10 +289,25 @@ def check_render(value):
 
 
 @safe
+def begin_theme_test(value):
+    global theme_checked, theme_original, theme_preference
+    # Wait for the asset-backed view, rather than racing its first render.
+    if not value or not value.get('ready') or not value.get('theme'):
+        later(100, ready_to_reveal)
+        return
+    theme_checked = True
+    theme_original = theme_manager.night_mode
+    theme_preference = aqt.mw.pm.theme()
+    aqt.mw.pm.set_theme(Theme.LIGHT if theme_original else Theme.DARK)
+    theme_manager.apply_style()
+    later(350, lambda: controller().web.evalWithCallback("document.documentElement.dataset.theme", safe(check_theme_dark)))
+
+
+@safe
 def check_theme_dark(value):
     assert value == ('light' if theme_original else 'dark'), value
-    theme_manager.night_mode = theme_original
-    gui_hooks.theme_did_change()
+    aqt.mw.pm.set_theme(theme_preference)
+    theme_manager.apply_style()
     later(200, lambda: controller().web.evalWithCallback("({theme:document.documentElement.dataset.theme,ratio:document.getElementById('scene-wrap').getBoundingClientRect().height/innerHeight})", safe(check_theme_restored)))
 
 
@@ -396,14 +408,34 @@ def begin_timer_tests():
 @safe
 def test_audio_pause():
     c = controller()
+    c.ledger.settings.update(sound=True, music=True, audio_muted=False)
+    c.publish()
     c.av_begin(None, None)
     before = c.countdown.remaining
     def end_audio():
         assert abs(c.countdown.remaining - before) < .01
-        c.av_end(None)
-        report['checks'].append('Audio playback hooks pause countdown')
-        test_focus_pause()
+        c.web.evalWithCallback("({audio:SkyPost.getState().card_audio,status:SkyAudio.status()})", safe(check_card_audio_hold))
     later(400, end_audio)
+
+
+@safe
+def check_card_audio_hold(value):
+    assert value['audio'] and not value['status']['musicRunning'] and value['status']['voices'] == 0, value
+    c = controller()
+    c.ledger.settings.update(sound=False, music=False)
+    c.av_end(None)
+    report['checks'].append('Audio playback hooks pause countdown and silence game music/effects immediately')
+    module = sys.modules[type(c).__module__]
+    original_open, opened = module.openLink, []
+    module.openLink = opened.append
+    try:
+        c.bridge('pip:' + json.dumps({'action': 'support', 'value': 'tip'}))
+        c.bridge('pip:' + json.dumps({'action': 'support', 'value': 'https://example.org'}))
+    finally:
+        module.openLink = original_open
+    assert opened == ['https://ko-fi.com/jaysun47'], opened
+    report['checks'].append('Support opens only the configured Ko-fi page; arbitrary link values are ignored')
+    test_focus_pause()
 
 
 @safe

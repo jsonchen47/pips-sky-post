@@ -224,3 +224,17 @@
 [data-theme=dark] .letter button{background:#526b60;color:var(--ink)}
 [data-theme=dark] .scene-caption{background:#1f2f36e6;padding:4px 6px;border-radius:3px;text-shadow:none}
 [data-theme=dark] .territory-label{background:#1f2f36db;padding:3px 5px;border-radius:2px}
+/* Sound controls share the existing header rather than adding another row. */
+.masthead-actions{display:flex;align-items:center;gap:6px}.audio-button{border:1px solid var(--line);border-radius:4px;width:27px;height:27px;font:16px -apple-system,sans-serif;padding:0;flex-shrink:0}
+.audio-tools{padding:12px 0;border-bottom:1px solid var(--line);font:10px/1.6 -apple-system,sans-serif;color:var(--teal)}.audio-tools button{border:1px solid var(--line);border-radius:3px;padding:7px 10px;margin-bottom:7px;font-size:10px}.setting input[type=range]{width:115px;accent-color:var(--teal)}
+@media(max-height:470px) and (max-width:459px){.masthead-actions{gap:4px}.audio-button{width:22px;height:23px;font-size:13px}.seed-bank{font-size:10px;padding:4px 6px}.timer-dial{right:112px}}
+.lantern-halo{opacity:.18}
+[data-theme=dark] #scene>svg{filter:none}
+[data-theme=dark] #sky-field{filter:brightness(.66) saturate(.85)}
+[data-theme=dark] #far-layer,[data-theme=dark] #cloud-layer,[data-theme=dark] #distant-islands,[data-theme=dark] #near-cloud-layer,[data-theme=dark] #near-layer,[data-theme=dark] #pickup-layer,[data-theme=dark] #passing-far,[data-theme=dark] #passing-near,[data-theme=dark] #star-layer,[data-theme=dark] #boss-actor{filter:brightness(.78) saturate(.95)}
+[data-theme=dark] .lantern-halo{opacity:1}[data-theme=dark] .lantern-core{filter:brightness(1.2) drop-shadow(0 0 8px #ffbb59)}[data-theme=dark] .lantern-flame{filter:drop-shadow(0 0 4px #ffd775)}
+[data-theme=dark] #pip-actor{filter:brightness(1.07) drop-shadow(0 0 2px #fff4c8) drop-shadow(0 0 8px #e9c96a88)}
+[data-theme=dark] #gust-pickup{filter:drop-shadow(0 0 6px #e1be6788)}
+[data-theme=dark] .wardrobe-pip{background:#354b54}
+.creator-support{margin-top:20px;padding:14px;border:1px solid var(--line);border-radius:4px}.creator-support h2{font-size:18px;font-weight:normal}.creator-support p{font:10px/1.6 -apple-system,sans-serif;margin:7px 0;color:var(--teal)}#creator-buttons{display:flex;gap:7px;flex-wrap:wrap}#creator-buttons button{font:10px -apple-system,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:3px}
+@media(max-height:470px) and (min-width:460px){.tabs{right:130px}}

@@ -3,7 +3,7 @@
   'use strict';
   const $=id=>document.getElementById(id),demo=new URLSearchParams(location.search).get('demo')==='1';
   let state=null,initialized=false,pack,names,items,letters,lastEffect=0,pose='glide',lastView='flight',selectedLetter=0;
-  let lastMapKey='',lastWardrobeKey='',renderedMode=null,dismissedBatch=0,poseTimeout,journeyTimeout,feedback='Your first little gust is waiting.',soundContext;
+  let lastMapKey='',lastWardrobeKey='',renderedMode=null,dismissedBatch=0,poseTimeout,journeyTimeout,feedback='Your first little gust is waiting.';
   const format=n=>Number(n).toLocaleString();
   function text(id,value){const node=$(id);if(node&&node.textContent!==String(value))node.textContent=String(value);}
   function send(action,value){
@@ -16,17 +16,7 @@
     if(demo)demoCommand(action,value);
     else if(typeof pycmd==='function')pycmd('pip:'+JSON.stringify({action,value}));
   }
-  function chime(){
-    if(!state.settings.sound)return;
-    try{
-      soundContext ||= new (window.AudioContext||window.webkitAudioContext)();
-      if(soundContext.state==='suspended')soundContext.resume();
-      const t=soundContext.currentTime,gain=soundContext.createGain();gain.connect(soundContext.destination);
-      gain.gain.setValueAtTime(.025,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.28);
-      [523.25,659.25].forEach((f,i)=>{const osc=soundContext.createOscillator();osc.type='sine';osc.frequency.value=f;osc.connect(gain);osc.start(t+i*.07);osc.stop(t+.3);});
-    }catch(_){/* Optional audio never affects a review. */}
-  }
-  let milestoneTimeout;
+  let milestoneTimeout,supportKey='';
   function effect(value){
     if(!value||value.serial===lastEffect)return;
     $('milestone').hidden=true;clearTimeout(milestoneTimeout);
@@ -34,11 +24,12 @@
       text('milestone',`${format(value.milestone)} m travelled · Look how far you’ve flown!`);$('milestone').hidden=false;
       milestoneTimeout=setTimeout(()=>$('milestone').hidden=true,2200);
     }
+    SkyAudio.effect(value);
     lastEffect=value.serial;pose=value.pose||'glide';feedback=value.message||feedback;if(value.gust_event==='appeared')feedback='Wind pickup ahead · catch it on the next recall';if(value.gust_event==='missed')feedback+=' · wind pickup missed';if(value.distance_earned>0)feedback=`+${format(value.distance_earned)} m forward · ${feedback}`;
     if(value.kind==='success'&&!state.settings.reduced_motion&&!state.paused){
       const scene=$('scene-wrap');scene.classList.remove('paper-journey');void scene.offsetWidth;scene.classList.add('paper-journey');
       clearTimeout(journeyTimeout);journeyTimeout=setTimeout(()=>scene.classList.remove('paper-journey'),700);
-      chime();
+
     }
     clearTimeout(poseTimeout);poseTimeout=setTimeout(()=>{pose='glide';renderActor();},value.rocket_used||value.first_launch?1500:850);
   }
@@ -65,7 +56,7 @@
     const switched=renderedMode!==null&&renderedMode!==value.mode;
     renderedMode=value.mode;
     if(switched)$('milestone').hidden=true;
-    state=value;effect(value.effect);
+    state=value;SkyAudio.sync(state);effect(value.effect);
     const f=state.flight,journey=state.mode==='journey',level=pack.levels[f.level],completed=state.completed_stops;
     if(switched)feedback=journey?`Journey resumed · ${f.reviews} / ${level.reviews} cards`:`Distance resumed · ${format(f.distance)} m`;
     $('sky-post').className=(state.settings.reduced_motion?'reduced-motion ':'')+(state.equipped||[]).map(k=>'wear-'+k).join(' ');
@@ -103,7 +94,13 @@
     const post=SkyMotion.nextPost(f.distance);
     text('route-label',journey?`${f.reviews} / ${level.reviews} cards to delivery`:`${format(post.remaining)} m to the ${format(post.next)} m post`);
     $('route-label').title=journey?'Every rated card advances the delivery.':`Personal best: ${format(state.best_distance)} m`;
-    text('card-count',`${f.reviews} cards`);
+    text('card-count',`${f.reviews} card${f.reviews===1?'':'s'}`);
+    const audioOn=(state.settings.sound||state.settings.music)&&!state.settings.audio_muted;
+    text('audio-button',audioOn?'♪':'♪̸');$('audio-button').setAttribute('aria-pressed',String(!audioOn));$('audio-button').setAttribute('aria-label',audioOn?'Mute game audio':state.settings.sound||state.settings.music?'Unmute game audio':'Enable game audio');$('audio-button').title=$('audio-button').getAttribute('aria-label');
+    text('audio-status',state.settings.audio_muted?'Game audio is muted. Use the speaker button to unmute.':state.card_audio?'Game audio waits while the card is speaking.':'Original music and sounds, generated on this device.');
+    const links=state.creator_links||[],linkKey=JSON.stringify(links);$('creator-support').hidden=!links.length;if(supportKey!==linkKey){supportKey=linkKey;$('creator-buttons').replaceChildren(...links.map(link=>{const button=document.createElement('button');button.type='button';button.dataset.action='support';button.dataset.value=link.id;button.textContent=link.label;return button;}));}
+    $('audio-preview').disabled=!state.settings.sound||state.settings.audio_muted;
+
     $('route-fill').style.width=(journey?Math.min(1,f.reviews/level.reviews):post.progress/100)*100+'%';
     const batch=Math.floor((state.session_reviews||0)/25);
     $('rest-note').hidden=!(batch>dismissedBatch);
@@ -138,7 +135,8 @@
     if(enteredRoute)setTimeout(()=>{if(state.view==='route'&&!state.letters_read.includes(selectedLetter))send('letter',selectedLetter);},0);
     if(view==='wardrobe')renderWardrobe();
     if(view==='settings'){
-      for(const [id,key] of [['setting-timer','timer'],['setting-sound','sound'],['setting-motion','reduced_motion']])$(id).checked=state.settings[key];
+      for(const [id,key] of [['setting-timer','timer'],['setting-sound','sound'],['setting-music','music'],['setting-motion','reduced_motion']])$(id).checked=state.settings[key];
+      for(const key of ['sound_volume','music_volume']){const id=key.replace('_','-');if(document.activeElement!==$('setting-'+id))$('setting-'+id).value=state.settings[key]??(key==='sound_volume'?35:18);text(id+'-value',`${state.settings[key]??(key==='sound_volume'?35:18)}%`);}
       if(document.activeElement!==$('setting-seconds'))$('setting-seconds').value=state.settings.seconds;
     }
   }
@@ -163,11 +161,12 @@
       $('scene').innerHTML=SkyArt.scene();$('celebration-pip').innerHTML=SkyArt.pipSvg();initialized=true;
       document.addEventListener('click',e=>{
         const letter=e.target.closest('[data-letter]');if(letter&&!letter.disabled){const n=Number(letter.dataset.letter);showLetter(n);send('letter',n);return;}
-        const button=e.target.closest('button[data-action]');if(button&&!button.disabled)send(button.dataset.action,button.dataset.value);
+        const button=e.target.closest('button[data-action]');if(button&&!button.disabled){if(button.dataset.action==='audio-preview'){SkyAudio.preview();return;}if(button.dataset.action==='audio'){SkyAudio.unlock();if(!state.settings.audio_muted)SkyAudio.stop();}send(button.dataset.action,button.dataset.value);}
       });
       document.addEventListener('change',e=>{
         const key=e.target.dataset.setting;if(!key)return;
         const value=e.target.type==='checkbox'?e.target.checked:Number(e.target.value);
+        if(['sound_volume','music_volume'].includes(key)&&(!Number.isInteger(value)||value<0||value>100))return;
         if(key==='seconds'&&(!Number.isInteger(value)||value<3||value>120)){e.target.value=state.settings.seconds;return;}
         send('settings',{[key]:value});
       });
@@ -193,7 +192,7 @@
     parent.postMessage({type:'pip-demo-history',canUndo:journal.some(e=>e.type==='review'&&e.active),canRedo:redoIds.length>0},location.origin);
   }
   function startDemo(){
-    journal=[];ui={mode:'distance',settings:{enabled:true,timer:true,seconds:10,sound:false,reduced_motion:false,mode:'distance'},equipped:[],letters_read:[],active:true,side:'question',card_kind:'new',paused:false,view:'flight',remaining:10,timer_total:10,descent_progress:0,glide_seconds:0,card_token:1,timed_out:false,blocked:'',effect:null};
+    journal=[];ui={creator_links:SkyContent.creatorLinks||[],mode:'distance',settings:{enabled:true,timer:true,seconds:10,sound:false,music:false,audio_muted:false,sound_volume:35,music_volume:18,reduced_motion:false,mode:'distance'},equipped:[],letters_read:[],active:true,side:'question',card_kind:'new',paused:false,view:'flight',remaining:10,timer_total:10,descent_progress:0,glide_seconds:0,card_token:1,timed_out:false,blocked:'',effect:null};
     window.addEventListener('message',e=>{
       if(e.origin!==location.origin||e.source!==parent)return;const d=e.data;
       if(d?.type==='pip-demo-card'){if(ui.card_kind!==d.card_kind){ui.glide_seconds=0;ui.remaining=ui.settings.seconds;ui.timed_out=false;ui.side=d.side||'question';}ui.card_kind=d.card_kind;demoPublish();}
@@ -230,6 +229,8 @@
     if(action==='pause')ui.paused=!ui.paused;
     if(action==='mode'&&['distance','journey'].includes(value)){ui.mode=value;ui.view='flight';}
     if(action==='view')ui.view=value;
+    if(action==='support'){const link=ui.creator_links.find(e=>e.id===value);if(link)window.open(link.url,'_blank','noopener,noreferrer');}
+    if(action==='audio'){if(!ui.settings.sound&&!ui.settings.music)Object.assign(ui.settings,{sound:true,music:true,audio_muted:false});else ui.settings.audio_muted=!ui.settings.audio_muted;}
     if(action==='timer')ui.settings.timer=!ui.settings.timer;
     if(action==='more'&&ui.side==='question'){ui.remaining+=10;ui.timer_total=Math.max(ui.timer_total,ui.remaining);}
     if(action==='settings'){Object.assign(ui.settings,value);if(value.seconds&&ui.side==='question'){ui.remaining=value.seconds;ui.timer_total=Math.max(ui.timer_total,value.seconds);}}

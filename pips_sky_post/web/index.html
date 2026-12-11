@@ -13,7 +13,7 @@
         <span class="postmark" aria-hidden="true">✉</span>
         <span>Pip’s <i>Sky Post</i><small>A LITTLE FURTHER, TOGETHER.</small></span>
       </button>
-      <span class="seed-bank" title="Lifetime seeds"><span aria-hidden="true">❧</span><b id="seed-count">0</b></span>
+      <div class="masthead-actions"><button id="audio-button" class="audio-button" data-action="audio" aria-label="Enable game audio" aria-pressed="true">♪̸</button><span class="seed-bank" title="Lifetime seeds"><span aria-hidden="true">❧</span><b id="seed-count">0</b></span></div>
     </header>
     <nav class="tabs" aria-label="Sky Post views">
       <button data-action="view" data-value="flight" aria-current="page">Flight</button>
@@ -54,8 +54,13 @@
       <div class="section-heading"><span class="eyebrow">MAKE A LITTLE ROOM</span><h1>Your kind of flight.</h1><p>A pace that feels good today.</p></div>
       <label class="setting"><span><b>Flight countdown</b><small>Reveal the answer when time runs out. You always choose the rating.</small></span><input id="setting-timer" type="checkbox" data-setting="timer"></label>
       <label class="setting"><span><b>Seconds per question</b><small>More Time adds another ten seconds.</small></span><input id="setting-seconds" type="number" min="3" max="120" value="10" data-setting="seconds"></label>
-      <label class="setting"><span><b>Quiet little sounds</b><small>A soft note for a successful recall.</small></span><input id="setting-sound" type="checkbox" data-setting="sound"></label>
+      <label class="setting"><span><b>Sound effects</b><small>Soft flight, pickup, landing and encounter cues.</small></span><input id="setting-sound" type="checkbox" data-setting="sound"></label>
+      <label class="setting"><span><b>Background music</b><small>A gentle original instrumental loop.</small></span><input id="setting-music" type="checkbox" data-setting="music"></label>
+      <label class="setting"><span><b>Effects volume</b><small id="sound-volume-value">35%</small></span><input id="setting-sound-volume" type="range" min="0" max="100" value="35" data-setting="sound_volume"></label>
+      <label class="setting"><span><b>Music volume</b><small id="music-volume-value">18%</small></span><input id="setting-music-volume" type="range" min="0" max="100" value="18" data-setting="music_volume"></label>
+      <div class="audio-tools"><button id="audio-preview" data-action="audio-preview" disabled>Preview sound</button><p id="audio-status">Original music and sounds, generated on this device.</p></div>
       <label class="setting"><span><b>Reduced motion</b><small>Keep the paper scenery still and use simple status messages.</small></span><input id="setting-motion" type="checkbox" data-setting="reduced_motion"></label>
+      <section id="creator-support" class="creator-support" hidden><h2>Keep the post flying.</h2><p>Enjoying the flight? Optional tips help fund new art, music and routes. Opens Ko-fi in your browser.</p><div id="creator-buttons"></div></section>
       <div class="rules-note"><h2>Catch the next gust.</h2><p>Regular recalls give a fixed 50 m boost. The glide loses 10 m per second. Five seconds balances the boost; ten seconds leaves you 50 m lower. Your boost starts from your current height.</p><p>Regular misses cost at least 300 m, or 30% of your current height. A bubble softens that dip by 50 m and keeps your streak. Red recalls boost 60 m and glide at 10 m/s; misses cost at least 200 m or 20% of height. New cards are practice: a 50 m boost, a gentle 0.5 m/s glide, and no extra miss penalty, including boss attacks. Their study streak stays intact.</p><p>Comeback bonus: regular reviews at least 60 days overdue boost 60 m, fall at 5 m/s, and earn 20 seeds plus 20 bonus metres. Again costs at least 100 m or 10% of current height. Filtered reviews use the original due date; long intervals alone do not qualify. The bonus is recorded before answering and does not change Anki scheduling.</p><p>Four consecutive recalls reveal a wind pickup ahead and above Pip. Recall the next card in under nine active thinking seconds for 100 bonus forward metres and a three-second rush. Again, a late recall or reaching the ground misses it. Timer holds pause the window; untimed mode waits. This is a separate chain from the ordinary study streak.</p><p>Your first recall launches Pip. Distance gives you two rescue rockets: three lives including the initial flight. On landing, a correct answer spends one rescue rocket to relaunch. Start over resets this mode; returning to Decks preserves it.</p><p>At 8,000 m travelled, a dragon guards the route. At 3,000 m high, an alien appears. Each hit takes 1 new-card recall, 3 learning/relearning recalls, or 10 regular recalls. Mixed cards fill the same 10-charge meter: new +10, learning or comeback +4, regular +1. A hit empties the meter; three hits win a stamp. Any miss resets the meter. New-card shields block boss damage. Hits already landed stay counted.</p><p>There is no height ceiling. Faster recalls can keep climbing. Hard, Good, and Easy earn identical boosts. Audio, typing, dialogs, Pause, and leaving Anki hold the glide.</p></div>
       <p class="microcopy">Progress stays on this computer, separately for each Anki profile.</p>
     </section>
@@ -66,6 +71,7 @@
   <script src="./world.js"></script>
   <script src="./motion.js"></script>
   <script src="./flight.js"></script>
+  <script src="./audio.js"></script>
   <script src="./game.js"></script>
 </body>
 </html>

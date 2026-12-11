@@ -8,7 +8,7 @@ const browser=await chromium.launch({headless:true,executablePath:process.env.CH
 const page=await browser.newPage({viewport:{width:1440,height:1000}}),report={passed:false};
 try{
  await page.goto('http://127.0.0.1:8785/preview/');const game=page.frameLocator('#game');await game.locator('#flight-sky').waitFor();
- await game.locator('#timer-button').click();
+ await game.locator('#timer-button').click();if(process.env.AUDIO_ON)await game.locator('#audio-button').click();report.audio_enabled=!!process.env.AUDIO_ON;
  await game.locator('body').evaluate(()=>{
    window.skyMutations=0;window.skyLongTasks=[];
    new MutationObserver(m=>window.skyMutations+=m.length).observe(document.getElementById('scene'),{attributes:true,childList:true,subtree:true});

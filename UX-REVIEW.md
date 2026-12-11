@@ -1,3 +1,15 @@
+# Audio and lantern follow-up - 0.6.7
+
+Keep sound optional. Music and effects start off, have independent volume controls and share a master mute beside the seed counter. A short Settings preview lets players check volume before studying, including when no review is active. Game audio yields to card speech, typing/focus/dialog holds, Pause and leaving study. Browsing Route and Wardrobe is quiet; music can continue while adjusting Settings. Reduced motion still permits sound.
+
+Use a gentle original instrumental loop and distinct soft cues for recalls, wind, launches, landings and encounters. Deduplicate cues by review effect serial so repeated updates cannot replay rewards. Protected misses use a subdued descending cue rather than a success sound. The preview stops itself instead of starting background music outside study.
+
+Floating paper lanterns have rounded paper silhouettes, golden centres, orange edges and small flames. Their halos strengthen in dark mode. Dim the environment independently from Pip, then give Pip a restrained warm rim light. This keeps him readable without brightening the whole scene. Check the actual compact scene and the always-visible mute alongside the timer in all five dock sizes.
+
+Place optional Support Pip below the comfort settings. It opens the creator’s public Ko-fi page on a click and makes no promises of paid items. Core gameplay, rockets, score and earned cosmetics stay the same. No payment form, nag, automatic page opening or purchase SDK enters the study flow.
+
+The native theme test initially changed a derived runtime value that Anki could replace from its real preference. It now uses the temporary profile’s theme setting and waits for the loaded game view before checking the live hook. Browser and native checks also cover the exact support destination without making a transaction.
+
 # Pickup, scene space and theme follow-up — 0.6.6
 
 Replace automatic tailwinds with a visible, catchable pickup. Four actual consecutive recalls reveal it ahead and above Pip; the next recall under nine active thinking seconds catches it. Again, lateness and ground contact miss it. Record the separate four-recall chain and use recorded glide time for replay. A successful catch adds 100 metres before score/delivery calculations and gives a three-second visual rush. Keep the ordinary protected study streak separate. Existing pause behaviour and untimed flight remain available.

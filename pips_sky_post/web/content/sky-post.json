@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "sky-post",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "title": "Pip’s Sky Post",
   "rules_version": 13,
   "license": "MIT",
@@ -238,5 +238,11 @@
   },
   "comeback": {
     "overdue_days": 60
-  }
+  },
+  "creator_links": [
+    {
+      "id": "tip",
+      "url": "https://ko-fi.com/jaysun47"
+    }
+  ]
 }
