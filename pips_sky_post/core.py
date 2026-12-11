@@ -27,6 +27,7 @@ class Run:
     rockets: int = 2
     distance: int = 0
     streak: int = 0
+    gust_streak: int = 0
     bubble: bool = False
     reviews: int = 0
     phase: str = 'flying'
@@ -140,7 +141,7 @@ def _review_airborne(game: Game, rating: int, kind: str, mode: str = 'distance',
             sign = '+' if run.lift >= before else '−'
             message = f'↓{metres(frame["fall"])} m glide · ↑{metres(rule["boost"])} m boost · net {sign}{metres(net)} m'
         effect.update(pose='flap', kind='success', message=message)
-        if run.streak % 10 == 5:
+        if rules_version < 13 and run.streak % 10 == 5:
             travelled += balance['tailwind_metres']
             message = f'↑{metres(rule["boost"])} m · Tailwind! +100 m ahead' if rules_version >= 6 else 'Tailwind! +100 bonus metres'
             effect.update(pose='boost', message=message)
@@ -162,6 +163,22 @@ def _review_airborne(game: Game, rating: int, kind: str, mode: str = 'distance',
                 f'Learning dip · −{metres(frame["miss_penalty"])} m · streak kept' if kind == 'learning' else
                 f'−{metres(frame["miss_penalty"])} m dip · find the next gust' if rules_version >= 6 else 'A little dip · another gust is coming')
             effect.update(pose='shield' if kind == 'new' else 'wobble', message=message)
+    if rules_version >= 13:
+        pickup = balance['wind_pickup']
+        waiting_pickup = run.gust_streak == pickup['chain']
+        if rating == 1:
+            run.gust_streak = 0
+            if waiting_pickup: effect['gust_event'] = 'missed'
+        elif waiting_pickup:
+            collected = frame['lift'] > 0 and glide_seconds < pickup['seconds']
+            run.gust_streak = 0 if collected or frame['lift'] <= 0 else 1
+            effect['gust_event'] = 'collected' if collected else 'missed'
+            if collected:
+                travelled += pickup['metres']
+                effect.update(pose='boost', message=f'Wind rush! +{pickup["metres"]} m ahead')
+        else:
+            run.gust_streak = run.gust_streak + 1 if frame['lift'] > 0 else 0
+            if run.gust_streak == pickup['chain']: effect['gust_event'] = 'appeared'
     if rules_version >= 6:
         run.peak_lift = max(run.peak_lift, run.lift)
     previous_milestone = run.distance // 500
@@ -217,6 +234,7 @@ def review(game: Game, rating: int, kind: str, mode: str = 'distance',
         run=fresh_run(mode,level,run.run_id+1,rules_version)
         if mode=='journey' and (previous.phase=='level_clear' or previous.phase=='journey_clear' and previous.boss):
             for key in ('boss','boss_combo','boss_hits','dragon_defeated','alien_defeated'):setattr(run,key,getattr(previous,key))
+        if rules_version>=13 and mode=='journey' and previous.phase=='level_clear':run.gust_streak=previous.gust_streak
         setattr(state,mode,run)
     if rules_version>=9:run.rockets=min(run.rockets,2)
     frame=project_flight(run,kind,glide_seconds,rules_version)
@@ -224,6 +242,7 @@ def review(game: Game, rating: int, kind: str, mode: str = 'distance',
     if run.phase in ('ready','grounded'):
         ready=run.phase=='ready'
         if rating==1:
+            if rules_version>=13:run.gust_streak=0
             state.reviews+=1;run.reviews+=1
             if kind in ('review','overdue'):run.streak=0
             effect={'mode':mode,'pose':'ready' if ready else 'gear','kind':'waiting','rocket_used':False,'finished':False,'new_run':new_run,'first_launch':False,'lift_before':0,'card_kind':kind,'glide_seconds':glide_seconds,'fall':0,'rise':0,'lift_at_rating':0,'distance_earned':0,'seeds_earned':0,'lift_after':0,'message':'First recall launches Pip' if ready else 'Jetpack ready · recall a card to relaunch'}
@@ -304,7 +323,7 @@ def load_game(value: dict) -> Game:
         if mode == 'distance' and run.phase not in ('ready', 'grounded', 'flying', 'finished'):
             raise ValueError('Invalid distance phase')
         run.peak_lift = max(run.peak_lift, run.lift)
-        if run.boss not in ('','dragon','alien') or run.boss_hits>3 or run.boss_combo>10:
+        if run.boss not in ('','dragon','alien') or run.boss_hits>3 or run.boss_combo>10 or run.gust_streak>4:
             raise ValueError('Invalid encounter state')
         setattr(result, mode, run)
     for item in fields(Game):

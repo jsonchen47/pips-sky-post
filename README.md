@@ -1,8 +1,8 @@
 # Pip’s Sky Post
 
-A local Anki desktop add-on about a sugar glider carrying lost letters. Version **0.6.5** makes the flight visibly move forward: leaves, wind lanterns and clouds pass Pip at different depths, recalls bring a quicker sweep, and 100-metre distance posts show the progress earned from your reviews.
+A local Anki desktop add-on about a sugar glider carrying lost letters. Version **0.6.6** adds a catchable wind power-up, a larger flight scene and automatic Anki light/dark themes, alongside passing scenery and visible distance posts.
 
-![Passing scenery and the next distance post beside sample cards](docs/screenshots/forward-flight.png)
+![A wind pickup ahead of Pip in the larger flight scene](docs/screenshots/pickup-ready-light.png)
 
 ## Install
 
@@ -10,7 +10,7 @@ Install from [AnkiWeb](https://ankiweb.net/shared/info/1395185067) with code **1
 
 For installation from a file:
 
-1. Download [pips-sky-post-0.6.5.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.6.5/pips-sky-post-0.6.5.ankiaddon).
+1. Download [pips-sky-post-0.6.6.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.6.6/pips-sky-post-0.6.6.ankiaddon).
 2. In Anki choose **Tools → Add-ons → Install from file**, select the package, and restart Anki.
 3. Select a deck. Pip’s resizable sidebar opens on the overview; studying uses Anki’s normal cards and answer buttons. Narrow windows put the game underneath.
 
@@ -41,7 +41,7 @@ Returning to the main deck screen preserves the flight. **Start over** resets on
 
 ## Flight rewards and modes
 
-While airborne, every rating moves forward 20 m; recall adds another 10/15/20 m and seeds for regular/red/new. Comeback recalls instead earn 20 bonus metres and 20 seeds. Waiting on the ground counts study effort and Journey card progress without moving forward. A tailwind gives 100 forward metres at streaks 5, 15, 25… A bubble arrives at 10, 20, 30…, holding one maximum. It cushions the next nonzero miss penalty by 50 m and preserves the study streak; protected new misses do not spend it. New/red misses preserve the study streak; boss combos always reset on any miss.
+While airborne, every rating moves forward 20 m; recall adds another 10/15/20 m and seeds for regular/red/new. Comeback recalls instead earn 20 bonus metres and 20 seeds. Waiting on the ground counts study effort and Journey card progress without moving forward. Four consecutive recalls reveal a wind pickup ahead and above Pip. Recall the next card in under nine active thinking seconds to catch it for 100 forward metres and a three-second visual rush. Again, a late recall or reaching the ground misses it. A late correct answer starts the next chain at one; collection starts a fresh four-recall chain. Untimed mode waits for you. New/red misses can keep the ordinary study streak while breaking this separate pickup chain. A bubble arrives at 10, 20, 30…, holding one maximum. It cushions the next nonzero miss penalty by 50 m and preserves the study streak; protected new misses do not spend it. New/red misses preserve the study streak; boss combos always reset on any miss.
 
 **Distance** is the default, with 500 m milestones and a previous-best marker. **Finish Flight** banks a score voluntarily. Pip dances while the next Anki question remains available; its timer waits. The next submitted rating starts the next flight exactly once, with launch requiring a recall.
 
@@ -74,6 +74,12 @@ Distance mode has a **post every 100 metres**, with a progress bar and metres re
 
 Movement rests while checking the answer, during Pause, typing/audio/focus holds, browsing menus, ground waiting and celebrations. Both the add-on’s reduced-motion setting and the operating system’s preference use static scenery and numeric progress. Motion never gates the next card.
 
+## More room for the sky, in either theme
+
+The header and footer use less vertical space, giving the scene about 68% of a 420×850 sidebar and 58% of a 350×650 sidebar. Controls remain available in smaller docks. Current height and peak height stay in the scene; Distance keeps its 100-metre post bar, and Journey keeps delivery progress.
+
+The panel follows Anki’s resolved light/dark theme live, including when Anki follows the system setting. A standalone preview follows the OS preference. Dark mode uses darker controls and dimmer scenery. No separate game theme setting is required.
+
 ## Comeback reviews
 
 A regular review **60 or more days past its due date** gets the comeback bonus. This uses Anki’s scheduler day and the original due date for reviews in filtered decks; card age and long intervals alone do not qualify. New and learning/relearning cards keep their own rules. Eligibility is captured before answering and recorded with that review, so a later due-date change cannot alter its undo/redo reward.
@@ -88,7 +94,7 @@ Undo/redo replays recorded active glide, pre-answer category, mode and rules ver
 
 During review, Sky Post temporarily suppresses the tested Speed Focus implementation and native auto-advance, restoring them on exit. Saved deck options are unchanged. Other timer add-ons and timers embedded in templates are not integrated.
 
-Saves are local under `user_files/profiles/`, keyed by profile folder path, and do not sync through Anki. Back up that folder to move progress. Renaming/moving a profile creates a separate save. Version-1 and schema-2 migrations preserve backup copies; unreadable saves are kept for repair. Schema 3 and frozen rules 4–11 preserve previous rewards alongside new rules 12. Upgrading caps remaining rockets at two without refilling spent rockets or resetting collections.
+Saves are local under `user_files/profiles/`, keyed by profile folder path, and do not sync through Anki. Back up that folder to move progress. Renaming/moving a profile creates a separate save. Version-1 and schema-2 migrations preserve backup copies; unreadable saves are kept for repair. Schema 3 and frozen rules 4–12 preserve previous rewards alongside new rules 13. Upgrading caps remaining rockets at two without refilling spent rockets or resetting collections.
 
 Artwork is authored editable SVG. Content, territory palettes, sky thresholds and encounters live in `web/content/sky-post.json`. The add-on loads no remote assets or telemetry. See [CONTENT-PACKS.md](CONTENT-PACKS.md), [PILOT.md](PILOT.md), [LICENSING.md](LICENSING.md), [UX-REVIEW.md](UX-REVIEW.md) and [TEST-REPORT.md](TEST-REPORT.md). Release details and listing copy are in [RELEASE-NOTES.md](RELEASE-NOTES.md) and [ANKIWEB-LISTING.html](ANKIWEB-LISTING.html).
 

@@ -3,7 +3,7 @@
  'use strict';
  const clone=v=>JSON.parse(JSON.stringify(v)),pack=()=>window.SkyContent.data,q=v=>Math.round(v*1000)/1000;
  const metres=v=>(Math.round(v*100)/10).toLocaleString('en-US',{maximumFractionDigits:1});
- function fresh(mode='distance',level=0,run_id=1){return {lift:0,peak_lift:0,rockets:mode==='journey'?pack().levels[level].rockets:pack().balance.distance_rockets,distance:0,streak:0,bubble:false,reviews:0,phase:'ready',level,run_id,new_best:false,end_reason:'',boss:'',boss_combo:0,boss_hits:0,dragon_defeated:false,alien_defeated:false};}
+ function fresh(mode='distance',level=0,run_id=1){return {lift:0,peak_lift:0,rockets:mode==='journey'?pack().levels[level].rockets:pack().balance.distance_rockets,distance:0,streak:0,gust_streak:0,bubble:false,reviews:0,phase:'ready',level,run_id,new_best:false,end_reason:'',boss:'',boss_combo:0,boss_hits:0,dragon_defeated:false,alien_defeated:false};}
  function initial(){return {distance:fresh(),journey:fresh('journey'),seeds:0,reviews:0,total_distance:0,best_distance:0,completed_stops:0,journeys_completed:0,dragon_wins:0,alien_wins:0};}
  function project(run,kind,seconds=0){
   const b=pack().balance,r=b.cards[kind],waiting=['ready','grounded'].includes(run.phase),lift=waiting?run.lift:q(Math.max(0,run.lift-r.glide_per_second*seconds));
@@ -29,13 +29,16 @@
    earned=rule.seeds;travelled+=rule.bonus;run.lift=q(run.lift+rule.boost);run.streak++;
    const net=q(Math.abs(run.lift-before)),sign=run.lift>=before?'+':'−';effect.rise=rule.boost;
    Object.assign(effect,{pose:'flap',kind:'success',message:`↓${metres(frame.fall)} m glide · ↑${metres(rule.boost)} m boost · net ${sign}${metres(net)} m`});
-   if(run.streak%10===5){travelled+=b.tailwind_metres;Object.assign(effect,{pose:'boost',message:`↑${metres(rule.boost)} m · Tailwind! +100 m ahead`});}
-   else if(run.streak%10===0){run.bubble=true;Object.assign(effect,{pose:'shield',message:`↑${metres(rule.boost)} m · Bubble softens your next dip`});}
+   if(run.streak%10===0){run.bubble=true;Object.assign(effect,{pose:'shield',message:`↑${metres(rule.boost)} m · Bubble softens your next dip`});}
   }else{
    const cushioned=frame.raw_penalty>0&&run.bubble;run.lift=q(Math.max(0,run.lift-frame.miss_penalty));
    if(cushioned){run.bubble=false;Object.assign(effect,{pose:'shield',message:`Bubble softened dip · −${metres(frame.miss_penalty)} m · streak kept`});}
    else{if(['review','overdue'].includes(kind))run.streak=0;Object.assign(effect,{pose:kind==='new'?'shield':'wobble',message:kind==='new'?'New-card shield · keep practising · streak kept':kind==='learning'?`Learning dip · −${metres(frame.miss_penalty)} m · streak kept`:`−${metres(frame.miss_penalty)} m dip · find the next gust`});}
   }
+  const pickup=b.wind_pickup,waitingPickup=run.gust_streak===pickup.chain;
+  if(rating===1){run.gust_streak=0;if(waitingPickup)effect.gust_event='missed';}
+  else if(waitingPickup){const collected=frame.lift>0&&seconds<pickup.seconds;run.gust_streak=collected||frame.lift<=0?0:1;effect.gust_event=collected?'collected':'missed';if(collected){travelled+=pickup.metres;Object.assign(effect,{pose:'boost',message:`Wind rush! +${pickup.metres} m ahead`});}}
+  else{run.gust_streak=frame.lift>0?run.gust_streak+1:0;if(run.gust_streak===pickup.chain)effect.gust_event='appeared';}
   run.peak_lift=Math.max(run.peak_lift,run.lift);
   const previous=Math.floor(run.distance/500);run.distance+=travelled;state.total_distance+=travelled;state.seeds+=earned;
   if(mode==='distance'&&Math.floor(run.distance/500)>previous)effect.milestone=Math.floor(run.distance/500)*500;
@@ -55,12 +58,12 @@
   if(![1,2,3,4].includes(rating)||!['new','learning','review','overdue'].includes(kind)||!['distance','journey'].includes(mode)||typeof seconds!=='number'||!Number.isFinite(seconds)||seconds<0)throw new Error('Invalid review');
   let state=clone(game),run=state[mode],effect;const b=pack().balance,bosses=pack().bosses,new_run=['finished','level_clear','journey_clear','defeat'].includes(run.phase);
   if(new_run){const previous=run,level=run.phase==='level_clear'?run.level+1:run.phase==='journey_clear'?0:run.level;run=fresh(mode,level,run.run_id+1);
-   if(mode==='journey'&&(previous.phase==='level_clear'||previous.phase==='journey_clear'&&previous.boss))for(const k of ['boss','boss_combo','boss_hits','dragon_defeated','alien_defeated'])run[k]=previous[k];state[mode]=run;}
+   if(mode==='journey'&&(previous.phase==='level_clear'||previous.phase==='journey_clear'&&previous.boss))for(const k of ['boss','boss_combo','boss_hits','dragon_defeated','alien_defeated'])run[k]=previous[k];if(mode==='journey'&&previous.phase==='level_clear')run.gust_streak=previous.gust_streak;state[mode]=run;}
   run.rockets=Math.min(run.rockets,2);
   const active_boss=run.boss;
   if(['ready','grounded'].includes(run.phase)){
    const ready=run.phase==='ready';
-   if(rating===1){state.reviews++;run.reviews++;if(['review','overdue'].includes(kind))run.streak=0;
+   if(rating===1){run.gust_streak=0;state.reviews++;run.reviews++;if(['review','overdue'].includes(kind))run.streak=0;
     effect={mode,pose:ready?'ready':'gear',kind:'waiting',rocket_used:false,finished:false,new_run,first_launch:false,lift_before:0,card_kind:kind,glide_seconds:seconds,fall:0,rise:0,lift_at_rating:0,distance_earned:0,seeds_earned:0,lift_after:0,message:ready?'First recall launches Pip':'Jetpack ready · recall a card to relaunch'};
    }else{
     if(!ready&&run.rockets<=0)throw new Error('A grounded flight needs a rescue');if(!ready)run.rockets--;

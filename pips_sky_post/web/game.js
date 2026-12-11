@@ -34,7 +34,7 @@
       text('milestone',`${format(value.milestone)} m travelled · Look how far you’ve flown!`);$('milestone').hidden=false;
       milestoneTimeout=setTimeout(()=>$('milestone').hidden=true,2200);
     }
-    lastEffect=value.serial;pose=value.pose||'glide';feedback=value.message||feedback;if(value.distance_earned>0)feedback=`+${format(value.distance_earned)} m forward · ${feedback}`;
+    lastEffect=value.serial;pose=value.pose||'glide';feedback=value.message||feedback;if(value.gust_event==='appeared')feedback='Wind pickup ahead · catch it on the next recall';if(value.gust_event==='missed')feedback+=' · wind pickup missed';if(value.distance_earned>0)feedback=`+${format(value.distance_earned)} m forward · ${feedback}`;
     if(value.kind==='success'&&!state.settings.reduced_motion&&!state.paused){
       const scene=$('scene-wrap');scene.classList.remove('paper-journey');void scene.offsetWidth;scene.classList.add('paper-journey');
       clearTimeout(journeyTimeout);journeyTimeout=setTimeout(()=>scene.classList.remove('paper-journey'),700);
@@ -60,6 +60,8 @@
   }
   function update(value){
     if(!initialized){state=value;return;}
+    const theme=value.theme|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    if(document.documentElement.dataset.theme!==theme)document.documentElement.dataset.theme=theme;
     const switched=renderedMode!==null&&renderedMode!==value.mode;
     renderedMode=value.mode;
     if(switched)$('milestone').hidden=true;
@@ -79,7 +81,7 @@
     text('altitude',format(height));$('altimeter').setAttribute('aria-valuenow',height);
     $('altimeter').setAttribute('aria-valuemax',scale);
     $('altimeter').setAttribute('aria-valuetext',`${height} metres above ground`);
-    text('altitude-scale',`Scale 0–${format(scale)} m`);
+    text('altitude-scale',`Peak ${format(peak)} m`);$('altitude-scale').title=`View scale 0–${format(scale)} m`;
     const critical=f.phase==='flying'&&frame.raw_penalty>0&&frame.miss_penalty>=frame.lift;
     $('ground-warning').hidden=!critical&&height>0;
     text('ground-warning',height===0?'Recall to launch':f.rockets>0?'Next miss: rescue':'Next miss: landing');
@@ -119,6 +121,9 @@
     $('boss-hud').hidden=!f.boss;
     $('scene-wrap').classList.toggle('has-boss',!!f.boss);
     if(f.boss){const boss=pack.bosses[f.boss];text('boss-title',boss.name);text('boss-hits',`${f.boss_hits} / ${boss.hits} hits · ${f.boss_combo} / ${boss.combo} charge`);const charge=pack.bosses.recall_charge[state.card_kind],needed=Math.ceil(Math.max(0,boss.combo-f.boss_combo)/charge);text('boss-combo',`${needed} ${state.card_kind==='overdue'?'comeback':state.card_kind==='learning'?'learning':state.card_kind} recall${needed===1?'':'s'} to hit`);text('boss-rule',`Recall +${charge} · Again resets charge`);$('boss-combo-fill').style.width=(f.boss_combo/boss.combo*100)+'%';}
+    const windWaiting=f.gust_streak===pack.balance.wind_pickup.chain&&f.phase==='flying',windLeft=Math.max(0,pack.balance.wind_pickup.seconds-(state.glide_seconds||0));
+    $('gust-cue').hidden=!windWaiting;$('scene-wrap').classList.toggle('has-gust',windWaiting);
+    text('gust-cue',frame.lift<=0?'Wind out of reach · recall to relaunch':windLeft<=0?'Wind slipped past · keep gliding':state.paused||state.blocked?'Wind pickup · waiting for you':!timerOn?'Wind pickup · recall to catch':`Wind pickup · ${Math.ceil(windLeft)}s · recall to catch`);
     text('encounter-stamps',`Dragon stamps: ${state.game?.dragon_wins||0} · Alien stamps: ${state.game?.alien_wins||0}`);
     celebration(f);
     const view=state.view||'flight',enteredRoute=view==='route'&&lastView!=='route';

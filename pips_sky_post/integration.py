@@ -10,6 +10,7 @@ import time
 from aqt import gui_hooks, mw
 from aqt.qt import QAction, QApplication, QDockWidget, QEvent, QObject, QTimer, Qt, QWidget
 from aqt.sound import av_player
+from aqt.theme import theme_manager
 from aqt.utils import tooltip
 from aqt.webview import AnkiWebView
 
@@ -360,6 +361,7 @@ class SkyPost:
         if self.web is None:
             return
         payload = self.ledger.payload()
+        payload['theme'] = 'dark' if theme_manager.night_mode else 'light'
         payload['overdue_days'] = self.snapshot.get('overdue_days', 0) if self.snapshot else 0
         payload.update(overview=mw.state=='overview', active=self.active, side=self.side, card_kind=self.category, paused=self.paused,
                        view=self.view, remaining=round(self.countdown.remaining, 2),
@@ -445,6 +447,7 @@ def install() -> None:
     global controller
     mw.addonManager.setWebExports(__name__, r'web/.*\.(css|js|svg|html|json)')
     controller = SkyPost()
+    gui_hooks.theme_did_change.append(controller.publish)
     gui_hooks.profile_did_open.append(controller.profile_open)
     gui_hooks.profile_will_close.append(controller.profile_close)
     gui_hooks.state_did_change.append(controller.state_change)

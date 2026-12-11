@@ -1,3 +1,9 @@
+# Wind pickup pilot — 0.6.6
+
+Four consecutive recalls reveal a pickup, and the next recall under nine active thinking seconds collects 100 forward metres plus a three-second visual rush. This replaces automatic tailwinds and makes fast successful chains advance distance sooner. Wrong, late and grounded attempts miss the pickup. Existing holds pause active thinking time; untimed mode keeps the opportunity available. The separate pickup chain can reset while a protected study streak stays intact.
+
+Check whether the ahead-and-above placement, countdown ring and miss cue are understandable; whether a collected rush feels rewarding; and whether the time window creates pressure to rush or misgrade. Hard/Good/Easy remain equal, and grading remains manual. Compare timed and untimed play. The bigger scene and automatic theme matching should be evaluated in the tester’s normal Anki window. Earlier balance tables below use their recorded rules and are not simulations of the new pickup system.
+
 # Comeback tuning — 0.6.4
 
 At 60+ days overdue, regular reviews earn 60 m lift, fall at 5 m/s, lose at least 100 m or 10% height on Again, and give 20 seeds and bonus forward metres on recall. Boss charge is +4, matching learning cards. This fixed bonus is intended to make returning to a backlog more approachable. It uses days past due, not age or interval, and does not grow with further delay. Check whether the Comeback label and softer dip are clear and whether rewards remain useful without affecting honest ratings. Earlier simulation tables below describe their original rules; the new category has direct rules, real-time UI and native scheduler checks.

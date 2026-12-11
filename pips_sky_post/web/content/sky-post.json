@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "id": "sky-post",
-  "version": "1.4.6",
+  "version": "1.5.0",
   "title": "Pip’s Sky Post",
-  "rules_version": 12,
+  "rules_version": 13,
   "license": "MIT",
   "assets": {
     "pip": "assets/pip.svg",
@@ -20,7 +20,8 @@
       "night": "assets/night.svg"
     },
     "territories": "assets/territories.svg",
-    "encounters": "assets/encounters.svg"
+    "encounters": "assets/encounters.svg",
+    "wind": "assets/wind-pickup.svg"
   },
   "levels": [
     {
@@ -115,7 +116,13 @@
         "penalty_fraction": 0.1
       }
     },
-    "bubble_absorb": 5
+    "bubble_absorb": 5,
+    "wind_pickup": {
+      "chain": 4,
+      "seconds": 9,
+      "metres": 100,
+      "rush_seconds": 3
+    }
   },
   "cosmetics": [
     {

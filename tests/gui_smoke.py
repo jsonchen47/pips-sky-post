@@ -24,6 +24,7 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 os.environ.setdefault('QTWEBENGINE_CHROMIUM_FLAGS', '--disable-gpu')
 import aqt
 from aqt import gui_hooks
+from aqt.theme import theme_manager
 from aqt.profiles import ProfileManager
 from aqt.qt import QApplication, QDialog, QTimer, Qt
 from anki.collection import Collection
@@ -124,6 +125,8 @@ if speed_source.exists():
 report = {'anki_version': aqt.appVersion, 'scheduler': SUFFIX, 'isolated_profile': True,
           'cases': [], 'checks': [], 'speed_focus_present': speed_source.exists()}
 stage, expected, finished = 0, Game(), False
+theme_checked = False
+theme_original = False
 queued = set()
 last_before = None
 before_timer_count = 0
@@ -211,6 +214,7 @@ def question(card):
 
 @safe
 def ready_to_reveal():
+    global theme_checked, theme_original
     print('REVEAL', stage, flush=True)
     print('WEB', aqt.mw.web._domDone, len(aqt.mw.web._pendingActions), aqt.mw.web.url().toString(), flush=True)
     aqt.mw.web.page().runJavaScript("({qa:!!document.getElementById('qa'),show:typeof _showAnswer,url:location.href})", lambda value: print('DIRECT',value,flush=True))
@@ -218,6 +222,13 @@ def ready_to_reveal():
     assert c.active and c.snapshot['card_kind'] == case['kind']
     assert c.snapshot['overdue_days'] == case['overdue_days']
     assert not aqt.mw.reviewer.auto_advance_enabled
+    if not theme_checked:
+        theme_checked = True
+        theme_original = theme_manager.night_mode
+        theme_manager.night_mode = not theme_original
+        gui_hooks.theme_did_change()
+        later(200, lambda: c.web.evalWithCallback("document.documentElement.dataset.theme", safe(check_theme_dark)))
+        return
     if case['name'] == 'typed':
         c.ledger.settings['timer'] = True
         aqt.mw.reviewer.web.eval("document.getElementById('typeans').focus()")
@@ -278,6 +289,22 @@ def check_render(value):
     report['checks'].append('Game scene, ground-clearance display and native answer buttons rendered')
     aqt.mw.grab().save(str(ARTIFACTS / f'review-{SUFFIX}.png'))
     aqt.mw.reviewer.bottom.web.eval("""document.querySelector('button[data-ease="3"]').click()""")
+
+
+@safe
+def check_theme_dark(value):
+    assert value == ('light' if theme_original else 'dark'), value
+    theme_manager.night_mode = theme_original
+    gui_hooks.theme_did_change()
+    later(200, lambda: controller().web.evalWithCallback("({theme:document.documentElement.dataset.theme,ratio:document.getElementById('scene-wrap').getBoundingClientRect().height/innerHeight})", safe(check_theme_restored)))
+
+
+@safe
+def check_theme_restored(value):
+    assert value['theme'] == ('dark' if theme_original else 'light'), value
+    assert value['ratio'] > .58, value
+    report['checks'].append('Anki theme changes update the game live; the flight fills most of the sidebar')
+    ready_to_reveal()
 
 
 @safe

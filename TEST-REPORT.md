@@ -1,3 +1,17 @@
+# Wind pickup, scene size and theme validation — Pip’s Sky Post 0.6.6
+
+**137 automated tests pass.** Ten new pickup tests cover four-recall appearance, fifth-card collection, the exclusive 9.000-second deadline, late correct answers, all categories, protected study streaks, repeated catches, simultaneous bubbles, ground contact, equal Hard/Good/Easy rewards, Journey carry/score ordering, save/load, duplicate submissions, undo/redo and historical rule-12 tailwinds. Python/JavaScript parity still compares 1,450 state/effect snapshots under current rules 13.
+
+Native FSRS and SM-2 each pass **16 cases and 24 acceptance checks** in disposable profiles. The additional native check toggles the resolved Anki theme through `theme_did_change`, verifies the panel updates and restores correctly, and confirms the flight occupies most of the sidebar. No personal collection or application preferences are changed.
+
+The full browser walkthrough passes nine grouped scenarios. Seven forward-motion checks still pass. Six dedicated pickup/theme checks use real card buttons: four recalls reveal the pickup; the next recall earns exactly one 100-metre bonus and a three-second presentation rush; Pause holds the window; More Time does not extend it; late and wrong answers miss; ground contact hides unreachable pickups; and both themes fit all five dock sizes. Placement avoids boss and altitude panels. The measured scene fractions are **68.1% at 420×850** and **58.3% at 350×650**. Screenshots are synthetic sample cards and authored artwork.
+
+The 20-rating diagnostic observes **64 ms p95 response**, no long tasks, and zero scene mutations during answer-side and paused samples. These local diagnostics are not hardware benchmarks. Renderer-only placement adjustments are covered by the dedicated browser pass; native hooks and rules are covered by the native/unit suites.
+
+Evidence: `unit-v6.6.log`, `walkthrough-v6.6.log`, `forward-v6.6.log`, `pickup-theme-v6.6.log`, `pickup-theme-v6.6.json`, `performance-v6.6.log`, `performance.json`, `native-v6.6-fsrs.log`, `native-v6.6-sm2.log`, `gui-fsrs.json`, `gui-sm2.json`, `pickup-ready-*.png`, `pickup-sidebar-*.png` and `pickup-{light,dark}-*.png`. Earlier release reports below retain historical numbers.
+
+---
+
 # Forward flight validation — Pip’s Sky Post 0.6.5
 
 **127 automated tests pass**, with a new presentation-policy check for question-only drift, all stop states, reduced motion and exact 100-metre post boundaries. Scoring remains rules 12; Python/JavaScript parity still checks 1,450 state/effect snapshots.

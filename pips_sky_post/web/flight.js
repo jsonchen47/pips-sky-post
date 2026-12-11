@@ -29,11 +29,12 @@
       this.lastTime = 0;
       this.travel = 0;
       this.burst = 0;
+      this.rush = 0;
       this.keys = {};
       this.layers = Object.fromEntries(['far-layer', 'cloud-layer', 'distant-islands',
         'near-cloud-layer', 'near-layer', 'route-islands', 'pickup-layer', 'world-pickups',
         'fall-streams', 'ground-layer', 'best-marker', 'height-ruler', 'star-layer', 'boss-actor', 'launch-pad', 'combat-effect',
-        'passing-far', 'passing-near', 'forward-streams', 'distance-posts'].map(id => [id, document.getElementById(id)]));
+        'passing-far', 'passing-near', 'forward-streams', 'distance-posts', 'gust-pickup'].map(id => [id, document.getElementById(id)]));
       this.resizeObserver = new ResizeObserver(() => this.resize());
       this.resizeObserver.observe(this.host);
       document.addEventListener('visibilitychange', () => {
@@ -51,6 +52,7 @@
       this.root.setAttribute('viewBox', `0 0 ${WIDTH} ${this.height}`);
       document.getElementById('pip-size').setAttribute('transform', `scale(${this.scale})`);
       this.keys = {};
+      this.gustLayoutKey = '';
       if (this.state) {
         this.target = this.goal();
         this.camera = {...this.target};
@@ -106,8 +108,9 @@
       const cruise = (100 - state.flight.lift) * HEIGHT_UNIT;
       const geometryDistance = state.mode === 'journey' ? state.flight.reviews / SkyContent.data.levels[state.flight.level].reviews * 1000 : state.flight.distance;
       const newContext = !this.camera || runKey !== this.runKey;
-      if(newContext || geometryDistance < this.lastDistance){this.travel=0;this.burst=0;}
+      if(newContext || geometryDistance < this.lastDistance){this.travel=0;this.burst=0;this.rush=0;}
       if(freshEffect && state.effect.distance_earned>0 && !still)this.burst=state.effect.kind==='success'?1:.4;
+      if(freshEffect && state.effect.gust_event==='collected' && !still)this.rush=SkyContent.data.balance.wind_pickup.rush_seconds;
       if (newContext || this.lastDistance !== null && geometryDistance < this.lastDistance) this.anchor = cruise;
       if (freshEffect && (state.effect.kind === 'success' || state.effect.rocket_used)) this.anchor = cruise;
       if (newContext && freshEffect && state.effect.new_run) this.anchor = 0;
@@ -158,7 +161,8 @@
       // A quiet continuous glide, with a short stronger sweep on submitted cards.
       // Recheck here as well: no background motion after a focus/view change.
       if(this.cruising()){
-        this.travel+=dt*(42+this.burst*240);
+        this.travel+=dt*(42+this.burst*240+(this.rush>0?180:0));
+        this.rush=Math.max(0,this.rush-dt);
         this.burst=Math.max(0,this.burst-dt*1.3);
       }
       let unsettled = false;
@@ -234,9 +238,10 @@
       this.passers('passing-far',.45,360,palette);
       this.passers('passing-near',1.25,310,palette);
       const windX=(this.travel*1.8+c.x)%300;
+      this.layers['forward-streams'].setAttribute('data-rush',String(this.rush>0&&!this.reduced()));
       this.content('forward-streams',`${Math.round(this.height)}:${palette.ink}`,()=>Array.from({length:12},(_,i)=>`<path d="M${(i%4)*300} ${this.height*(.51+Math.floor(i/4)*.17)}h${35+hash(i)*45}" stroke="${palette.ink}" stroke-opacity=".25"/>`).join(''));
       this.layers['forward-streams'].setAttribute('transform',`translate(${-windX} 0)`);
-      this.layers['forward-streams'].setAttribute('opacity',this.reduced()?0:.25+this.burst*.6);
+      this.layers['forward-streams'].setAttribute('opacity',this.reduced()?0:this.rush>0?.9:.25+this.burst*.6);
       // These posts follow committed metres only, independently of ambient drift.
       const visualDistance=Math.max(0,f.distance-(t.distance-c.distance)),firstPost=Math.floor(visualDistance/100)*100;
       this.content('distance-posts',`${firstPost}:${Math.round(this.height)}:${palette.ink}`,()=>[0,100,200,300].map(offset=>{
@@ -260,6 +265,30 @@
       const actorX = clamp(c.pipX - c.x, WIDTH * .25, WIDTH * .55) - 90 * this.scale;
       const actorY = clamp(c.pipY - c.y, this.height * .22, this.height * .78) - 70 * this.scale;
       this.actor.setAttribute('transform', `translate(${actorX} ${actorY})`);
+      const pickup=SkyContent.data.balance.wind_pickup,age=this.state.glide_seconds||0,waiting=f.gust_streak===pickup.chain;
+      const recent=this.pose!=='glide'&&(this.state.effect?.gust_event==='collected'||this.state.effect?.gust_event==='missed'&&(this.state.effect.glide_seconds||0)<pickup.seconds);
+      const expired=waiting&&age>=pickup.seconds&&age<pickup.seconds+.6;
+      const pickupVisible=f.phase==='flying'&&SkyRules.project(f,this.state.card_kind,this.state.glide_seconds||0).lift>0&&(waiting&&age<pickup.seconds||recent||expired);
+      const small=this.height<350,iconScale=small?.45:.8,cx=actorX+90*this.scale,cy=actorY+70*this.scale,radius=38*iconScale+4;
+      let px=f.boss&&small?WIDTH*.65:cx+110,py=clamp(cy-(small?55:70),38,this.height-30);
+      if(pickupVisible){
+        const layoutKey=[this.height,f.boss,f.gust_streak,f.phase,document.documentElement.dataset.theme].join(':');
+        if(this.gustLayoutKey!==layoutKey){
+          this.gustLayoutKey=layoutKey;const host=this.host.getBoundingClientRect(),ratio=WIDTH/host.width;
+          this.gustObstacles=['boss-hud','altimeter'].map(id=>document.getElementById(id).getBoundingClientRect()).filter(r=>r.width>0).map(r=>({x:(r.left-host.left)*ratio,y:(r.top-host.top)*ratio,r:(r.right-host.left)*ratio,b:(r.bottom-host.top)*ratio}));
+        }
+        const fits=(x,y)=>x>cx&&y<cy&&x-radius>=0&&x+radius<WIDTH&&y-radius>=0&&y+radius<this.height&&this.gustObstacles.every(o=>x+radius<=o.x||x-radius>=o.r||y+radius<=o.y||y-radius>=o.b);
+        const candidates=[];for(const y of [py,cy-110,cy-40,cy-150,cy-20])for(const x of [px,WIDTH*.65,WIDTH*.78,WIDTH*.90])candidates.push([x,y]);
+        const place=candidates.find(([x,y])=>fits(x,y));if(place)[px,py]=place;
+      }
+      this.content('gust-pickup','wind',()=>`<g class="gust-icon">${SkyArt.wind()}<circle id="gust-clock" r="32" fill="none" stroke="#d6ac4a" stroke-width="3" stroke-dasharray="201.1" transform="rotate(-90)"/></g>`);
+      this.layers['gust-pickup'].setAttribute('transform',`translate(${px} ${py}) scale(${small?.45:.8})`);
+      if(recent&&this.state.effect.gust_event==='collected'){this.layers['gust-pickup'].style.setProperty('--gust-catch-x',`${(cx-px)/iconScale}px`);this.layers['gust-pickup'].style.setProperty('--gust-catch-y',`${(cy-py)/iconScale}px`);}
+      this.layers['gust-pickup'].style.display=pickupVisible?'':'none';
+      const gustClass=recent?`gust-${this.state.effect.gust_event}`:expired?'gust-missed':'gust-ready';
+      if(this.layers['gust-pickup'].getAttribute('class')!==gustClass)this.layers['gust-pickup'].setAttribute('class',gustClass);
+      document.getElementById('gust-clock').setAttribute('stroke-dashoffset',201.1*Math.min(1,age/pickup.seconds));
+
       this.content('combat-effect',bossKey,()=>!this.reduced()&&['hit','strike'].includes(bossEvent)?`<path class="combat-bolt" d="M${actorX+90*this.scale} ${actorY+60*this.scale} Q320 ${this.height*.18} 480 ${this.height*.4}" fill="none" stroke="${bossEvent==='hit'?'#d6ac4a':'#cc7765'}" stroke-width="6" stroke-dasharray="8 16"/>`:'');
 
       const bottom=Math.max(0,Math.floor((2500-c.y-this.height)/METRE/100)*100);

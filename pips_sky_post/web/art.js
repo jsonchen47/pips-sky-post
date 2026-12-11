@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const C={cream:'#f4ebd8',ink:'#233641',teal:'#56877a',coral:'#cc7765',gold:'#d6ac4a',sky:'#bed4d1'};
-  let pip='',islands=[],cosmetics={},terrains={},encounters={};
+  let pip='',islands=[],cosmetics={},terrains={},encounters={},wind='';
   async function svg(path){
     const r=await fetch(new URL(path,SkyContent.base));if(!r.ok)throw new Error('An artwork file is missing');
     const doc=new DOMParser().parseFromString(await r.text(),'image/svg+xml');
@@ -10,10 +10,10 @@
     return doc.documentElement;
   }
   const ready=SkyContent.ready.then(async pack=>{
-    const loaded=await Promise.all([svg(pack.assets.pip),...pack.assets.islands.map(svg),...Object.values(pack.assets.cosmetics).map(svg),svg(pack.assets.territories),svg(pack.assets.encounters)]);
+    const loaded=await Promise.all([svg(pack.assets.pip),...pack.assets.islands.map(svg),...Object.values(pack.assets.cosmetics).map(svg),svg(pack.assets.territories),svg(pack.assets.encounters),svg(pack.assets.wind)]);
     for(const node of loaded[9].querySelectorAll('symbol'))terrains[node.id]=node.innerHTML;
     for(const node of loaded[10].querySelectorAll('symbol'))encounters[node.id]=node.innerHTML;
-    pip=loaded[0].innerHTML;
+    wind=loaded[11].innerHTML;pip=loaded[0].innerHTML;
     islands=loaded.slice(1,6).map(node=>node.firstElementChild.innerHTML);
     Object.keys(pack.assets.cosmetics).forEach((key,i)=>cosmetics[key]=loaded[6+i].innerHTML);
   });
@@ -29,6 +29,6 @@
     <g id="near-layer"><g id="route-islands"></g><g id="ground-layer"></g><g id="launch-pad"></g></g>
     <g id="pickup-layer"><g id="world-pickups"></g></g><g id="best-marker"></g>
     <g id="fall-streams" fill="none" stroke="${C.cream}" stroke-width="1.4" opacity="0"></g>
-    <g id="combat-effect"></g><g id="boss-actor"></g><g id="pip-actor" class="pip-actor"><g id="pip-size" transform="scale(.5)"><g class="wind-trail" fill="none" stroke="${C.cream}" stroke-width="3"><path d="M-42 25h30m-52 17h42m-32 20h32"/></g>${pip}</g></g></svg>`;}
-  window.SkyArt={C,ready,scene,pipSvg,islandSvg,island,cosmetic,envelope,terrain:id=>terrains[id]||terrains.coast,encounter:id=>encounters[id]||''};
+    <g id="combat-effect"></g><g id="boss-actor"></g><g id="gust-pickup" style="display:none"></g><g id="pip-actor" class="pip-actor"><g id="pip-size" transform="scale(.5)"><g class="wind-trail" fill="none" stroke="${C.cream}" stroke-width="3"><path d="M-42 25h30m-52 17h42m-32 20h32"/></g>${pip}</g></g></svg>`;}
+  window.SkyArt={C,ready,scene,wind:()=>wind,pipSvg,islandSvg,island,cosmetic,envelope,terrain:id=>terrains[id]||terrains.coast,encounter:id=>encounters[id]||''};
 })();

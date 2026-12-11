@@ -193,3 +193,34 @@
  .rest-note>b{font-size:8px}.rest-note button{font-size:7px}
  .flight-bottom:has(.rest-note:not([hidden])) .delivery-row,.flight-bottom:has(.rest-note:not([hidden])) .delivery-track{visibility:hidden}
 }
+
+/* Keep the flight, rather than surrounding chrome, as the main sidebar area. */
+@media(min-height:471px){
+ .masthead{padding:9px 16px 7px}.wordmark{font-size:21px}.wordmark small{display:none}.postmark{font-size:26px}.seed-bank{font-size:12px;padding:5px 8px}
+ .tabs{padding:0 12px}.tabs button{padding:6px 10px;min-height:28px}.tabs .settings-tab{padding:4px 9px;font-size:16px}
+ .mode-switcher{min-height:30px;padding:4px 12px}.mode-switcher button{padding:4px 6px}
+ .flight-top{padding:7px 16px 4px}.destination .eyebrow{display:none}.destination h1{font-size:21px}.timer-dial{width:34px;height:34px}.timer-dial span{font-size:18px}.timer-dial small{font-size:5px;margin-top:2px}
+ .flight-numbers{padding:0 16px 7px;font-size:10px}.flight-numbers b{font-size:20px}.flight-numbers .streak b{font-size:16px}
+ .flight-bottom{padding:8px 16px}.flight-bottom>.lift-row{display:none}.delivery-row{padding:0 0 4px}.feedback{font-size:9px;min-height:27px;padding-top:4px}.controls{padding-top:4px}.controls button{min-height:28px;padding:6px 8px}.microcopy{display:none}
+}
+.gust-cue{position:absolute;z-index:4;bottom:8px;left:50%;transform:translateX(-50%);max-width:95%;white-space:nowrap;padding:5px 8px;background:#f4ebd8ed;border:1px solid #d6ac4a;color:#233641;font:10px/1.2 -apple-system,sans-serif;pointer-events:none}
+.has-gust .territory-label,.has-gust .scene-caption{visibility:hidden}
+.gust-ready .gust-icon{animation:gust-bob 1.2s ease-in-out infinite}.gust-collected .gust-icon{animation:gust-catch .65s ease-out both}.gust-missed .gust-icon{animation:gust-miss .55s ease-out both}
+@keyframes gust-bob{50%{transform:translateY(-5px)}}@keyframes gust-catch{to{transform:translate(var(--gust-catch-x,-105px),var(--gust-catch-y,65px)) scale(.2);opacity:0}}@keyframes gust-miss{to{transform:translate(-170px,20px) rotate(-30deg);opacity:0}}
+@media(max-height:470px){.gust-cue{font-size:7px;padding:3px 5px;bottom:3px}}
+/* Anki supplies the theme; browser previews follow the OS preference. */
+:root[data-theme=dark]{color-scheme:dark;--cream:#1e2b32;--ink:#f2ead8;--teal:#9dc9b7;--coral:#e6a18c;--gold:#e1be67;--line:#43555b;--sky:#354b57}
+[data-theme=dark] #sky-post{background:radial-gradient(ellipse at 10% 0%,#30424b,transparent 70%),var(--cream)}
+[data-theme=dark] #sky-post:after{opacity:.05}[data-theme=dark] #scene>svg{filter:brightness(.76) saturate(.9)}
+[data-theme=dark] .eyebrow,[data-theme=dark] .microcopy,[data-theme=dark] .delivery-row,[data-theme=dark] .lift-row,[data-theme=dark] .setting small,[data-theme=dark] .wardrobe-item p,[data-theme=dark] .route-stop small,[data-theme=dark] .section-heading p,[data-theme=dark] .route-hint{color:#bbcec8}
+[data-theme=dark] .seed-bank,[data-theme=dark] .tabs,[data-theme=dark] .mode-switcher,[data-theme=dark] .controls button,[data-theme=dark] .wardrobe-item,[data-theme=dark] .setting,[data-theme=dark] #restart-button,[data-theme=dark] #finish-button{border-color:var(--line)}
+[data-theme=dark] .controls button:last-child,[data-theme=dark] .letter,[data-theme=dark] .setting input[type=number]{background:#33434a;border-color:#6b775d;color:var(--ink)}
+[data-theme=dark] .rest-note,[data-theme=dark] .route-stop.current{background:#30493e}[data-theme=dark] .timer-dial{border-color:#61716c}
+[data-theme=dark] .altimeter,[data-theme=dark] .boss-hud,[data-theme=dark] .shield-label,[data-theme=dark] .milestone,[data-theme=dark] .gust-cue{background:#1f2f36ed;color:var(--ink);border-color:#748d78}
+[data-theme=dark] .boss-hud span{color:var(--coral)}[data-theme=dark] .scene-caption,[data-theme=dark] .territory-label{color:#e4f0e6}
+[data-theme=dark] .delivery-track,[data-theme=dark] .lift-track,[data-theme=dark] .boss-hud i{background:#46534c}
+[data-theme=dark] .altimeter #ground-warning,[data-theme=dark] .low-altitude b,[data-theme=dark] .stamp{color:var(--coral)}
+[data-theme=dark] .streak>span,[data-theme=dark] .seed-bank>span{color:var(--gold)}
+[data-theme=dark] .letter button{background:#526b60;color:var(--ink)}
+[data-theme=dark] .scene-caption{background:#1f2f36e6;padding:4px 6px;border-radius:3px;text-shadow:none}
+[data-theme=dark] .territory-label{background:#1f2f36db;padding:3px 5px;border-radius:2px}

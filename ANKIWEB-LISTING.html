@@ -1,7 +1,7 @@
 <h2>A little adventure beside your Anki cards</h2>
 <p>Pip is a sugar glider delivering lost letters between floating villages. Your reviews power the flight: recall a card, catch an upward gust, collect seeds and see how far you can go.</p>
-<p><b>Free, offline desktop add-on.</b> Current release: 0.6.5. Tested on <b>Anki 25.09.4 for macOS</b>, with FSRS and SM-2. Your normal cards, answer buttons and keyboard shortcuts stay available.</p>
-<p><a href="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/forward-flight.png"><img src="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/forward-flight.png" width="900" alt="Passing scenery beside Pip, with earned forward metres and a bar showing the next 100-metre distance post"></a></p>
+<p><b>Free, offline desktop add-on.</b> Current release: 0.6.6. Tested on <b>Anki 25.09.4 for macOS</b>, with FSRS and SM-2. Your normal cards, answer buttons and keyboard shortcuts stay available.</p>
+<p><a href="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/pickup-ready-light.png"><img src="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/pickup-ready-light.png" width="900" alt="A wind pickup ahead and above Pip after four recalls, in the enlarged flight scene"></a></p>
 <p><i>Flight beside sample cards. Screenshots use demonstration cards and synthetic study progress; no personal collection is shown. Click an image to see it at full size.</i></p>
 
 <h2>Get started</h2>
@@ -44,14 +44,14 @@
 <h2>Streaks, seeds and clothing</h2>
 <p>While airborne, every rated card adds 20 forward metres. Recall adds another 10 / 15 / 20 metres and the same number of seeds for regular / red / new cards. Comeback recalls add 20 bonus metres and 20 seeds. Grounded attempts count study effort without moving forward.</p>
 <ul>
-<li><b>Tailwind:</b> 100 bonus forward metres at success streaks 5, 15, 25 and so on.</li>
+<li><b>Wind pickup:</b> after four consecutive recalls, a power-up appears ahead and above Pip. Recall the next card in <b>under nine active thinking seconds</b> to catch it for <b>100 bonus forward metres and a three-second rush</b>. Again, a late recall or reaching the ground misses it. Audio, typing, Pause and existing timer holds pause the window; untimed mode waits. This replaces automatic tailwinds. Protected new/red misses keep their ordinary study streak where applicable but reset the separate pickup chain.</li>
 <li><b>Bubble:</b> one held shield at streaks 10, 20, 30 and so on. It cushions the next nonzero miss penalty by 50 m and preserves the study streak. New/red misses also preserve that study streak.</li>
 <li><b>Wardrobe:</b> acorn helmet at <b>1,000 lifetime seeds</b>, eucalyptus satchel at <b>2,500</b>, and night cape at <b>5,000</b>. These unlock automatically; equipping never spends seeds. Previously earned items remain unlocked after upgrading.</li>
 </ul>
 <p><a href="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/wardrobe.png"><img src="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/wardrobe.png" width="420" alt="Pip wearing the earned acorn helmet, with satchel and night cape unlock goals of 2,500 and 5,000 seeds"></a></p>
 
 <h2>Farther routes, space and bosses</h2>
-<p><b>New in 0.6.5:</b> see Pip fly forward. Leaves, wind lanterns and clouds now pass Pip at different depths, with stronger forward sweeps on recall and 100-metre distance posts. Space has drifting rock fragments. Existing flight progress, completed hits and earlier review rewards are preserved.</p>
+<p><b>New in 0.6.6:</b> catch a gust and give the sky more room. Catch a wind pickup after four recalls, enjoy a larger flight scene, and let the panel follow Anki’s light or dark theme automatically. Passing scenery and 100-metre posts make forward progress visible. Existing flight progress, completed hits and earlier review rewards are preserved.</p>
 <p>Explore Cloud Coast, Lantern Gardens, Coral Canyons, Frostwake Isles and Aurora Reach as forward distance grows. Climbing higher independently darkens the sky and reveals stars, with darkening from 1,800 m, stars from 2,200 m and full space at 3,000 m above ground.</p>
 <p>A <b>Poststorm Dragon</b> appears after 8,000 m travelled; a <b>Star Courier Alien</b> appears at 3,000 m high. Each needs <b>three hits to defeat</b>. Per hit, recall <b>1 new card, 3 learning/relearning cards, or 10 regular reviews</b> without a miss. Mixed card types fill one ten-charge meter: new +10, learning/relearning or comeback +4, regular +1. Three consecutive comeback recalls also land a hit, with reduced boss attacks. A hit empties the meter; excess charge does not carry forward. The panel shows how many recalls of the current category are needed. A miss clears the current meter, while earlier hits stay counted. Boss attacks cause a larger fall; the new-card practice shield blocks their height damage. Combat combos are separate from the ordinary study streak. Victories earn persistent stamps.</p>
 <p><a href="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/learning-boss-charge.png"><img src="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/learning-boss-charge.png" width="900" alt="Two learning recalls fill the boss meter to eight charge; one more learning recall will land a hit"></a></p>
@@ -60,7 +60,8 @@
 
 <h2>Comfort, compatibility and saved progress</h2>
 <ul>
-<li>The resizable game panel sits beside cards and moves underneath them in narrow windows.</li>
+<li>The larger flight scene fills about 68% of a 420×850 sidebar. The panel sits beside cards and moves underneath them in narrow windows; controls remain visible.</li>
+<li>Light and dark themes follow Anki automatically, including live changes. Dark mode uses dimmer scenery and contrasting controls. The standalone preview follows the OS preference.</li>
 <li>Card audio, focused typing, dialogs, loss of focus and browsing Route / Wardrobe / Settings hold active glide time.</li>
 <li>Tested with cloze, image, audio and typed-answer cards. Animations do not delay the next card.</li>
 <li>Tested Speed Focus and native auto-advance timers are temporarily held during gameplay and restored on exit. Other timer add-ons and timers embedded in card templates are not integrated.</li>
@@ -69,6 +70,7 @@
 </ul>
 <p><b>Desktop only:</b> this add-on does not run in AnkiMobile, AnkiDroid or browser reviews. Other Anki versions and operating systems have not been validated for this release.</p>
 
+<p><a href="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/pickup-sidebar-dark.png"><img src="https://raw.githubusercontent.com/jsonchen47/pips-sky-post/main/docs/screenshots/pickup-sidebar-dark.png" width="360" alt="The enlarged flight scene and wind pickup in the automatic dark theme"></a></p>
 <h2>Upgrading from the local prototype</h2>
 <p>If you see both <b>“Pip’s Sky Post”</b> and <b>“Pips Sky Post Glide Deliver Battle”</b> in Tools → Add-ons, disable the old <b>“Pip’s Sky Post”</b> entry before restarting. Keep the AnkiWeb entry. The new copy imports the matching profile’s previous save once without overwriting an existing destination save. Check that your progress appears before deleting the old entry.</p>
-<p><a href="https://github.com/jsonchen47/pips-sky-post">Source code and documentation</a> · <a href="https://github.com/jsonchen47/pips-sky-post/releases/tag/v0.6.5">Installer, source archive and checksums</a> · <a href="https://github.com/jsonchen47/pips-sky-post/issues">Report a bug or suggest an improvement</a></p>
+<p><a href="https://github.com/jsonchen47/pips-sky-post">Source code and documentation</a> · <a href="https://github.com/jsonchen47/pips-sky-post/releases/tag/v0.6.6">Installer, source archive and checksums</a> · <a href="https://github.com/jsonchen47/pips-sky-post/issues">Report a bug or suggest an improvement</a></p>

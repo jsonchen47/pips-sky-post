@@ -1,3 +1,11 @@
+# Pickup, scene space and theme follow-up — 0.6.6
+
+Replace automatic tailwinds with a visible, catchable pickup. Four actual consecutive recalls reveal it ahead and above Pip; the next recall under nine active thinking seconds catches it. Again, lateness and ground contact miss it. Record the separate four-recall chain and use recorded glide time for replay. A successful catch adds 100 metres before score/delivery calculations and gives a three-second visual rush. Keep the ordinary protected study streak separate. Existing pause behaviour and untimed flight remain available.
+
+Trim vertical chrome rather than shrinking the controls. Tall sidebar checks measure about 68% scene height at 420×850 and 58% at 350×650, while existing compact grids keep controls available. Height/peak information moves together into the scene. Anki’s resolved theme is authoritative and updates live; previews use the OS preference. Dark surfaces, warning text and scene captions receive explicit contrasting colours.
+
+The smallest dock initially placed the pickup over the altimeter. Placement now checks the actual boss/height panel bounds and chooses a clear point ahead and above Pip. The ring and cue expire together; a missed pickup does not reappear when a late answer is rated. Ground contact hides an unreachable pickup and explains the miss. Targeted checks exercise ten theme/size combinations, deadline and More Time behaviour, pause holds, collection rush duration and ground contact. Native theme hooks and scene size are checked with both schedulers.
+
 # Forward flight follow-up — 0.6.5
 
 The world moved briefly after a rating, while much of the larger island scenery could sit outside the camera at high altitude. Add bounded passing objects at two depths close to Pip’s flight path: leaves, wind lanterns and cloud wisps below, rock fragments in space. Use a slow ambient drift while the question is active, with a short faster sweep after a rating. Keep actual distance posts independent from that drift so progress remains earned through cards.

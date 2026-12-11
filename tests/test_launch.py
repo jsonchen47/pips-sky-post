@@ -106,7 +106,7 @@ class CurrentFlight(unittest.TestCase):
   ledger.reconcile([1,2]);self.assertEqual(ledger.state,final)
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/'profile.json';ledger.save(p);loaded=Ledger.load(p)
-   self.assertEqual(loaded.state,final);self.assertEqual(loaded.events[-1]['rules_version'],12)
+   self.assertEqual(loaded.state,final);self.assertEqual(loaded.events[-1]['rules_version'],13)
  def test_finish_grounded(self):
   g,e=finish_flight(Game(distance=Run(phase='grounded',lift=0,reviews=10,distance=300)))
   self.assertEqual(g.distance.phase,'finished');self.assertTrue(e['finished'])

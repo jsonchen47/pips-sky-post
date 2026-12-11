@@ -64,7 +64,7 @@ class BossBalance(unittest.TestCase):
                 current.commit(10, 10, 3, 'new')
                 won = current.state
                 self.assertEqual(won.dragon_wins, 1)
-                self.assertEqual(current.events[-1]['rules_version'], 12)
+                self.assertEqual(current.events[-1]['rules_version'], 13)
                 current.reconcile(range(1, 10))
                 self.assertEqual(current.state, old.state)
                 current.reconcile(range(1, 11))
