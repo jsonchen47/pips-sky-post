@@ -15,7 +15,7 @@ except ImportError:
     from content import BALANCE, BALANCES, BOSSES, BOSSES_BY_VERSION, COSMETICS, LEVELS, LEVELS_BY_VERSION, RULES_VERSION
 
 MODES = ('distance', 'journey')
-KINDS = ('new', 'learning', 'review')
+KINDS = ('new', 'learning', 'review', 'overdue')
 PHASES = ('ready', 'grounded', 'flying', 'finished', 'level_clear', 'journey_clear', 'defeat')
 DEFAULT_SETTINGS = {'enabled': True, 'timer': True, 'seconds': 10, 'sound': False,
                     'reduced_motion': False, 'mode': 'distance'}
@@ -82,6 +82,8 @@ def project_flight(run: Run, kind: str, glide_seconds: float = 0,
                    rules_version: int = RULES_VERSION) -> dict:
     if kind not in KINDS or type(rules_version) is not int or rules_version not in BALANCES:
         raise ValueError('Unsupported flight context')
+    if kind not in BALANCES[rules_version]['cards']:
+        raise ValueError('Unsupported card category for these rules')
     if type(glide_seconds) not in (int, float) or not math.isfinite(glide_seconds) or glide_seconds < 0:
         raise ValueError('A nonnegative active glide duration is required')
     balance, rule = BALANCES[rules_version], BALANCES[rules_version]['cards'][kind]
@@ -154,7 +156,7 @@ def _review_airborne(game: Game, rating: int, kind: str, mode: str = 'distance',
             message = f'Bubble softened dip · −{metres(frame["miss_penalty"])} m · streak kept' if rules_version >= 6 else 'Bubble caught you · lift and streak kept'
             effect.update(pose='shield', message=message)
         else:
-            if kind == 'review':
+            if kind in ('review', 'overdue'):
                 run.streak = 0
             message = ('New-card shield · keep practising · streak kept' if rules_version>=9 else f'New-card dip · −{metres(frame["miss_penalty"])} m · streak kept' if rules_version >= 8 else 'New-card grace · no extra miss penalty' if rules_version >= 6 else 'New-card shield · keep learning') if kind == 'new' else (
                 f'Learning dip · −{metres(frame["miss_penalty"])} m · streak kept' if kind == 'learning' else
@@ -201,6 +203,8 @@ def _review_airborne(game: Game, rating: int, kind: str, mode: str = 'distance',
 def review(game: Game, rating: int, kind: str, mode: str = 'distance',
            rules_version: int = RULES_VERSION, glide_seconds: float = 0) -> tuple[Game, dict]:
     if type(rules_version) is not int or rules_version not in BALANCES:raise ValueError('Unsupported review rules version')
+    if kind not in BALANCES[rules_version]['cards']:
+        raise ValueError('Unsupported card category for these rules')
     if rules_version < 8:
         return _review_airborne(game,rating,kind,mode,rules_version,glide_seconds)
     if type(rating) is not int or rating not in (1,2,3,4) or mode not in MODES:
@@ -221,7 +225,7 @@ def review(game: Game, rating: int, kind: str, mode: str = 'distance',
         ready=run.phase=='ready'
         if rating==1:
             state.reviews+=1;run.reviews+=1
-            if kind=='review':run.streak=0
+            if kind in ('review','overdue'):run.streak=0
             effect={'mode':mode,'pose':'ready' if ready else 'gear','kind':'waiting','rocket_used':False,'finished':False,'new_run':new_run,'first_launch':False,'lift_before':0,'card_kind':kind,'glide_seconds':glide_seconds,'fall':0,'rise':0,'lift_at_rating':0,'distance_earned':0,'seeds_earned':0,'lift_after':0,'message':'First recall launches Pip' if ready else 'Jetpack ready · recall a card to relaunch'}
         else:
             if not ready and run.rockets<=0:raise ValueError('A grounded flight needs a rescue')
@@ -351,13 +355,15 @@ class Ledger:
     def review_ids(self) -> list[int]:
         return [event['id'] for event in self.events if event['type'] == 'review']
 
-    def commit(self, revlog_id: int, cid: int, rating: int, kind: str, mode: str | None = None, glide_seconds: float = 0) -> dict | None:
+    def commit(self, revlog_id: int, cid: int, rating: int, kind: str, mode: str | None = None, glide_seconds: float = 0, overdue_days: int = 0) -> dict | None:
         mode = mode or self.settings['mode']
         if revlog_id <= 0 or revlog_id in self.review_ids:
             return None
+        if type(overdue_days) is not int or overdue_days < 0 or kind == 'overdue' and overdue_days < 60:
+            raise ValueError('Invalid overdue context')
         next_state, effect = review(self.state, rating, kind, mode, self.rules_version, glide_seconds)
         self.events.append({'type': 'review', 'rules_version': self.rules_version, 'id': revlog_id, 'cid': cid,
-                            'rating': rating, 'card_kind': kind, 'mode': mode, 'glide_seconds': glide_seconds, 'active': True})
+                            'rating': rating, 'card_kind': kind, 'mode': mode, 'glide_seconds': glide_seconds, 'overdue_days': overdue_days, 'active': True})
         self._cached = next_state
         return effect
 
@@ -497,6 +503,11 @@ class Ledger:
                             type(event['cid']) is not int or event['cid'] <= 0 or
                             type(event['rating']) is not int or event['rating'] not in (1, 2, 3, 4) or event['card_kind'] not in KINDS):
                         raise ValueError('Invalid review event')
+                    if event['card_kind'] not in BALANCES[event['rules_version']]['cards']:
+                        raise ValueError('Unsupported recorded card category')
+                    overdue_days = event.get('overdue_days', 0)
+                    if type(overdue_days) is not int or overdue_days < 0 or event['card_kind'] == 'overdue' and overdue_days < 60:
+                        raise ValueError('Invalid recorded overdue context')
                     seconds = event.get('glide_seconds', 0)
                     if type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds < 0:
                         raise ValueError('Invalid glide duration')

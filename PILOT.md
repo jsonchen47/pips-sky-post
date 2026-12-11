@@ -1,3 +1,7 @@
+# Comeback tuning — 0.6.4
+
+At 60+ days overdue, regular reviews earn 60 m lift, fall at 5 m/s, lose at least 100 m or 10% height on Again, and give 20 seeds and bonus forward metres on recall. Boss charge is +4, matching learning cards. This fixed bonus is intended to make returning to a backlog more approachable. It uses days past due, not age or interval, and does not grow with further delay. Check whether the Comeback label and softer dip are clear and whether rewards remain useful without affecting honest ratings. Earlier simulation tables below describe their original rules; the new category has direct rules, real-time UI and native scheduler checks.
+
 # Boss tuning — 0.6.3
 
 Both bosses need one new recall, three learning/relearning recalls, or ten regular recalls for a hit, using weighted charge for mixed cards. This is a prototype choice to reflect unfamiliarity. With independent answers and no landings, expected attempts per hit are about 10 at 10% new-card recall, 14 at 50% learning recall, and 13.4 at 95% regular recall. These are mathematical examples, not observed learning rates; real card mixes, clustered misses and landings change the experience. Testers should still rate recall honestly. Compare perceived effort across categories before treating this balance as final.

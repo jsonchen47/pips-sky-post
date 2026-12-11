@@ -59,6 +59,7 @@ definitions = [
     ('relearning_again', 3, 1), ('review_hard', 2, 2), ('review_easy', 2, 4),
     ('review_again', 2, 1), ('cloze', 0, 3), ('image', 0, 3),
     ('audio', 0, 3), ('typed', 0, 3), ('review_good', 2, 3),
+    ('overdue_good', 2, 3), ('overdue_again', 2, 1), ('almost_overdue', 2, 3), ('long_interval', 2, 3),
 ]
 if '--quick' in sys.argv:
     definitions = [item for item in definitions if item[0] in ('new_good', 'review_hard', 'typed')]
@@ -86,13 +87,14 @@ for name, card_type, rating in definitions + [('timer', 0, 3), ('restart', 0, 3)
     if card_type == 2:
         card.type = card.queue = 2
         card.reps, card.ivl, card.factor = 10, 20, 2500
-        card.due = col.sched.today
+        card.due = col.sched.today - {'overdue_good':60,'overdue_again':120,'almost_overdue':59}.get(name,0)
+        if name=='long_interval':card.ivl=365
         col.update_card(card)
     elif card_type in (1, 3):
         card.type, card.queue = card_type, 1
         card.due, card.left = int(time.time()) - 5, 1001
         col.update_card(card)
-    item = dict(name=name, type=card_type, rating=rating, cid=card.id, did=did)
+    item = dict(name=name, type=card_type, rating=rating, cid=card.id, did=did, kind='overdue' if name in ('overdue_good','overdue_again') else card_kind(card_type), overdue_days={'overdue_good':60,'overdue_again':120,'almost_overdue':59}.get(name,0))
     if name not in [case[0] for case in definitions]:
         specials[name] = item
         if name == 'timer': timer_case = item
@@ -213,7 +215,8 @@ def ready_to_reveal():
     print('WEB', aqt.mw.web._domDone, len(aqt.mw.web._pendingActions), aqt.mw.web.url().toString(), flush=True)
     aqt.mw.web.page().runJavaScript("({qa:!!document.getElementById('qa'),show:typeof _showAnswer,url:location.href})", lambda value: print('DIRECT',value,flush=True))
     c, case = controller(), cases[stage]
-    assert c.active and c.snapshot['card_kind'] == card_kind(case['type'])
+    assert c.active and c.snapshot['card_kind'] == case['kind']
+    assert c.snapshot['overdue_days'] == case['overdue_days']
     assert not aqt.mw.reviewer.auto_advance_enabled
     if case['name'] == 'typed':
         c.ledger.settings['timer'] = True
@@ -284,7 +287,7 @@ def answered(reviewer, card, ease):
         return
     case = cases[stage]
     last_before = expected
-    expected, _ = review(expected, ease, card_kind(case['type']))
+    expected, _ = review(expected, ease, case['kind'])
     later(30, verify_reward)
 
 

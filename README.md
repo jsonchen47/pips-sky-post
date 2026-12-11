@@ -1,8 +1,8 @@
 # Pip’s Sky Post
 
-A local Anki desktop add-on about a sugar glider carrying lost letters. Version **0.6.3** makes dragon and alien hits easier on unfamiliar cards: one new-card recall, three learning/relearning recalls, or ten regular recalls per hit.
+A local Anki desktop add-on about a sugar glider carrying lost letters. Version **0.6.4** adds a comeback bonus for review cards at least 60 days overdue: gentler falling and misses, a larger recall boost, double seeds and easier boss hits.
 
-![Learning cards charging a boss hit](docs/screenshots/learning-boss-charge.png)
+![The comeback bonus beside a long-overdue review](docs/screenshots/comeback-flight.png)
 
 ## Install
 
@@ -10,7 +10,7 @@ Install from [AnkiWeb](https://ankiweb.net/shared/info/1395185067) with code **1
 
 For installation from a file:
 
-1. Download [pips-sky-post-0.6.3.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.6.3/pips-sky-post-0.6.3.ankiaddon).
+1. Download [pips-sky-post-0.6.4.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.6.4/pips-sky-post-0.6.4.ankiaddon).
 2. In Anki choose **Tools → Add-ons → Install from file**, select the package, and restart Anki.
 3. Select a deck. Pip’s resizable sidebar opens on the overview; studying uses Anki’s normal cards and answer buttons. Narrow windows put the game underneath.
 
@@ -22,11 +22,12 @@ Targets **Anki 25.09.4 on macOS**. Upgrade over the previous version. Existing s
 
 A fresh flight waits on the launchpad. **The first correct answer launches Pip to 1,000 m without spending a rocket.** Misses before launch keep him on the ground. There is no height ceiling: the camera follows a larger world, with a numeric altimeter, height guides and saved peak height.
 
-Regular and red cards fall **10 metres per active second** while the question is visible. New cards fall gently at **0.5 metres per second**. Recall adds a fixed boost from the height reached while thinking:
+Regular and red cards fall **10 metres per active second** while the question is visible. New cards fall gently at **0.5 metres per second**. Comeback reviews fall at **5 metres per second**. Recall adds a fixed boost from the height reached while thinking:
 
 | Pre-answer card type | Recall boost | Extra Again penalty |
 | --- | ---: | --- |
 | New | 50 m | None; practice shield also blocks boss damage |
+| Comeback (60+ days overdue) | 60 m | 100 m or 10% of height |
 | Learning/relearning (“red”) | 60 m | At least 200 m or 20% of current height |
 | Regular review | 50 m | At least 300 m or 30% of current height |
 
@@ -40,7 +41,7 @@ Returning to the main deck screen preserves the flight. **Start over** resets on
 
 ## Flight rewards and modes
 
-While airborne, every rating moves forward 20 m; recall adds another 10/15/20 m and seeds for regular/red/new. Waiting on the ground counts study effort and Journey card progress without moving forward. A tailwind gives 100 forward metres at streaks 5, 15, 25… A bubble arrives at 10, 20, 30…, holding one maximum. It cushions the next nonzero miss penalty by 50 m and preserves the study streak; protected new misses do not spend it. New/red misses preserve the study streak; boss combos always reset on any miss.
+While airborne, every rating moves forward 20 m; recall adds another 10/15/20 m and seeds for regular/red/new. Comeback recalls instead earn 20 bonus metres and 20 seeds. Waiting on the ground counts study effort and Journey card progress without moving forward. A tailwind gives 100 forward metres at streaks 5, 15, 25… A bubble arrives at 10, 20, 30…, holding one maximum. It cushions the next nonzero miss penalty by 50 m and preserves the study streak; protected new misses do not spend it. New/red misses preserve the study streak; boss combos always reset on any miss.
 
 **Distance** is the default, with 500 m milestones and a previous-best marker. **Finish Flight** banks a score voluntarily. Pip dances while the next Anki question remains available; its timer waits. The next submitted rating starts the next flight exactly once, with launch requiring a recall.
 
@@ -65,6 +66,12 @@ A **Poststorm Dragon** appears after 8,000 m travelled. A **Star Courier Alien**
 
 Each needs **three hits to defeat**. A hit takes **one new-card recall, three learning/relearning recalls, or ten regular recalls** without a miss. Mixed categories fill the same ten-charge meter: new +10, learning/relearning +4, regular +1. A hit empties the meter without carrying excess charge forward. A miss resets the current meter; landed hits stay. Hard, Good and Easy give equal charge. The HUD shows the number of recalls needed for the current card category. Its attack costs at least 500 m or 40% of height, scaled to 75% strength for red, subject to the ordinary miss penalty minimum. The new-card shield blocks boss damage while a miss still resets the combat combo. Bubbles cushion 50 m. Grounded misses cannot spend rockets. Surviving Journey encounters carry into the next leg. Each boss can be beaten once per Distance run or Journey tour, awarding a persistent stamp; the next qualifying review can start the other encounter. Start over clears that mode’s active encounter.
 
+## Comeback reviews
+
+A regular review **60 or more days past its due date** gets the comeback bonus. This uses Anki’s scheduler day and the original due date for reviews in filtered decks; card age and long intervals alone do not qualify. New and learning/relearning cards keep their own rules. Eligibility is captured before answering and recorded with that review, so a later due-date change cannot alter its undo/redo reward.
+
+Comeback recalls add **60 m**, **20 seeds** and **20 bonus forward metres**. The question glide falls at **5 m/s**. Again costs **100 m or 10% of post-glide height**, whichever is greater, and resets the study streak unless a bubble cushions it. Boss charge is **+4**, giving a hit in three comeback recalls; a boss miss costs at least **125 m or 10% of height**. Completed boss hits stay. The bonus is fixed for all eligible ages and does not grow with additional delay. Hard, Good and Easy remain equal, and Anki scheduling is unchanged.
+
 ## Controls, saves and compatibility
 
 Normal Anki grading and shortcuts remain. **Tools → Pip’s Sky Post → Enable Sky Post** toggles the game. Sound starts muted. Reduced motion uses static scene feedback with accurate timer/height numbers. Animations never gate grading.
@@ -73,7 +80,7 @@ Undo/redo replays recorded active glide, pre-answer category, mode and rules ver
 
 During review, Sky Post temporarily suppresses the tested Speed Focus implementation and native auto-advance, restoring them on exit. Saved deck options are unchanged. Other timer add-ons and timers embedded in templates are not integrated.
 
-Saves are local under `user_files/profiles/`, keyed by profile folder path, and do not sync through Anki. Back up that folder to move progress. Renaming/moving a profile creates a separate save. Version-1 and schema-2 migrations preserve backup copies; unreadable saves are kept for repair. Schema 3 and frozen rules 4–10 preserve previous rewards alongside new rules 11. Upgrading caps remaining rockets at two without refilling spent rockets or resetting collections.
+Saves are local under `user_files/profiles/`, keyed by profile folder path, and do not sync through Anki. Back up that folder to move progress. Renaming/moving a profile creates a separate save. Version-1 and schema-2 migrations preserve backup copies; unreadable saves are kept for repair. Schema 3 and frozen rules 4–11 preserve previous rewards alongside new rules 12. Upgrading caps remaining rockets at two without refilling spent rockets or resetting collections.
 
 Artwork is authored editable SVG. Content, territory palettes, sky thresholds and encounters live in `web/content/sky-post.json`. The add-on loads no remote assets or telemetry. See [CONTENT-PACKS.md](CONTENT-PACKS.md), [PILOT.md](PILOT.md), [LICENSING.md](LICENSING.md), [UX-REVIEW.md](UX-REVIEW.md) and [TEST-REPORT.md](TEST-REPORT.md). Release details and listing copy are in [RELEASE-NOTES.md](RELEASE-NOTES.md) and [ANKIWEB-LISTING.html](ANKIWEB-LISTING.html).
 

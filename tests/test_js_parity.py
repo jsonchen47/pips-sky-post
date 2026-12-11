@@ -16,7 +16,7 @@ class PreviewParity(unittest.TestCase):
   events += [dict(type='review',rating=1,card_kind='new',mode='journey') for _ in range(221)]
   for n in range(400):
    if n%17==0:events.append(dict(type='finish'))
-   events.append(dict(type='review',rating=r.choice((1,1,2,3,4)),card_kind=r.choice(('new','learning','review')),mode=r.choice(('distance','journey'))))
+   events.append(dict(type='review',rating=r.choice((1,1,2,3,4)),card_kind=r.choice(('new','learning','review','overdue')),mode=r.choice(('distance','journey'))))
   for e in events:
    if e['type']=='review':e['glide_seconds']=r.choice((0,5,7,10,20,.001,.007,3.141,9.999))
   events += [dict(type='restart',mode='distance')]

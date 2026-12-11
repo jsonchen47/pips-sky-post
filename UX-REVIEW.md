@@ -1,3 +1,9 @@
+# Comeback review follow-up — 0.6.4
+
+Long-overdue reviews should feel approachable when returning to a backlog. Give review cards at least 60 days overdue a visible Comeback label, a 60 m boost, 5 m/s glide, 100 m or 10% miss penalty, double review seeds/bonus distance and +4 boss charge. This is a fixed threshold bonus rather than an escalating reward for additional delay. Regular study streaks still reset on uncushioned misses. Learning and new cards keep their own rules.
+
+Use scheduler days and the original due date in filtered reviews, not card creation age, interval length or Unix timestamps. Capture eligibility before rating, store it with the committed review, and replay it without consulting the card’s new state. Check 59/60/61-day boundaries, filtered original day zero, late new/learning cards, time-based glide, all rating buttons, save/undo/redo, and the Comeback text in compact boss layouts. Native synthetic cases include a 60-day recall, a 120-day miss, a 59-day review and a long-interval card due today.
+
 # Combat balance follow-up — 0.6.3
 
 Ten consecutive recalls made bosses disproportionately difficult on new and learning cards. Use a shared ten-charge meter, with new +10, learning/relearning +4, regular +1. All-new encounters need one recall per hit, all-learning encounters three, and regular encounters ten. Mixed cards cooperate. Excess charge is discarded after a hit to keep each submitted answer to one hit maximum. Three hits win; missed cards clear only current charge and retain prior hits. New-card misses retain their damage shield.

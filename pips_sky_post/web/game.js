@@ -97,14 +97,14 @@
     $('pause-button').setAttribute('aria-pressed',state.paused);$('timer-button').setAttribute('aria-pressed',timerOn);
     $('more-button').disabled=state.side!=='question'||!timerOn;
     $('shield-label').hidden=state.card_kind==='review'&&!f.bubble;
-    text('shield-label',f.bubble?'◇ Bubble · softer next dip':state.card_kind==='new'?'◇ New · practice shield':'◇ Learning · softer misses');
+    text('shield-label',f.bubble?'◇ Bubble · softer next dip':state.card_kind==='new'?'◇ New · practice shield':state.card_kind==='overdue'?`◇ Comeback · ${state.overdue_days||60}d overdue`:'◇ Learning · softer misses');
     text('route-label',journey?`${f.reviews} / ${level.reviews} cards to delivery`:state.best_distance?`Personal best · ${format(state.best_distance)} m`:'Your first distance score');
     text('card-count',`${f.reviews} cards`);
     $('route-fill').style.width=(journey?Math.min(1,f.reviews/level.reviews):state.best_distance?Math.min(1,f.distance/state.best_distance):f.reviews%25/25)*100+'%';
     const batch=Math.floor((state.session_reviews||0)/25);
     $('rest-note').hidden=!(batch>dismissedBatch);
     text('feedback',feedback);
-    text('scene-caption',state.paused?'A little pause. Your reviews still count.':state.blocked&&state.side==='question'?state.blocked+'.':state.side!=='question'?(state.timed_out?'A leaf catches Pip. You still choose the rating.':'Hovering while you check your answer.'):state.card_kind==='new'?'New cards: gentle glide; your shield covers misses.':!timerOn?'The sky can wait while you think.':'A recall brings the next upward gust.');
+    text('scene-caption',state.paused?'A little pause. Your reviews still count.':state.blocked&&state.side==='question'?state.blocked+'.':state.side!=='question'?(state.timed_out?'A leaf catches Pip. You still choose the rating.':'Hovering while you check your answer.'):state.card_kind==='overdue'?'Comeback bonus: gentler glide, softer dips and double seeds.':state.card_kind==='new'?'New cards: gentle glide; your shield covers misses.':!timerOn?'The sky can wait while you think.':'A recall brings the next upward gust.');
     text('microcopy',state.paused?'Paused flight. Rate normally; rewards stay saved.':'Hard, Good and Easy earn the same reward.');
     if(state.overview)text('scene-caption','Your flight is saved. Start studying when you’re ready.');
     if(['ready','grounded'].includes(f.phase)){
@@ -116,7 +116,7 @@
     $('scene-wrap').style.setProperty('--sky-ink',world.ink);
     $('boss-hud').hidden=!f.boss;
     $('scene-wrap').classList.toggle('has-boss',!!f.boss);
-    if(f.boss){const boss=pack.bosses[f.boss];text('boss-title',boss.name);text('boss-hits',`${f.boss_hits} / ${boss.hits} hits · ${f.boss_combo} / ${boss.combo} charge`);const charge=pack.bosses.recall_charge[state.card_kind],needed=Math.ceil(Math.max(0,boss.combo-f.boss_combo)/charge);text('boss-combo',`${needed} ${state.card_kind==='learning'?'learning':state.card_kind} recall${needed===1?'':'s'} to hit`);text('boss-rule',`Recall +${charge} · Again resets charge`);$('boss-combo-fill').style.width=(f.boss_combo/boss.combo*100)+'%';}
+    if(f.boss){const boss=pack.bosses[f.boss];text('boss-title',boss.name);text('boss-hits',`${f.boss_hits} / ${boss.hits} hits · ${f.boss_combo} / ${boss.combo} charge`);const charge=pack.bosses.recall_charge[state.card_kind],needed=Math.ceil(Math.max(0,boss.combo-f.boss_combo)/charge);text('boss-combo',`${needed} ${state.card_kind==='overdue'?'comeback':state.card_kind==='learning'?'learning':state.card_kind} recall${needed===1?'':'s'} to hit`);text('boss-rule',`Recall +${charge} · Again resets charge`);$('boss-combo-fill').style.width=(f.boss_combo/boss.combo*100)+'%';}
     text('encounter-stamps',`Dragon stamps: ${state.game?.dragon_wins||0} · Alien stamps: ${state.game?.alien_wins||0}`);
     celebration(f);
     const view=state.view||'flight',enteredRoute=view==='route'&&lastView!=='route';

@@ -1,15 +1,19 @@
-# Pip’s Sky Post 0.6.3
+# Pip’s Sky Post 0.6.4
 
-Dragon and alien encounters now give unfamiliar cards more weight. Each hit takes:
+A gentler comeback for regular review cards **60+ days overdue**:
 
-- **1 new-card recall** (+10 charge).
-- **3 consecutive learning/relearning recalls** (+4 charge each).
-- **10 consecutive regular recalls** (+1 charge each).
+| | Regular | Comeback |
+| --- | ---: | ---: |
+| Recall boost | 50 m | **60 m** |
+| Fall during question | 10 m/s | **5 m/s** |
+| Again minimum | 300 m or 30% height | **100 m or 10% height** |
+| Recall seeds / bonus forward metres | 10 / 10 | **20 / 20** |
+| Boss charge per recall | 1 | **4** (three recalls per hit) |
 
-Mixed cards fill the same ten-charge meter. A hit empties it without carrying excess forward; **three hits still defeat either boss**. The combat panel shows current charge, the number of recalls needed for the current card category, and what Again does. Hard, Good and Easy give equal charge.
+Miss penalties use whichever is greater, measured after the glide. Comeback boss attacks are reduced to 125 m or 10% of height; three hits still defeat either boss. A miss clears the current boss meter but keeps completed hits. Bubbles work as usual; Hard, Good and Easy earn equal rewards.
 
-A miss clears current charge but keeps completed hits. New-card shields still block boss damage. Pre-answer card state determines the reward, so a new card becoming a learning card uses its correct category on each review.
+The panel marks eligible cards as **Comeback**. Eligibility uses the actual pre-answer due date and Anki’s scheduler day, with the original date for filtered reviews. A card with a long interval that is due today is a normal review. New and learning/relearning cards retain their own balance. The bonus does not grow with further delay or change Anki scheduling.
 
-Saved flights, partial charge, completed hits and earned stamps are preserved. Historical events retain their original one-recall/one-charge rules during undo/redo. The Settings explanation now correctly says the alien appears at **3,000 m**; the dragon remains at **8,000 m travelled**. Two rescue rockets, flight balance and cosmetic milestones are unchanged.
+Saved review events retain their captured category and overdue days, so undo/redo cannot change past rewards when dates or card states change. Earlier events keep their previous rules. Existing flights, cosmetics and stamps are preserved.
 
-Update with AnkiWeb code **1395185067**, then restart Anki. Tested on Anki 25.09.4 for macOS with FSRS and SM-2.
+Update using AnkiWeb code **1395185067**, then restart Anki. Targets Anki 25.09.4 for macOS with FSRS and SM-2.

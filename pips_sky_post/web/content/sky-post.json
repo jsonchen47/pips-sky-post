@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "id": "sky-post",
-  "version": "1.4.4",
+  "version": "1.4.5",
   "title": "Pip’s Sky Post",
-  "rules_version": 11,
+  "rules_version": 12,
   "license": "MIT",
   "assets": {
     "pip": "assets/pip.svg",
@@ -105,6 +105,14 @@
         "seeds": 10,
         "glide_per_second": 1,
         "penalty_fraction": 0.3
+      },
+      "overdue": {
+        "boost": 6,
+        "penalty": 10,
+        "bonus": 20,
+        "seeds": 20,
+        "glide_per_second": 0.5,
+        "penalty_fraction": 0.1
       }
     },
     "bubble_absorb": 5
@@ -211,12 +219,17 @@
     "card_factor": {
       "new": 0,
       "learning": 0.75,
-      "review": 1
+      "review": 1,
+      "overdue": 0.25
     },
     "recall_charge": {
       "new": 10,
       "learning": 4,
-      "review": 1
+      "review": 1,
+      "overdue": 4
     }
+  },
+  "comeback": {
+    "overdue_days": 60
   }
 }

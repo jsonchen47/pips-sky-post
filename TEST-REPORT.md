@@ -1,3 +1,15 @@
+# Comeback validation — Pip’s Sky Post 0.6.4
+
+**126 automated tests pass**, including eleven new comeback tests. Coverage includes exact 59/60/61-day eligibility, distant overdue dates, filtered original due including day zero, future dates, long intervals due today, learning/preview timestamp exclusion, read-only classification, rewards and equal Hard/Good/Easy ratings, ordinary and boss penalties, mixed charge, bubble behaviour, retained partial progress, event date validation, and historical rules. Python/JavaScript parity still checks 1,450 state/effect snapshots, now with overdue cards in the random mix.
+
+Native FSRS and SM-2 each pass **16 baseline cases and 23 acceptance checks** using disposable synthetic Anki profiles. Four new cases cover a 60-day-overdue recall, a 120-day-overdue miss, a 59-day review, and a long-interval review due today. The question snapshot and committed reward must match their pre-answer eligibility; normal Anki grading and scheduling remain active. Personal collections are untouched.
+
+The full browser walkthrough passes all nine grouped scenarios. A separate four-check comeback walkthrough uses real ten-second countdowns and answer buttons: fall 50 m, then boost 60 m; earn 20 seeds; an Again penalty of 100 m after the glide; undo/redo; three-recall boss hits; and five compact layouts with the comeback combat hint and rest invitation. No JavaScript page errors were observed. The new public screenshot uses sample cards and synthetic progress.
+
+Evidence: `unit-v6.4.log`, `native-v6.4-fsrs.log`, `native-v6.4-sm2.log`, `gui-fsrs.json`, `gui-sm2.json`, `walkthrough-v6.4.log`, `current-walkthrough.json`, `comeback-v6.4.log`, `comeback-v6.4.json`, `comeback-flight.png` and `comeback-size-*.png`. Previous simulations and reports below retain their original rules and prototype numbers.
+
+---
+
 # Combat balance validation — Pip’s Sky Post 0.6.3
 
 **115 automated tests pass.** Seven new tests cover both bosses and every category: one new recall, three learning/relearning recalls or ten regular recalls per hit; three-hit victories; mixed charge and discarded overflow; equal Hard/Good/Easy rewards; miss resets and practice shields; frozen rules 8–10 retaining one-charge recalls; active encounters across upgrades; save/load and duplicate-safe undo/redo of victories; and charge carried across Journey deliveries. Python/JavaScript parity compares 1,450 consecutive state/effect snapshots, including a new mixed-category combat sequence.

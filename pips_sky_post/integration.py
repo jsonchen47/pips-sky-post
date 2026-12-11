@@ -14,9 +14,10 @@ from aqt.utils import tooltip
 from aqt.webview import AnkiWebView
 
 from .compat import TimerOwnership
-from .core import COSMETICS, MODES, Ledger, card_kind, settings_from
+from .core import COSMETICS, MODES, Ledger, settings_from
 from .countdown import Countdown
 from .storage import profile_save
+from .scheduling import classify_card
 
 LOG = logging.getLogger(__name__)
 ROOT = Path(__file__).parent
@@ -224,8 +225,8 @@ class SkyPost:
             return
         same_question = self.snapshot and self.snapshot['cid'] == card.id and self.side == 'question'
         self.side = 'question'
-        self.category = card_kind(card.type)
-        self.snapshot = {'cid': card.id, 'card_kind': self.category}
+        self.category, overdue_days = classify_card(card, mw.col.sched.today)
+        self.snapshot = {'cid': card.id, 'card_kind': self.category, 'overdue_days': overdue_days}
         self.pending = None
         self.typing = self.ready = False
         self.poll_pending = False
@@ -263,7 +264,7 @@ class SkyPost:
             revlog_id = mw.col.db.scalar('select max(id) from revlog where cid = ?', card.id) or 0
             if revlog_id <= pending['before']:
                 return
-            effect = self.ledger.commit(revlog_id, card.id, ease, pending['card_kind'], pending['mode'], pending['glide_seconds'])
+            effect = self.ledger.commit(revlog_id, card.id, ease, pending['card_kind'], pending['mode'], pending['glide_seconds'], pending['overdue_days'])
             if effect is None:
                 return
             self.snapshot = None
@@ -359,6 +360,7 @@ class SkyPost:
         if self.web is None:
             return
         payload = self.ledger.payload()
+        payload['overdue_days'] = self.snapshot.get('overdue_days', 0) if self.snapshot else 0
         payload.update(overview=mw.state=='overview', active=self.active, side=self.side, card_kind=self.category, paused=self.paused,
                        view=self.view, remaining=round(self.countdown.remaining, 2),
                        glide_seconds=round(self.countdown.elapsed, 3), timer_total=self.countdown.total, timed_out=self.countdown.fired, descent_progress=self.countdown.progress,
