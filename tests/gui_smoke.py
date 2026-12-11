@@ -64,7 +64,7 @@ definitions = [
 ]
 if '--quick' in sys.argv:
     definitions = [item for item in definitions if item[0] in ('new_good', 'review_hard', 'typed')]
-for name, card_type, rating in definitions + [('timer', 0, 3), ('restart', 0, 3), ('rocket', 2, 1), ('journey-final', 2, 1)]:
+for name, card_type, rating in definitions + [('timer', 0, 3), ('restart', 0, 3), ('launch', 0, 3), ('rocket', 2, 1), ('journey-final', 2, 1)]:
     did = col.decks.id('QA ' + name)
     model = typed if name == 'typed' else col.models.by_name('Cloze' if name == 'cloze' else 'Basic')
     note = col.new_note(model)
@@ -624,7 +624,30 @@ def restart_ready():
         correct, _ = review(after_journey, 3, 'new', 'distance')
         assert asdict(c.ledger.state) == asdict(correct)
         assert c.ledger.state.distance.reviews == 1
-        report['checks'].append('First native rating after a score screen starts exactly one new flight')
+        assert c.ledger.state.distance.phase == 'ready'
+        assert c.ledger.state.distance.lift == 0
+        report['checks'].append('First native correct rating after a score returns to the launchpad exactly once')
+        c.web.evalWithCallback("!document.getElementById('celebration').hidden", safe(lambda visible: launchpad_seen(visible)))
+    grade_current(3, done)
+
+
+@safe
+def launchpad_seen(celebration_visible):
+    assert not celebration_visible
+    open_special('launch', launch_ready)
+
+
+@safe
+def launch_ready():
+    c = controller()
+    before = c.ledger.state
+    assert before.distance.phase == 'ready'
+    def done():
+        expected_launch, _ = review(before, 3, 'new')
+        assert asdict(c.ledger.state) == asdict(expected_launch)
+        assert c.ledger.state.distance.phase == 'flying'
+        assert c.ledger.state.distance.lift == 100
+        report['checks'].append('A separate native correct answer launches from the pad without a rescue charge')
         c.ledger.compact()
         c.ledger.base.distance = Run(lift=20, rockets=0, distance=580, reviews=29, run_id=10)
         c.ledger._cached = None

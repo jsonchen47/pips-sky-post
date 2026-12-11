@@ -1,3 +1,7 @@
+# Lantern Nights follow-up - 0.6.8
+
+Check whether players understand why a power-up was caught or missed, and whether warmth’s two-card duration is clear. Ask whether wrong-answer catches feel like satisfying recovery without pressure to misgrade. Observe final impact/get-up/dance, score, return-to-pad and takeoff as separate moments. Test with reduced motion and audio disabled. Collect feedback on readable headings, the blue interface against the rose-purple sky, and how noticeable the boss outfit reward feels. Keep all feedback voluntary; no telemetry is added.
+
 # Wind pickup pilot — 0.6.6
 
 Four consecutive recalls reveal a pickup, and the next recall under nine active thinking seconds collects 100 forward metres plus a three-second visual rush. This replaces automatic tailwinds and makes fast successful chains advance distance sooner. Wrong, late and grounded attempts miss the pickup. Existing holds pause active thinking time; untimed mode keeps the opportunity available. The separate pickup chain can reset while a protected study streak stays intact.

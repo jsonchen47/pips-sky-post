@@ -8,6 +8,8 @@
   function text(id,value){const node=$(id);if(node&&node.textContent!==String(value))node.textContent=String(value);}
   function send(action,value){
     if(!state)return;
+    if(action==='dismiss-unlock'){dismissedUnlock=unlockKey;$('wardrobe-unlock').hidden=true;return;}
+    if(action==='equip'&&value===unlockKey){dismissedUnlock=unlockKey;$('wardrobe-unlock').hidden=true;}
     if(action==='continue'||action==='rest'){
       dismissedBatch=Math.floor(state.session_reviews/25);
       if(action==='continue'&&state.paused||action==='rest'&&!state.paused)send('pause');
@@ -16,7 +18,7 @@
     if(demo)demoCommand(action,value);
     else if(typeof pycmd==='function')pycmd('pip:'+JSON.stringify({action,value}));
   }
-  let milestoneTimeout,supportKey='';
+  let milestoneTimeout,supportKey='',unlockKey='',dismissedUnlock='',lastEndKey='';
   function effect(value){
     if(!value||value.serial===lastEffect)return;
     $('milestone').hidden=true;clearTimeout(milestoneTimeout);
@@ -26,6 +28,9 @@
     }
     SkyAudio.effect(value);
     lastEffect=value.serial;pose=value.pose||'glide';feedback=value.message||feedback;if(value.gust_event==='appeared')feedback='Wind pickup ahead · catch it on the next recall';if(value.gust_event==='missed')feedback+=' · wind pickup missed';if(value.distance_earned>0)feedback=`+${format(value.distance_earned)} m forward · ${feedback}`;
+    if(value.pickup_event==='collected')feedback+=' · '+({lantern:'Lantern warmth · next 2 cards',fan:'+50 m · fan gust',shield:'Full shield ready'}[value.pickup_type]);
+    else if(value.pickup_event==='missed')feedback+=' · pickup passed by';
+    if(value.shield_used)feedback+=' · full shield protected your height';
     if(value.kind==='success'&&!state.settings.reduced_motion&&!state.paused){
       const scene=$('scene-wrap');scene.classList.remove('paper-journey');void scene.offsetWidth;scene.classList.add('paper-journey');
       clearTimeout(journeyTimeout);journeyTimeout=setTimeout(()=>scene.classList.remove('paper-journey'),700);
@@ -38,12 +43,14 @@
     const ended=['finished','level_clear','journey_clear','defeat'].includes(f.phase);$('celebration').hidden=!ended;
     $('scene-wrap').classList.toggle('has-celebration',ended);
     $('flight-view').classList.toggle('is-ended',ended);
-    if(!ended)return;
-    let title='Great job!',score=`${format(f.distance)} m`,note='Your next rating starts a new flight.';
+    if(!ended){$('celebration').classList.remove('landing-sequence');lastEndKey='';return;}
+    const endKey=state.mode+':'+f.run_id+':'+f.level;
+    if(lastEndKey!==endKey){lastEndKey=endKey;$('celebration').classList.toggle('landing-sequence',!!state.effect?.finished&&state.effect.kind==='finish'&&f.end_reason==='rockets');}
+    let title='Great job!',score=`${format(f.distance)} m`,note='Recall to return to the launchpad. The following recall launches Pip.';
     if(state.mode==='journey'){
       title=f.phase==='defeat'?'Good effort!':f.phase==='journey_clear'?'Journey complete!':'Delivered!';
       score=f.phase==='defeat'?`${format(f.distance)} m flown`:pack.levels[f.level].name;
-      note=f.phase==='defeat'?'Your next rating retries this delivery.':f.phase==='journey_clear'?'Your next rating starts a fresh tour.':'Your next rating starts the next delivery.';
+      note=f.phase==='defeat'?'Recall to return to the launchpad and retry.':f.phase==='journey_clear'?'Recall to prepare a fresh tour.':'Recall to prepare the next delivery.';
     }
     text('celebration-title',title);text('final-score',score);text('next-flight',note);
     text('personal-best',state.mode==='distance'?(f.new_best?'A new personal best!':`Personal best · ${format(state.best_distance)} m`):f.phase==='defeat'?'Your seeds and earlier letters are safe.':'A letter is waiting in Route.');
@@ -59,7 +66,7 @@
     state=value;SkyAudio.sync(state);effect(value.effect);
     const f=state.flight,journey=state.mode==='journey',level=pack.levels[f.level],completed=state.completed_stops;
     if(switched)feedback=journey?`Journey resumed · ${f.reviews} / ${level.reviews} cards`:`Distance resumed · ${format(f.distance)} m`;
-    $('sky-post').className=(state.settings.reduced_motion?'reduced-motion ':'')+(state.equipped||[]).map(k=>'wear-'+k).join(' ');
+    $('sky-post').className=(state.settings.reduced_motion?'reduced-motion ':'')+((state.paused||state.blocked||state.side!=='question'||!state.active)?'motion-held ':'')+(state.equipped||[]).map(k=>'wear-'+k).join(' ');
     for(const mode of ['distance','journey'])$('mode-'+mode).setAttribute('aria-pressed',state.mode===mode);
     $('finish-button').hidden=journey;$('finish-button').disabled=journey||!['flying','grounded'].includes(f.phase)||f.reviews===0;
     text('mode-label',journey?`DELIVERY ${f.level+1} OF 4`:'2 ROCKETS · 3 LIVES');
@@ -89,8 +96,8 @@
     text('pause-button',state.paused?'▶ Resume':'Ⅱ Pause');text('timer-button',timerOn?'◷ Timer on':'◷ Untimed');
     $('pause-button').setAttribute('aria-pressed',state.paused);$('timer-button').setAttribute('aria-pressed',timerOn);
     $('more-button').disabled=state.side!=='question'||!timerOn;
-    $('shield-label').hidden=state.card_kind==='review'&&!f.bubble;
-    text('shield-label',f.bubble?'◇ Bubble · softer next dip':state.card_kind==='new'?'◇ New · practice shield':state.card_kind==='overdue'?`◇ Comeback · ${state.overdue_days||60}d overdue`:'◇ Learning · softer misses');
+    $('shield-label').hidden=state.card_kind==='review'&&!f.bubble&&!f.full_shield;
+    text('shield-label',f.full_shield?'✧ Full shield · next fall blocked':f.bubble?'◇ Bubble · softer next dip':state.card_kind==='new'?'◇ New · practice shield':state.card_kind==='overdue'?`◇ Comeback · ${state.overdue_days||60}d overdue`:'◇ Learning · softer misses');
     const post=SkyMotion.nextPost(f.distance);
     text('route-label',journey?`${f.reviews} / ${level.reviews} cards to delivery`:`${format(post.remaining)} m to the ${format(post.next)} m post`);
     $('route-label').title=journey?'Every rated card advances the delivery.':`Personal best: ${format(state.best_distance)} m`;
@@ -112,7 +119,7 @@
       text('scene-caption',f.phase==='ready'?'Pip is ready. Recall a card to launch.':'Jetpack equipped. Recall a card to use one rocket.');
       if(!state.effect)text('feedback','Your first recall launches Pip.');
     }
-    const world=SkyWorld.palette(SkyWorld.route(state),height);
+    const world=SkyWorld.palette(SkyWorld.route(state),height,theme);
     text('territory-label',`${world.name} · ${world.zone}`);
     $('scene-wrap').style.setProperty('--sky-ink',world.ink);
     $('boss-hud').hidden=!f.boss;
@@ -121,6 +128,13 @@
     const windWaiting=f.gust_streak===pack.balance.wind_pickup.chain&&f.phase==='flying',windLeft=Math.max(0,pack.balance.wind_pickup.seconds-(state.glide_seconds||0));
     $('gust-cue').hidden=!windWaiting;$('scene-wrap').classList.toggle('has-gust',windWaiting);
     text('gust-cue',frame.lift<=0?'Wind out of reach · recall to relaunch':windLeft<=0?'Wind slipped past · keep gliding':state.paused||state.blocked?'Wind pickup · waiting for you':!timerOn?'Wind pickup · recall to catch':`Wind pickup · ${Math.ceil(windLeft)}s · recall to catch`);
+    $('buff-status').hidden=!f.warmth;text('buff-status',`◈ ${'▣'.repeat(f.warmth||0)} Warmth · ${f.warmth||0} cards`);
+    const target=f.pickup_kind&&f.phase==='flying';$('pickup-hint').hidden=!target;$('scene-wrap').classList.toggle('has-pickup',!!target);
+    if(target){const delta=Math.round(f.pickup_height-height),ahead=Math.max(0,Math.round(f.pickup_distance-f.distance));text('pickup-hint',`${{lantern:'Lantern',fan:'Fan',shield:'Shield'}[f.pickup_kind]} ${delta>=0?'↑':'↓'} ${Math.abs(delta)} m · ${ahead} m ahead`);}
+    const reward=state.effect?.mode===state.mode?state.effect?.wardrobe_unlock:null;unlockKey=reward||'';
+    $('wardrobe-unlock').hidden=!reward||!state.unlocked.includes(reward)||dismissedUnlock===reward||state.view!=='flight';
+    $('scene-wrap').classList.toggle('has-unlock',!$('wardrobe-unlock').hidden);
+    if(reward){text('unlock-text',`Unlocked · ${items.find(i=>i.key===reward)?.name||''}`);$('unlock-equip').dataset.value=reward;}
     text('encounter-stamps',`Dragon stamps: ${state.game?.dragon_wins||0} · Alien stamps: ${state.game?.alien_wins||0}`);
     celebration(f);
     const view=state.view||'flight',enteredRoute=view==='route'&&lastView!=='route';
@@ -153,7 +167,7 @@
   function renderWardrobe(){
     const key=state.unlocked.join(',')+':'+state.equipped.join(',');if(key===lastWardrobeKey)return;lastWardrobeKey=key;
     $('wardrobe-pip').innerHTML=SkyArt.pipSvg();
-    $('wardrobe-items').innerHTML=items.map(item=>{const unlocked=state.unlocked.includes(item.key),equipped=state.equipped.includes(item.key);return `<button class="wardrobe-item" data-action="equip" data-value="${item.key}" ${!unlocked?'disabled':''}>${SkyArt.cosmetic(item.key)}<span><h2>${item.name}</h2><p>${item.detail}<br>${format(item.cost)} lifetime seeds</p></span><span class="equip-state">${!unlocked?'Locked':equipped?'Wearing ✓':'Wear'}</span></button>`;}).join('');
+    $('wardrobe-items').innerHTML=items.map(item=>{const unlocked=state.unlocked.includes(item.key),equipped=state.equipped.includes(item.key);return `<button class="wardrobe-item" data-action="equip" data-value="${item.key}" ${!unlocked?'disabled':''}>${SkyArt.cosmetic(item.key)}<span><h2>${item.name}</h2><p>${item.detail}<br>${item.boss?`Defeat the ${item.boss==='dragon'?'Poststorm Dragon':'Star Courier Alien'}`:`${format(item.cost)} lifetime seeds`}</p></span><span class="equip-state">${!unlocked?'Locked':equipped?'Wearing ✓':'Wear'}</span></button>`;}).join('');
   }
   async function init(){
     try{
@@ -188,7 +202,7 @@
   function demoPublish(){
     ui.game=replay();ui.flight=ui.game[ui.mode];ui.settings.mode=ui.mode;
     ui.seeds=ui.game.seeds;ui.best_distance=ui.game.best_distance;ui.completed_stops=ui.game.completed_stops;
-    ui.unlocked=items.filter(i=>ui.seeds>=i.cost).map(i=>i.key);ui.session_reviews=ui.game.reviews;update(ui);
+    ui.unlocked=items.filter(i=>i.boss?ui.game[i.boss+'_wins']>0:ui.seeds>=i.cost).map(i=>i.key);ui.session_reviews=ui.game.reviews;update(ui);
     parent.postMessage({type:'pip-demo-history',canUndo:journal.some(e=>e.type==='review'&&e.active),canRedo:redoIds.length>0},location.origin);
   }
   function startDemo(){

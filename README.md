@@ -1,8 +1,8 @@
 # Pip’s Sky Post
 
-A local Anki desktop add-on about a sugar glider carrying lost letters. Version **0.6.7** adds original background music, distinct sound effects, separate volume controls and a quick mute. Floating paper lanterns glow yellow-orange, especially in dark mode, and Pip has a gentle rim light so he stays easy to follow.
+A local Anki desktop add-on about a sugar glider carrying lost letters. Version **0.6.8** adds height-based lantern, fan and shield pickups, exclusive boss outfits, and a two-step return to the launchpad. Blue menus frame an indigo-purple-rose night sky, with warm paper lanterns and deeper space at 3,000 m.
 
-![Pip’s warm glow and passing lanterns in dark mode](docs/screenshots/audio-glow-dark.png)
+![Lantern warmth beside sample Anki cards](docs/screenshots/night-study.png)
 
 ## Install
 
@@ -10,7 +10,7 @@ Install from [AnkiWeb](https://ankiweb.net/shared/info/1395185067) with code **1
 
 For installation from a file:
 
-1. Download [pips-sky-post-0.6.7.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.6.7/pips-sky-post-0.6.7.ankiaddon).
+1. Download [pips-sky-post-0.6.8.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.6.8/pips-sky-post-0.6.8.ankiaddon).
 2. In Anki choose **Tools → Add-ons → Install from file**, select the package, and restart Anki.
 3. Select a deck. Pip’s resizable sidebar opens on the overview; studying uses Anki’s normal cards and answer buttons. Narrow windows put the game underneath.
 
@@ -31,7 +31,7 @@ Regular and red cards fall **10 metres per active second** while the question is
 | Learning/relearning (“red”) | 60 m | At least 200 m or 20% of current height |
 | Regular review | 50 m | At least 300 m or 30% of current height |
 
-Use whichever penalty is larger. Hard, Good and Easy earn identical rewards. At five seconds a regular recall is neutral and red gains 10 m. At ten seconds regular/red recalls end 50/40 m lower; a new recall gains 45 m. New misses lose only the slow glide, with no extra penalty. At ten seconds per new card, one recall and nine misses roughly balance height; even a 95% miss sequence loses only about 2.5 m per card. This gives unfamiliar cards room for failed attempts.
+These are base values before power-ups. Use whichever penalty is larger. Hard, Good and Easy earn identical rewards. At five seconds a regular recall is neutral and red gains 10 m. At ten seconds regular/red recalls end 50/40 m lower; a new recall gains 45 m. New misses lose only the slow glide, with no extra penalty. At ten seconds per new card, one recall and nine misses roughly balance height; even a 95% miss sequence loses only about 2.5 m per card. This gives unfamiliar cards room for failed attempts.
 
 The optional countdown defaults to ten seconds. Timeout reveals once and opens the parachute; **you still choose the rating**. Revealing the answer pauses falling. More Time extends the question at the same fall rate; changing duration retains the fall already made. Untimed mode and Pause remove further time pressure. Audio, typing, dialogs, loss of focus and browsing the other tabs pause active glide time.
 
@@ -43,7 +43,7 @@ Returning to the main deck screen preserves the flight. **Start over** resets on
 
 While airborne, every rating moves forward 20 m; recall adds another 10/15/20 m and seeds for regular/red/new. Comeback recalls instead earn 20 bonus metres and 20 seeds. Waiting on the ground counts study effort and Journey card progress without moving forward. Four consecutive recalls reveal a wind pickup ahead and above Pip. Recall the next card in under nine active thinking seconds to catch it for 100 forward metres and a three-second visual rush. Again, a late recall or reaching the ground misses it. A late correct answer starts the next chain at one; collection starts a fresh four-recall chain. Untimed mode waits for you. New/red misses can keep the ordinary study streak while breaking this separate pickup chain. A bubble arrives at 10, 20, 30…, holding one maximum. It cushions the next nonzero miss penalty by 50 m and preserves the study streak; protected new misses do not spend it. New/red misses preserve the study streak; boss combos always reset on any miss.
 
-**Distance** is the default, with 500 m milestones and a previous-best marker. **Finish Flight** banks a score voluntarily. Pip dances while the next Anki question remains available; its timer waits. The next submitted rating starts the next flight exactly once, with launch requiring a recall.
+**Distance** is the default, with 500 m milestones and a previous-best marker. **Finish Flight** banks a score voluntarily. Pip dances while the next Anki question remains available; its timer waits. After the final landing, Pip touches down, gets up and dances before the score appears. A correct answer returns him to the launchpad; a separate correct answer launches him. Wrong answers keep the current score or launchpad screen. These ratings count once; the animation never blocks Anki. Reduced motion shows the score immediately.
 
 **Journey** carries letters through four deliveries:
 
@@ -58,6 +58,22 @@ Every rated card advances effort, including misses while waiting for launch. Del
 
 Modes preserve separate flights and encounters. Seeds, clothing, letters and stamps are shared. The acorn helmet, satchel and night cape unlock automatically at 1,000, 2,500 and 5,000 lifetime seeds; equipping never spends seeds. Previously earned cosmetics remain available after upgrading. A rest invitation appears every 25 reviews.
 
+## Fly through a power-up
+
+After every four ratings that start and end airborne, a collectible appears 60 forward metres ahead. Wrong answers count toward these appearances. The pattern is two lanterns followed by a rarer item; rare items cycle fan, fan, fan, full shield.
+
+| Collectible | Reward |
+| --- | --- |
+| Warm lantern | Next two airborne rated cards: 10% more recall height and 10% less combined miss/boss damage |
+| Little fan | 50 m of extra height after the rating |
+| Full shield | Blocks one subsequent wrong-answer height penalty, including a boss attack; keeps the study streak |
+
+A dotted guide and up/down cue show the target’s fixed height. Either a recall or a wrong-answer fall can collect it when the flight crosses within 12 m. It passes out of reach after crossing, or after three further airborne ratings. Waiting alone never collects an item. The normal streak wind bonus remains separate.
+
+Lantern warmth refreshes to two cards without stacking. It does not change passive descent, seeds, forward rewards or boss charge. Hold one full shield; further scheduled shields become fans. A full shield takes priority over the ordinary 50 m bubble without spending it. Wrong answers still reset boss charge. Newly collected warmth and shields affect later cards; a fan can avert a miss-induced landing but cannot rescue a flight already grounded by thinking-time descent.
+
+Pickups and buffs save per mode and replay through undo/redo. Buffs and cadence carry across successful Journey legs; unfinished offers expire at location changes. Fresh flights, retries and explicit resets clear these run-specific items. Reduced motion keeps static targets and status text.
+
 ## A larger world and encounters
 
 Forward distance changes the scenery: **Cloud Coast → Lantern Gardens (2,000 m) → Coral Canyons (4,500 m) → Frostwake Isles (7,500 m) → Aurora Reach (11,000 m)**. Journey uses cumulative route offsets. Height independently darkens the atmosphere from 1,800 m; stars appear from 2,200 m, with full space at 3,000 m.
@@ -65,6 +81,8 @@ Forward distance changes the scenery: **Cloud Coast → Lantern Gardens (2,000 m
 A **Poststorm Dragon** appears after 8,000 m travelled. A **Star Courier Alien** appears at 3,000 m above ground. One encounter runs at a time; space gets priority if both thresholds are crossed together.
 
 Each needs **three hits to defeat**. A hit takes **one new-card recall, three learning/relearning recalls, or ten regular recalls** without a miss. Mixed categories fill the same ten-charge meter: new +10, learning/relearning +4, regular +1. A hit empties the meter without carrying excess charge forward. A miss resets the current meter; landed hits stay. Hard, Good and Easy give equal charge. The HUD shows the number of recalls needed for the current card category. Its attack costs at least 500 m or 40% of height, scaled to 75% strength for red, subject to the ordinary miss penalty minimum. The new-card shield blocks boss damage while a miss still resets the combat combo. Bubbles cushion 50 m. Grounded misses cannot spend rockets. Surviving Journey encounters carry into the next leg. Each boss can be beaten once per Distance run or Journey tour, awarding a persistent stamp; the next qualifying review can start the other encounter. Start over clears that mode’s active encounter.
+
+The first victory against the dragon unlocks the **Dragonwing Cape**; the first alien victory unlocks the **Star Courier Helmet**. Existing saved victories qualify automatically. These are free cosmetics with no stat bonuses. A small notice offers Equip or Later without delaying the next card. Headwear and capes replace other items in their slot; bags remain independent. Undoing the only qualifying victory temporarily removes access, and redo restores it.
 
 ## See the flight move forward
 
@@ -88,7 +106,7 @@ An original, gently looping instrumental score is synthesized on this device. Re
 
 The header and footer use less vertical space, giving the scene about 68% of a 420×850 sidebar and 58% of a 350×650 sidebar. Controls remain available in smaller docks. Current height and peak height stay in the scene; Distance keeps its 100-metre post bar, and Journey keeps delivery progress.
 
-The panel follows Anki’s resolved light/dark theme live, including when Anki follows the system setting. A standalone preview follows the OS preference. Dark mode uses darker controls and dimmer scenery. No separate game theme setting is required.
+The panel follows Anki’s resolved light/dark theme live, including when Anki follows the system setting. A standalone preview follows the OS preference. Dark mode uses navy menus, cream storybook headings and gold accents. Its sky retains the approved indigo-purple-rose twilight and gradually loses the rose as it approaches blue-black space. Light mode uses parchment surfaces with blue accents. No separate game theme setting is required.
 
 ## Comeback reviews
 
@@ -104,7 +122,7 @@ Undo/redo replays recorded active glide, pre-answer category, mode and rules ver
 
 During review, Sky Post temporarily suppresses the tested Speed Focus implementation and native auto-advance, restoring them on exit. Saved deck options are unchanged. Other timer add-ons and timers embedded in templates are not integrated.
 
-Saves are local under `user_files/profiles/`, keyed by profile folder path, and do not sync through Anki. Back up that folder to move progress. Renaming/moving a profile creates a separate save. Version-1 and schema-2 migrations preserve backup copies; unreadable saves are kept for repair. Schema 3 and frozen rules 4–12 preserve previous rewards alongside new rules 13. Upgrading caps remaining rockets at two without refilling spent rockets or resetting collections.
+Saves are local under `user_files/profiles/`, keyed by profile folder path, and do not sync through Anki. Back up that folder to move progress. Renaming/moving a profile creates a separate save. Version-1 and schema-2 migrations preserve backup copies; unreadable saves are kept for repair. Schema 3 and frozen rules 4–13 preserve previous rewards alongside new rules 14. Upgrading caps remaining rockets at two without refilling spent rockets or resetting collections.
 
 Artwork is authored editable SVG. Content, territory palettes, sky thresholds and encounters live in `web/content/sky-post.json`. The add-on loads no remote assets or telemetry. See [CONTENT-PACKS.md](CONTENT-PACKS.md), [PILOT.md](PILOT.md), [LICENSING.md](LICENSING.md), [UX-REVIEW.md](UX-REVIEW.md) and [TEST-REPORT.md](TEST-REPORT.md). Release details and listing copy are in [RELEASE-NOTES.md](RELEASE-NOTES.md) and [ANKIWEB-LISTING.html](ANKIWEB-LISTING.html).
 
@@ -116,6 +134,7 @@ python3 tests/balance_simulation.py
 python3 -m http.server 8785 --bind 127.0.0.1
 node tests/current_walkthrough.mjs
 node tests/audio_glow_walkthrough.mjs
+node tests/lantern_nights_walkthrough.mjs
 AUDIO_ON=1 node tests/performance.mjs
 python3 build.py
 ```

@@ -10,9 +10,14 @@ import shutil
 import time
 from typing import Callable, Iterable
 try:
-    from .content import BALANCE, BALANCES, BOSSES, BOSSES_BY_VERSION, COSMETICS, LEVELS, LEVELS_BY_VERSION, RULES_VERSION
+    from .content import BALANCE, BALANCES, BOSSES, BOSSES_BY_VERSION, COSMETICS, LEVELS, LEVELS_BY_VERSION, RULES_VERSION, unlocked_items, equipment
 except ImportError:
-    from content import BALANCE, BALANCES, BOSSES, BOSSES_BY_VERSION, COSMETICS, LEVELS, LEVELS_BY_VERSION, RULES_VERSION
+    from content import BALANCE, BALANCES, BOSSES, BOSSES_BY_VERSION, COSMETICS, LEVELS, LEVELS_BY_VERSION, RULES_VERSION, unlocked_items, equipment
+
+try:
+    from .pickups import resolve as resolve_pickup
+except ImportError:
+    from pickups import resolve as resolve_pickup
 
 MODES = ('distance', 'journey')
 KINDS = ('new', 'learning', 'review', 'overdue')
@@ -30,6 +35,14 @@ class Run:
     streak: int = 0
     gust_streak: int = 0
     bubble: bool = False
+    full_shield: bool = False
+    warmth: int = 0
+    pickup_cards: int = 0
+    pickup_index: int = 0
+    pickup_kind: str = ''
+    pickup_distance: float = 0
+    pickup_height: float = 0
+    pickup_age: int = 0
     reviews: int = 0
     phase: str = 'flying'
     level: int = 0
@@ -65,6 +78,7 @@ def fresh_run(mode: str, level: int = 0, run_id: int = 1, rules_version: int = R
 
 def _finish(game: Game, run: Run, reason: str) -> None:
     run.phase, run.end_reason = 'finished', reason
+    run.pickup_kind = ''
     run.new_best = run.distance > game.best_distance
     game.best_distance = max(game.best_distance, run.distance)
 
@@ -96,7 +110,9 @@ def project_flight(run: Run, kind: str, glide_seconds: float = 0,
         bosses=BOSSES_BY_VERSION[rules_version]
         raw=quantize(max(raw,max(bosses['strike_lift'],lift*bosses['strike_fraction'])*bosses['card_factor'][kind]))
     if waiting:raw=0
-    absorbed = min(raw, balance.get('bubble_absorb', raw)) if run.bubble else 0
+    if rules_version >= 14 and run.warmth:
+        raw = quantize(raw * balance['pickups']['warm_damage'])
+    absorbed = raw if rules_version >= 14 and run.full_shield else min(raw, balance.get('bubble_absorb', raw)) if run.bubble else 0
     return {'lift': lift, 'fall': quantize(max(0, run.lift - lift)),
             'raw_penalty': raw, 'miss_penalty': quantize(raw - absorbed)}
 
@@ -106,7 +122,7 @@ def metres(lift: float) -> str:
 
 
 def _review_airborne(game: Game, rating: int, kind: str, mode: str = 'distance',
-           rules_version: int = RULES_VERSION, glide_seconds: float = 0) -> tuple[Game, dict]:
+           rules_version: int = RULES_VERSION, glide_seconds: float = 0, launched: bool = False) -> tuple[Game, dict]:
     if type(rating) is not int or rating not in (1, 2, 3, 4) or kind not in KINDS or mode not in MODES:
         raise ValueError('A committed rating, card category, and game mode are required')
     if type(rules_version) is not int or rules_version not in BALANCES:
@@ -121,6 +137,7 @@ def _review_airborne(game: Game, rating: int, kind: str, mode: str = 'distance',
         setattr(state, mode, run)
     rule, frame = balance['cards'][kind], project_flight(run, kind, glide_seconds, rules_version)
     before = run.lift
+    boost = quantize(rule['boost'] * (balance['pickups']['warm_gain'] if rules_version >= 14 and run.warmth and not launched else 1))
     effect = {'mode': mode, 'pose': 'glide', 'kind': 'neutral', 'rocket_used': False,
               'finished': False, 'new_run': new_run, 'lift_before': before, 'card_kind': kind}
     if rules_version >= 6:
@@ -132,28 +149,32 @@ def _review_airborne(game: Game, rating: int, kind: str, mode: str = 'distance',
     if rating != 1:
         earned = rule['seeds']
         travelled += rule['bonus']
-        lifted = run.lift + rule['boost']
+        lifted = run.lift + boost
         run.lift = quantize(lifted if balance['max_lift'] is None else min(balance['max_lift'], lifted))
         run.streak += 1
         message = f'+{travelled} m · +{earned} seeds'
         if rules_version >= 6:
-            effect['rise'] = rule['boost']
+            effect['rise'] = boost
             net = quantize(abs(run.lift - before))
             sign = '+' if run.lift >= before else '−'
-            message = f'↓{metres(frame["fall"])} m glide · ↑{metres(rule["boost"])} m boost · net {sign}{metres(net)} m'
+            message = f'↓{metres(frame["fall"])} m glide · ↑{metres(boost)} m boost · net {sign}{metres(net)} m'
         effect.update(pose='flap', kind='success', message=message)
         if rules_version < 13 and run.streak % 10 == 5:
             travelled += balance['tailwind_metres']
-            message = f'↑{metres(rule["boost"])} m · Tailwind! +100 m ahead' if rules_version >= 6 else 'Tailwind! +100 bonus metres'
+            message = f'↑{metres(boost)} m · Tailwind! +100 m ahead' if rules_version >= 6 else 'Tailwind! +100 bonus metres'
             effect.update(pose='boost', message=message)
         elif run.streak % 10 == 0:
             run.bubble = True
-            message = f'↑{metres(rule["boost"])} m · Bubble softens your next dip' if rules_version >= 6 else 'Bubble ready · your next dip is covered'
+            message = f'↑{metres(boost)} m · Bubble softens your next dip' if rules_version >= 6 else 'Bubble ready · your next dip is covered'
             effect.update(pose='shield', message=message)
     else:
-        cushioned = frame['raw_penalty'] > 0 and run.bubble
+        guarded = rules_version >= 14 and frame['raw_penalty'] > 0 and run.full_shield
+        cushioned = frame['raw_penalty'] > 0 and run.bubble and not guarded
         run.lift = quantize(max(0, run.lift - frame['miss_penalty']))
-        if cushioned:
+        if guarded:
+            run.full_shield = False
+            effect.update(pose='shield', shield_used=True, message='Full shield caught the fall · streak kept')
+        elif cushioned:
             run.bubble = False
             message = f'Bubble softened dip · −{metres(frame["miss_penalty"])} m · streak kept' if rules_version >= 6 else 'Bubble caught you · lift and streak kept'
             effect.update(pose='shield', message=message)
@@ -180,6 +201,11 @@ def _review_airborne(game: Game, rating: int, kind: str, mode: str = 'distance',
         else:
             run.gust_streak = run.gust_streak + 1 if frame['lift'] > 0 else 0
             if run.gust_streak == pickup['chain']: effect['gust_event'] = 'appeared'
+    if rules_version >= 14:
+        if not launched:
+            run.warmth = max(0, run.warmth - 1)
+        resolve_pickup(run, frame, travelled, kind, effect, balance['pickups'], eligible=not launched)
+        run.lift = quantize(run.lift)
     if rules_version >= 6:
         run.peak_lift = max(run.peak_lift, run.lift)
     previous_milestone = run.distance // 500
@@ -214,6 +240,8 @@ def _review_airborne(game: Game, rating: int, kind: str, mode: str = 'distance',
             effect.update(pose='celebrate', kind='finish', finished=True,
                           message=f'Great job! You flew {run.distance:,} m' if mode == 'distance' else
                           'Good effort! Your seeds and earlier deliveries are safe.')
+    if rules_version >= 14 and run.phase != 'flying':
+        run.pickup_kind = ''
     if rules_version >= 6:
         effect['lift_after'] = run.lift
     return state, effect
@@ -229,6 +257,10 @@ def review(game: Game, rating: int, kind: str, mode: str = 'distance',
         raise ValueError('Invalid review')
     balance,bosses=BALANCES[rules_version],BOSSES_BY_VERSION[rules_version]
     state=deepcopy(game);run=getattr(state,mode);new_run=run.phase in ('finished','level_clear','journey_clear','defeat')
+    if new_run and rules_version >= 14 and rating == 1:
+        state.reviews += 1
+        return state, {'mode':mode,'pose':'celebrate','kind':'waiting','new_run':False,
+                       'rocket_used':False,'finished':True,'message':'Recall a card to return to the launchpad'}
     if new_run:
         previous=run
         level=run.level+1 if run.phase=='level_clear' else 0 if run.phase=='journey_clear' else run.level
@@ -236,6 +268,18 @@ def review(game: Game, rating: int, kind: str, mode: str = 'distance',
         if mode=='journey' and (previous.phase=='level_clear' or previous.phase=='journey_clear' and previous.boss):
             for key in ('boss','boss_combo','boss_hits','dragon_defeated','alien_defeated'):setattr(run,key,getattr(previous,key))
         if rules_version>=13 and mode=='journey' and previous.phase=='level_clear':run.gust_streak=previous.gust_streak
+        if rules_version >= 14:
+            if mode == 'journey' and previous.phase == 'level_clear':
+                for key in ('warmth','full_shield','pickup_cards','pickup_index'):
+                    setattr(run,key,getattr(previous,key))
+            state.reviews += 1
+            run.reviews += 1
+            state.seeds += balance['cards'][kind]['seeds']
+            setattr(state,mode,run)
+            return state, {'mode':mode,'pose':'prepare','kind':'ready','new_run':True,
+                           'rocket_used':False,'finished':False,'distance_earned':0,
+                           'seeds_earned':balance['cards'][kind]['seeds'],
+                           'message':'Launchpad ready · your next recall launches Pip'}
         setattr(state,mode,run)
     if rules_version>=9:run.rockets=min(run.rockets,2)
     frame=project_flight(run,kind,glide_seconds,rules_version)
@@ -251,7 +295,7 @@ def review(game: Game, rating: int, kind: str, mode: str = 'distance',
             if not ready and run.rockets<=0:raise ValueError('A grounded flight needs a rescue')
             if not ready:run.rockets-=1
             run.phase='flying';run.lift=balance['initial_lift']-balance['cards'][kind]['boost']
-            state,effect=_review_airborne(state,rating,kind,mode,rules_version,0)
+            state,effect=_review_airborne(state,rating,kind,mode,rules_version,0,launched=True)
             run=getattr(state,mode)
             effect.update(new_run=new_run,first_launch=ready,rocket_used=not ready,lift_before=0,lift_at_rating=0,glide_seconds=glide_seconds,fall=0,rise=balance['initial_lift'])
             if not effect['finished']:effect.update(pose='launch' if ready else 'rescue',message='Takeoff! Your first recall lit the rocket' if ready else f'Jetpack rescue! {run.rockets} rockets remaining')
@@ -272,6 +316,8 @@ def review(game: Game, rating: int, kind: str, mode: str = 'distance',
                 if run.boss_hits>=spec['hits']:
                     setattr(run,active_boss+'_defeated',True);setattr(state,active_boss+'_wins',getattr(state,active_boss+'_wins')+1)
                     run.boss='';run.boss_hits=0
+                    if rules_version >= 14 and getattr(state,active_boss+'_wins') == 1:
+                        effect['wardrobe_unlock'] = 'dragon' if active_boss == 'dragon' else 'star'
                     effect.update(boss_event='victory',message=f'{spec["name"]} defeated! A new stamp for your post')
     elif run.phase=='flying':
         route=run.distance+([0,2000,4500,7500][run.level] if mode=='journey' else 0)
@@ -310,13 +356,13 @@ def load_game(value: dict) -> Game:
         source, run = value[mode], Run()
         for item in fields(Run):
             current = source.get(item.name, getattr(run, item.name))
-            if item.name in ('bubble', 'new_best', 'dragon_defeated', 'alien_defeated'):
+            if item.name in ('bubble', 'full_shield', 'new_best', 'dragon_defeated', 'alien_defeated'):
                 if type(current) is not bool:
                     raise ValueError('Invalid run flag')
-            elif item.name in ('phase', 'end_reason', 'boss'):
+            elif item.name in ('phase', 'end_reason', 'boss', 'pickup_kind'):
                 if type(current) is not str:
                     raise ValueError('Invalid run label')
-            elif item.name in ('lift', 'peak_lift'):
+            elif item.name in ('lift', 'peak_lift', 'pickup_distance', 'pickup_height'):
                 if type(current) not in (int, float) or not math.isfinite(current) or current < 0:
                     raise ValueError('Invalid lift')
             elif type(current) is not int or current < 0:
@@ -329,6 +375,8 @@ def load_game(value: dict) -> Game:
         run.peak_lift = max(run.peak_lift, run.lift)
         if run.boss not in ('','dragon','alien') or run.boss_hits>3 or run.boss_combo>10 or run.gust_streak>4:
             raise ValueError('Invalid encounter state')
+        if run.pickup_kind not in ('','lantern','fan','shield') or run.warmth > 2 or run.pickup_age > 3:
+            raise ValueError('Invalid pickup state')
         setattr(result, mode, run)
     for item in fields(Game):
         if item.name in MODES:
@@ -431,11 +479,11 @@ class Ledger:
 
     def payload(self) -> dict:
         state = self.state
-        unlocked = [key for key, cost in COSMETICS.items() if state.seeds >= cost or key in self.legacy_unlocks]
+        unlocked = unlocked_items(state, self.legacy_unlocks)
         return {'game': asdict(state), 'mode': self.settings['mode'],
                 'flight': asdict(getattr(state, self.settings['mode'])), 'settings': dict(self.settings),
                 'seeds': state.seeds, 'best_distance': state.best_distance, 'completed_stops': state.completed_stops,
-                'unlocked': unlocked, 'equipped': [k for k in self.equipped if k in unlocked],
+                'unlocked': unlocked, 'equipped': equipment(self.equipped, unlocked),
                 'letters_read': [n for n in self.letters_read if n <= state.completed_stops]}
 
     def save(self, path: Path) -> None:
@@ -542,7 +590,7 @@ class Ledger:
                     raise ValueError('Invalid finish anchor')
             result.events = events
             result.settings = settings_from(value.get('settings', {}))
-            result.equipped = [key for key in value.get('equipped', []) if key in COSMETICS]
+            result.equipped = equipment(value.get('equipped', []))
             result.letters_read = [n for n in value.get('letters_read', []) if type(n) is int and 0 <= n <= 4]
             if value.get('cosmetics_version',1)<2:
                 result.preserve_legacy_cosmetics()

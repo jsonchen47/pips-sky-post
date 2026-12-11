@@ -14,13 +14,25 @@ for name in [PACK['assets']['pip'], PACK['assets']['territories'], PACK['assets'
     if not path.is_relative_to(WEB.resolve()) or not path.is_file():
         raise ValueError('Content asset is missing or outside the content folder')
 BALANCE, LEVELS, RULES_VERSION = PACK['balance'], PACK['levels'], PACK['rules_version']
-COSMETICS = {item['key']: item['cost'] for item in PACK['cosmetics']}
+COSMETICS = {item['key']: item['cost'] for item in PACK['cosmetics'] if 'cost' in item}
+COSMETIC_ITEMS = PACK['cosmetics']
+
+def unlocked_items(state, legacy=()):
+    return [i['key'] for i in COSMETIC_ITEMS if (getattr(state, i['boss']+'_wins', 0)>0 if 'boss' in i else state.seeds>=i['cost'] or i['key'] in legacy)]
+
+def equipment(keys, unlocked=None):
+    slots = {}
+    by_key = {i['key']: i for i in COSMETIC_ITEMS}
+    for key in keys:
+        if key in by_key and (unlocked is None or key in unlocked):
+            slots[by_key[key]['slot']] = key
+    return list(slots.values())
 
 # Review events retain the balance they were awarded under.
-HISTORICAL_PACKS = {v: json.loads((WEB / f'content/legacy-v{v}.json').read_text(encoding='utf-8')) for v in (4,5,6,7,8,9,10,11,12)}
+HISTORICAL_PACKS = {v: json.loads((WEB / f'content/legacy-v{v}.json').read_text(encoding='utf-8')) for v in (4,5,6,7,8,9,10,11,12,13)}
 BALANCES = {**{v: p['balance'] for v,p in HISTORICAL_PACKS.items()}, RULES_VERSION: BALANCE}
 LEVELS_BY_VERSION = {**{v: p['levels'] for v,p in HISTORICAL_PACKS.items()}, RULES_VERSION: LEVELS}
 
 BOSSES = PACK['bosses']
 
-BOSSES_BY_VERSION = {**{v:HISTORICAL_PACKS[v]['bosses'] for v in (8,9,10,11,12)}, RULES_VERSION:BOSSES}
+BOSSES_BY_VERSION = {**{v:HISTORICAL_PACKS[v]['bosses'] for v in (8,9,10,11,12,13)}, RULES_VERSION:BOSSES}

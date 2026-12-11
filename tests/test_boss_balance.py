@@ -1,3 +1,4 @@
+from pips_sky_post.content import RULES_VERSION
 """Category-weighted encounters, upgrade replay and reward boundaries."""
 from pathlib import Path
 import tempfile
@@ -64,7 +65,7 @@ class BossBalance(unittest.TestCase):
                 current.commit(10, 10, 3, 'new')
                 won = current.state
                 self.assertEqual(won.dragon_wins, 1)
-                self.assertEqual(current.events[-1]['rules_version'], 13)
+                self.assertEqual(current.events[-1]['rules_version'], RULES_VERSION)
                 current.reconcile(range(1, 10))
                 self.assertEqual(current.state, old.state)
                 current.reconcile(range(1, 11))
@@ -94,6 +95,8 @@ class BossBalance(unittest.TestCase):
         game = Game(journey=Run(boss='dragon', boss_combo=1, boss_hits=1, reviews=39))
         game, _ = review(game, 3, 'learning', 'journey')
         self.assertEqual((game.journey.phase, game.journey.boss_combo), ('level_clear', 5))
+        game, _ = review(game, 3, 'learning', 'journey')
+        self.assertEqual((game.journey.phase,game.journey.boss_combo),('ready',5))
         game, _ = review(game, 3, 'learning', 'journey')
         self.assertEqual((game.journey.level, game.journey.boss_combo, game.journey.boss_hits), (1, 9, 1))
         game, _ = review(game, 3, 'review', 'journey')

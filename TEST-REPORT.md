@@ -1,3 +1,19 @@
+# Lantern Nights validation - Pip’s Sky Post 0.6.8
+
+**169 automated tests pass.** New cases exercise swept height collision, exact 12 m boundaries, catches on either rating outcome, three-card expiry, long wind sweeps, fan saves, no self-extending fan reach, zero-height exclusions, cadence, new/comeback targets, warmth refresh/expiry, full-shield priority, boss attacks, save/undo/redo, outfit slots, existing wins and the separate launchpad stage. Current Python/JavaScript parity checks 1,450 state/effect snapshots. A separate comparison against the unmodified 0.6.7 implementation matches **1,500 historical snapshots across rules 4–13**, including effect messages.
+
+Nine full browser walkthrough groups pass, covering real 3/5/10-second timed play, rockets, final landings, return to the pad, separate takeoff, all Journey legs and both bosses. Nine Lantern Nights checks cover a real fixed-height lantern catch and undo/redo; the blue interface and purple-rose twilight; deeper space; outfit layers and Equip; the first-win notice; landing/get-up/dance/score sequencing; and pause behaviour. The dedicated layout matrix checks both themes at 1,000/2,200/3,000 m in five dock sizes (30 combinations), plus reward notices in all five sizes. Nine audio/glow checks, six streak-wind/theme groups and seven forward-motion groups also pass.
+
+Native Anki 25.09.4 with FSRS and SM-2 each pass **16 card cases and 26 acceptance checks** in disposable synthetic profiles. Native checks now assert that a correct answer after a score produces ready phase at zero height, followed by a separate native correct answer that launches to 1,000 m without a rocket. Existing typing, audio, focus, modal, timer ownership, undo/redo, delivery ordering and archive installation checks remain. Personal collections and preferences are untouched.
+
+The audio-on 20-rating diagnostic observes **63 ms p95 response**, no long tasks, and zero scene mutations during answer-side and Pause samples. This is a local diagnostic, not a hardware benchmark. Visual inspection corrected a compact warmth/altimeter overlap, kept the boss reward notice clear of height information, removed duplicate outfit requirements, and ensured paused pickups do not jump backward. The sky gradient is authored rather than a dimmed daytime filter.
+
+Seeded simulations compare rules 13 and 14 over 200-card flights, 60 trials per scenario. All-new sessions with 90% or 95% misses remain playable through the horizon. With regular recall and variable 3–7-second thinking time, 95% recall ends 60% of runs versus 65% before; 98% recall ends none in this sample and uses 0.88 rescues on average versus 0.95 before. At 90%, all sampled flights still end. Fixed five-second sessions can miss every unaligned target; the variable-time checks exercise actual catches. These are prototype diagnostics, not a promised accuracy threshold. Clustered misses are checked separately.
+
+Evidence: `unit-v6.8.log`, `historical-parity-v6.8.json`, `current-walkthrough.json`, `lantern-nights-v6.8.json`, `audio-glow-v6.8.json`, `pickup-theme-v6.8.json`, `forward-v6.8.json`, `gui-fsrs.json`, `gui-sm2.json`, `performance.json`, `balance-v6.8.json`, `package-v6.8.json` and the matching versioned logs/screenshots. Some reusable scripts retain older report filenames; the current results are copied to versioned evidence files. Screenshots and profiles use authored artwork and synthetic study data. Earlier reports below retain historical numbers.
+
+---
+
 # Audio, warm lanterns and support validation - Pip’s Sky Post 0.6.7
 
 **145 automated tests pass.** Audio settings cover independent channel choices, volume validation and profile save/load. Creator-link checks cover the configured Ko-fi page, fixed IDs, duplicate handling and rejected unsafe destinations. Audio policy checks cover quiet states and cue priority. Current scoring remains rules 13, with the existing 1,450 Python/JavaScript parity snapshots.

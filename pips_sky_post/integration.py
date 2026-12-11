@@ -18,7 +18,7 @@ from .compat import TimerOwnership
 from .core import COSMETICS, MODES, Ledger, settings_from
 from .countdown import Countdown
 from .storage import profile_save
-from .content import PACK
+from .content import PACK, equipment
 from .support import creator_links
 from .scheduling import classify_card
 
@@ -438,7 +438,7 @@ class SkyPost:
                 if value in self.ledger.equipped:
                     self.ledger.equipped.remove(value)
                 else:
-                    self.ledger.equipped.append(value)
+                    self.ledger.equipped = equipment([*self.ledger.equipped, value])
             elif action == 'letter' and type(value) is int and 0 <= value <= self.ledger.state.completed_stops:
                 if value not in self.ledger.letters_read:
                     self.ledger.letters_read.append(value)

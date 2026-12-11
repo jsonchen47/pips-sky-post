@@ -34,7 +34,7 @@
       this.layers = Object.fromEntries(['far-layer', 'cloud-layer', 'distant-islands',
         'near-cloud-layer', 'near-layer', 'route-islands', 'pickup-layer', 'world-pickups',
         'fall-streams', 'ground-layer', 'best-marker', 'height-ruler', 'star-layer', 'boss-actor', 'launch-pad', 'combat-effect',
-        'passing-far', 'passing-near', 'forward-streams', 'distance-posts', 'gust-pickup'].map(id => [id, document.getElementById(id)]));
+        'passing-far', 'passing-near', 'forward-streams', 'distance-posts', 'ordinary-pickup', 'gust-pickup'].map(id => [id, document.getElementById(id)]));
       this.resizeObserver = new ResizeObserver(() => this.resize());
       this.resizeObserver.observe(this.host);
       document.addEventListener('visibilitychange', () => {
@@ -95,10 +95,10 @@
       const freshEffect = state.effect && state.effect.serial !== this.eventSerial && state.effect.mode === state.mode;
       const recalling = state.effect?.mode === state.mode && state.effect?.kind === 'success' && !state.effect.rocket_used && !state.effect.first_launch && pose !== 'glide' && !still;
       const parachute = state.card_kind === 'learning' || state.side === 'answer' && state.timed_out;
-      const shield = state.card_kind === 'new' || state.flight.bubble || pose === 'shield';
+      const shield = state.card_kind === 'new' || state.flight.bubble || state.flight.full_shield || pose === 'shield';
       const grounded=['ready','grounded'].includes(state.flight.phase)||SkyRules.project(state.flight,state.card_kind,state.glide_seconds||0).lift<=0;
       const displayPose=grounded?(state.flight.phase==='ready'?'prepare':'gear'):pose;
-      const classes = `pip-actor actor-${still && !grounded ? 'glide' : displayPose} ${outfit} ${shield ? 'has-bubble' : ''} ${parachute ? 'has-parachute' : ''} ${recalling ? 'recall-success' : ''}`;
+      const classes = `pip-actor actor-${still && !grounded ? 'glide' : displayPose} ${outfit} ${state.flight.warmth?'is-warm':''} ${state.flight.full_shield?'full-guard':''} ${shield ? 'has-bubble' : ''} ${parachute ? 'has-parachute' : ''} ${recalling ? 'recall-success' : ''}`;
       if (freshEffect && recalling && this.actor.classList.contains('recall-success')) {
         this.actor.classList.remove('recall-success');
         this.actor.getBoundingClientRect();
@@ -212,7 +212,7 @@
           let shape;
           if(space)shape=`<path d="m-23 0 10-17 22 4 12 17-16 17-21-3Z" fill="${palette.terrain}"/><path d="m-9-9 12 3m-7 12 10 4" stroke="${palette.accent}" stroke-width="2" fill="none"/>`;
           else if((i%3+3)%3===0)shape=`<path d="m-25 8 10-18 28-4 16 9-16 18-25 2Z" fill="${palette.terrain}"/><path d="m-19 12 40-19" stroke="${palette.accent}" stroke-width="2"/>`;
-          else if((i%3+3)%3===1)shape=`<g class="wind-lantern"><circle class="lantern-halo" r="60" fill="url(#lantern-glow)"/><path class="lantern-core" d="M-17-23Q0-29 18-23L22 18Q1 27-19 18Z" fill="url(#lantern-paper)" stroke="#c57a36" stroke-width="1.4"/><path d="M-17-23Q1-17 18-23M-19 18Q1 25 22 18" fill="none" stroke="#b96930" stroke-width="1.5"/><path d="M-9-22-10 18M10-23 12 19" stroke="#fff2b3" stroke-opacity=".55" fill="none"/><ellipse cx="1" cy="20" rx="16" ry="3.5" fill="#dc822e"/><path class="lantern-flame" d="M1 18Q-5 13 0 6Q0 10 3 10Q8 15 1 18Z" fill="#fff4b6"/></g>`;
+          else if((i%3+3)%3===1&&depth<1)shape=`<g class="wind-lantern"><circle class="lantern-halo" r="60" fill="url(#lantern-glow)"/><path class="lantern-core" d="M-17-23Q0-29 18-23L22 18Q1 27-19 18Z" fill="url(#lantern-paper)" stroke="#c57a36" stroke-width="1.4"/><path d="M-17-23Q1-17 18-23M-19 18Q1 25 22 18" fill="none" stroke="#b96930" stroke-width="1.5"/><path d="M-9-22-10 18M10-23 12 19" stroke="#fff2b3" stroke-opacity=".55" fill="none"/><ellipse cx="1" cy="20" rx="16" ry="3.5" fill="#dc822e"/><path class="lantern-flame" d="M1 18Q-5 13 0 6Q0 10 3 10Q8 15 1 18Z" fill="#fff4b6"/></g>`;
           else shape=cloud(0,0,.48).replace('<path ','<path fill="'+SkyArt.C.cream+'" ');
           result+=`<g data-passer="${i}" transform="translate(${i*spacing+hash(i+17)*80} ${y}) scale(${scale})">${shape}</g>`;
         }
@@ -225,8 +225,9 @@
       if (!this.camera || !this.state) return;
       const c = this.camera, t = this.target, f = this.state.flight;
       const depth = clamp(t.distance / 1500, 0, 1);
-      const palette=SkyWorld.palette(c.route,Math.max(0,(2500-c.pipY)/METRE));
+      const palette=SkyWorld.palette(c.route,Math.max(0,(2500-c.pipY)/METRE),document.documentElement.dataset.theme);
       document.getElementById('sky-top').setAttribute('stop-color',palette.top);
+      document.getElementById('sky-mid').setAttribute('stop-color',palette.mid);
       document.getElementById('sky-bottom').setAttribute('stop-color',palette.bottom);
       this.host.style.setProperty('--sky-ink',palette.ink);
       this.content('star-layer','stars',()=>[0,WIDTH].map(tile=>`<g transform="translate(${tile} 0)">`+Array.from({length:80},(_,i)=>{
@@ -289,6 +290,20 @@
       if(this.layers['gust-pickup'].getAttribute('class')!==gustClass)this.layers['gust-pickup'].setAttribute('class',gustClass);
       document.getElementById('gust-clock').setAttribute('stroke-dashoffset',201.1*Math.min(1,age/pickup.seconds));
 
+      // Position follows committed world metres and absolute height, never HUD avoidance.
+      const ordinary=f.pickup_kind&&f.phase==='flying'&&SkyRules.project(f,this.state.card_kind,this.state.glide_seconds||0).lift>0;
+      const recentItem=!ordinary&&this.pose!=='glide'&&this.state.effect?.mode===this.state.mode&&this.state.effect?.pickup_event;
+      const item=this.layers['ordinary-pickup'];item.style.display=ordinary||recentItem?'':'none';
+      if(recentItem)item.setAttribute('class',`collectible collectible-${this.state.effect.pickup_type} collectible-${this.state.effect.pickup_event==='collected'?'caught':'missed'}`);
+      if(ordinary){
+        const height=SkyRules.project(f,this.state.card_kind,this.state.glide_seconds||0).lift*10;
+        const preview=Math.min(20,(this.state.glide_seconds||0)*2);
+        const ix=cx+(f.pickup_distance-f.distance-preview)*METRE,iy=cy+(height-f.pickup_height)*METRE;
+        const size=this.height<350?.5:.8;
+        this.content('ordinary-pickup',`${f.pickup_index}:${f.pickup_kind}:${size}`,()=>`<g><path class="pickup-height-guide" d="M-180 0H60" fill="none" stroke="#e9be70" stroke-opacity=".5" stroke-dasharray="3 8"/><g transform="scale(${size})"><circle r="32" fill="none" stroke="#e9be70" stroke-width="1.5" opacity=".8"/>${SkyArt.pickup(f.pickup_kind)}</g></g>`);
+        item.setAttribute('transform',`translate(${ix} ${iy})`);
+        item.setAttribute('class',`collectible collectible-${f.pickup_kind}`);
+      }
       this.content('combat-effect',bossKey,()=>!this.reduced()&&['hit','strike'].includes(bossEvent)?`<path class="combat-bolt" d="M${actorX+90*this.scale} ${actorY+60*this.scale} Q320 ${this.height*.18} 480 ${this.height*.4}" fill="none" stroke="${bossEvent==='hit'?'#d6ac4a':'#cc7765'}" stroke-width="6" stroke-dasharray="8 16"/>`:'');
 
       const bottom=Math.max(0,Math.floor((2500-c.y-this.height)/METRE/100)*100);

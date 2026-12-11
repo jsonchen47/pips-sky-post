@@ -17,9 +17,10 @@
       <path d="m39 41-10-4m12 6-13-1m11 2-9 2m103-10 10-6m-9 8 13-2m-14 4 10 2" stroke="#233641" stroke-width="2.1" stroke-linecap="round"/>
       <path d="m66 98-7 6 13 1m37-6 10 4-14 3" fill="none" stroke="#233641" stroke-width="3" stroke-linecap="round"/>
       <g class="leaf-cape"><path d="m67 62-29-14-19 15 24 11 22-5Z" fill="#d6ac4a"/><path d="M23 63 65 66m-24 0-3-11m10 12-5 3" stroke="#233641" stroke-opacity=".25" stroke-width="1" fill="none"/></g>
-      <g class="night-cape"><path d="m67 62-26-16-26 17 23 14 27-7Z" fill="#233641"/><path d="m32 60 2-4 2 4 4 1-4 2-1 4-2-4-4-1Z" fill="#d6ac4a"/></g>
+      <g class="dragon-cape"><path d="m67 62-28-18-26 18 12-1 7 14 11-6 10 6 13-6Z" fill="#b95548" stroke="#e9be70" stroke-width="1.8"/><path d="M65 63 23 62m40 2-28 7" fill="none" stroke="#e9be70" stroke-width="1"/></g><g class="night-cape"><path d="m67 62-26-16-26 17 23 14 27-7Z" fill="#233641"/><path d="m32 60 2-4 2 4 4 1-4 2-1 4-2-4-4-1Z" fill="#d6ac4a"/></g>
       <path d="m68 66 38 34" stroke="#cc7765" stroke-width="3"/>
       <g class="original-bag"><path d="m75 83 28 3-2 24-27-4Z" fill="#cc7765"/><g transform="translate(80 90) scale(0.5) rotate(-8)"><path d="M0 2 32 0 34 23 1 25Z" fill="#f4ebd8"/><path d="m2 3 15 11L30 2M2 23l10-11m19 10-10-10" fill="none" stroke="#233641" stroke-opacity=".4" stroke-width="1.3"/></g></g>
       <g class="alternate-bag"><path d="m75 83 28 3-2 24-27-4Z" fill="#56877a"/><g transform="translate(80 90) scale(0.5) rotate(-8)"><path d="M0 2 32 0 34 23 1 25Z" fill="#d6ac4a"/><path d="m2 3 15 11L30 2M2 23l10-11m19 10-10-10" fill="none" stroke="#233641" stroke-opacity=".4" stroke-width="1.3"/></g></g>
+      <g class="star-helmet"><path d="M64 43Q55 6 95 4q39-2 42 36l-9 8-6-16-21-8-24 11-5 14Z" fill="#213a57" stroke="#e9be70" stroke-width="2"/><path d="M67 39Q98 6 131 39L130 60Q103 88 70 61Z" fill="#c0d4df" fill-opacity=".10" stroke="#fff2da" stroke-width="1.5"/><path d="m97 4 3-10" stroke="#e9be70" stroke-width="2"/><path d="m100-13 2 4 5 1-5 2-2 5-2-5-5-2 5-1Z" fill="#ffe9a4"/></g>
       <g class="acorn-art"><path d="M71 30Q68 8 93 6q23-2 30 20Z" fill="#d6ac4a"/><path d="M67 27q28-16 57-4l-1 9q-31-8-54 4Z" fill="#cc7765"/><path d="M94 9 92-1l5-1 3 11" fill="#233641"/><path d="m76 27 6-7 6 5 6-7 7 5 5-5 10 6" stroke="#233641" stroke-opacity=".3" fill="none"/></g>
     </g></g></svg>

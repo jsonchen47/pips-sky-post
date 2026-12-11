@@ -55,6 +55,8 @@ class WindPickup(unittest.TestCase):
         game, _ = review(game, 3, 'review', 'journey')
         self.assertEqual((game.journey.phase, game.journey.gust_streak), ('level_clear', 4))
         game, effect = review(game, 3, 'review', 'journey')
+        self.assertEqual((game.journey.phase,game.journey.gust_streak),('ready',4))
+        game, effect = review(game, 3, 'review', 'journey')
         self.assertEqual((game.journey.level, effect['gust_event'], effect['distance_earned']), (1, 'collected', 130))
 
     def test_save_undo_redo_and_deduplication(self):

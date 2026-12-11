@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "id": "sky-post",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "title": "Pip’s Sky Post",
-  "rules_version": 13,
+  "rules_version": 14,
   "license": "MIT",
   "assets": {
     "pip": "assets/pip.svg",
@@ -17,7 +17,9 @@
     "cosmetics": {
       "acorn": "assets/acorn.svg",
       "satchel": "assets/satchel.svg",
-      "night": "assets/night.svg"
+      "night": "assets/night.svg",
+      "dragon": "assets/dragon-cape.svg",
+      "star": "assets/star-helmet.svg"
     },
     "territories": "assets/territories.svg",
     "encounters": "assets/encounters.svg",
@@ -122,6 +124,30 @@
       "seconds": 9,
       "metres": 100,
       "rush_seconds": 3
+    },
+    "pickups": {
+      "every": 4,
+      "ahead": 60,
+      "tolerance": 12,
+      "lifetime": 3,
+      "fan_lift": 5,
+      "warm_cards": 2,
+      "warm_gain": 1.1,
+      "warm_damage": 0.9,
+      "sequence": [
+        "lantern",
+        "lantern",
+        "fan",
+        "lantern",
+        "lantern",
+        "fan",
+        "lantern",
+        "lantern",
+        "fan",
+        "lantern",
+        "lantern",
+        "shield"
+      ]
     }
   },
   "cosmetics": [
@@ -129,19 +155,36 @@
       "key": "acorn",
       "name": "Acorn helmet",
       "cost": 1000,
-      "detail": "For particularly adventurous breezes."
+      "detail": "For particularly adventurous breezes.",
+      "slot": "head"
     },
     {
       "key": "satchel",
       "name": "Eucalyptus satchel",
       "cost": 2500,
-      "detail": "Room for a letter and a cloud bun."
+      "detail": "Room for a letter and a cloud bun.",
+      "slot": "bag"
     },
     {
       "key": "night",
       "name": "Night cape",
       "cost": 5000,
-      "detail": "A little star to carry with you."
+      "detail": "A little star to carry with you.",
+      "slot": "back"
+    },
+    {
+      "key": "dragon",
+      "name": "Dragonwing Cape",
+      "slot": "back",
+      "boss": "dragon",
+      "detail": "Ember-red wings edged in gold."
+    },
+    {
+      "key": "star",
+      "name": "Star Courier Helmet",
+      "slot": "head",
+      "boss": "alien",
+      "detail": "A little antenna for distant stars."
     }
   ],
   "territories": [
@@ -206,7 +249,15 @@
       2000,
       4500,
       7500
-    ]
+    ],
+    "night": {
+      "top": "#171c40",
+      "mid": "#433263",
+      "bottom": "#8a4d65",
+      "space_top": "#050817",
+      "space_mid": "#10112a",
+      "space_bottom": "#201c3c"
+    }
   },
   "bosses": {
     "dragon": {

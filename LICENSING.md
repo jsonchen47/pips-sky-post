@@ -5,7 +5,7 @@ The repository’s existing MIT license and copyright notice are preserved. This
 | Item | Current source and handling |
 | --- | --- |
 | Add-on Python, JavaScript, CSS, HTML | Project-authored code under the existing MIT notice |
-| Pip, islands, wardrobe SVGs | Project-authored vector paths, extracted from the earlier inline artwork into separate editable assets; no external sprites or fonts bundled |
+| Pip, islands, wardrobe SVGs (including boss outfits), collectible fan/shield paths | Project-authored vector paths, extracted from the earlier inline artwork into separate editable assets; no external sprites or fonts bundled |
 | Floating paper lanterns | Project-authored SVG paths, paper gradients and warm glow; no film artwork or external graphics bundled |
 | Story and world JSON | Project-authored content under the existing MIT notice |
 | Planning images | Earlier AI-generated mockups; excluded from the add-on |

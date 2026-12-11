@@ -5,5 +5,6 @@ const world=context.window.SkyWorld;
 for(const [height,zone] of [[1000,'Lower sky'],[1799,'Lower sky'],[1800,'Upper sky'],[2199,'Upper sky'],[2200,'Starlight'],[2999,'Starlight'],[3000,'Space']])assert.equal(world.palette(0,height).zone,zone);
 assert.equal(world.palette(0,1800).space,0);assert.equal(world.palette(0,2200).stars,0);assert.equal(world.palette(0,2800).stars,1);assert.equal(world.palette(0,3000).space,1);assert.equal(world.palette(0,3000).top,'#10233f');
 assert.equal(world.palette(0,3000).id,'coast');assert.equal(world.palette(11500,1000).id,'aurora');
+assert.equal(world.palette(0,1000,'dark').top,'#171c40');assert.equal(world.palette(0,1000,'dark').mid,'#433263');assert.equal(world.palette(0,1000,'dark').bottom,'#8a4d65');assert.equal(world.palette(0,3000,'dark').top,'#050817');assert.equal(world.palette(0,3000,'dark').bottom,'#201c3c');
 pack.sky.full_space=4000;assert.equal(world.palette(0,3000).zone,'Starlight');assert.equal(world.palette(0,4000).zone,'Space');
 console.log('Atmosphere boundaries, data-driven labels and independent distance territories passed.');

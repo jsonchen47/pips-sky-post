@@ -238,3 +238,61 @@
 [data-theme=dark] .wardrobe-pip{background:#354b54}
 .creator-support{margin-top:20px;padding:14px;border:1px solid var(--line);border-radius:4px}.creator-support h2{font-size:18px;font-weight:normal}.creator-support p{font:10px/1.6 -apple-system,sans-serif;margin:7px 0;color:var(--teal)}#creator-buttons{display:flex;gap:7px;flex-wrap:wrap}#creator-buttons button{font:10px -apple-system,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:3px}
 @media(max-height:470px) and (min-width:460px){.tabs{right:130px}}
+
+/* Lantern Nights: semantic interface colours; scenery keeps its authored colours. */
+:root{--cream:#fbf3e4;--ink:#243248;--teal:#395b80;--coral:#98525b;--gold:#9c6a24;--sky:#bed4d1;--line:#cfc7bc;--surface:#fff9ee;--raised:#f0e7d8;--muted:#54647a;--focus:#705294;--headline:Baskerville,Georgia,'Times New Roman',serif}
+:root[data-theme=dark]{--cream:#101e35;--ink:#fff2da;--teal:#b9cde0;--coral:#f2aca1;--gold:#e9be70;--line:#45617e;--sky:#253653;--surface:#172b45;--raised:#213a57;--muted:#b9cde0;--focus:#e9be70}
+#sky-post{background:radial-gradient(ellipse at 0 0,#fff9ee,transparent 70%),var(--cream)}
+[data-theme=dark] #sky-post{background:radial-gradient(ellipse at 0 0,#213a57,transparent 70%),var(--cream)}
+.wordmark,.destination h1,.section-heading h1,.letter h2,.wardrobe-item h2,.celebration h2,.rules-note h2,.creator-support h2{font-family:var(--headline)!important;font-weight:600;letter-spacing:-.35px}
+button:hover{background:color-mix(in srgb,var(--teal) 12%,transparent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tabs button[aria-current=page]:after{background:var(--gold)}
+.eyebrow,.microcopy,.delivery-row,.lift-row,.setting small,.wardrobe-item p,.route-stop small,.section-heading p,.route-hint,.rules-note p,.feedback,.audio-tools,.creator-support p{color:var(--muted)!important}
+[data-theme=dark] .controls button:last-child,[data-theme=dark] .setting input[type=number]{background:var(--raised);border-color:var(--line)}
+.route-stop.current,[data-theme=dark] .route-stop.current,.rest-note,[data-theme=dark] .rest-note{background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.route-stop{border-bottom-color:var(--line)}
+.timer-dial,[data-theme=dark] .timer-dial{border-color:var(--line)}
+.delivery-track,.lift-track,[data-theme=dark] .delivery-track,[data-theme=dark] .lift-track,[data-theme=dark] .boss-hud i{background:var(--line)}
+.lift-track i{background:var(--gold)}
+.setting input[type=checkbox],.setting input[type=range]{accent-color:var(--gold)}
+.setting input[type=number]{background:var(--surface);border-color:var(--line)}
+.wardrobe-item{background:var(--surface);border-radius:6px}
+.wardrobe-pip,[data-theme=dark] .wardrobe-pip{background:radial-gradient(ellipse,#527b9c55,transparent 70%)}
+.letter,[data-theme=dark] .letter{background:#fff5df;color:#243248;border-top-color:#d3a66d}
+.letter .eyebrow{color:#59657b!important}.letter .stamp{color:#98525b!important}.letter button,[data-theme=dark] .letter button{background:#e9be70;color:#172b45}
+.altimeter,.boss-hud,.shield-label,.milestone,.gust-cue,[data-theme=dark] .altimeter,[data-theme=dark] .boss-hud,[data-theme=dark] .shield-label,[data-theme=dark] .milestone,[data-theme=dark] .gust-cue{background:var(--surface);border-color:var(--line);color:var(--ink)}
+[data-theme=dark] .scene-caption,[data-theme=dark] .territory-label{background:#101e35eb;color:var(--ink)}
+[data-theme=dark] #sky-field{filter:none}
+[data-theme=dark] #cloud-layer,[data-theme=dark] #near-cloud-layer{fill:#8c8db8;opacity:.28;filter:none}
+.collectible{filter:drop-shadow(0 0 7px #e9be7055)}
+.fan-blades{transform-origin:0 0;animation:fan-spin 1.4s linear infinite}.collectible:not(.collectible-fan) .fan-blades{animation:none}
+@keyframes fan-spin{to{transform:rotate(360deg)}}
+.buff-status,.pickup-hint{position:absolute;z-index:3;left:12px;max-width:calc(100% - 24px);padding:5px 8px;border:1px solid var(--gold);border-radius:5px;background:var(--surface);color:var(--ink);font:10px/1.35 -apple-system,sans-serif;pointer-events:none}
+.pickup-hint{bottom:35px}.buff-status{bottom:66px;color:var(--gold)}
+.has-pickup .scene-caption{display:none}
+.has-celebration .buff-status,.has-celebration .pickup-hint,.has-celebration #gust-cue{visibility:hidden}
+.is-warm .pip-body{filter:drop-shadow(0 0 5px #ffcc7188)}.is-warm .wind-trail{opacity:1;stroke:#edbc67;filter:drop-shadow(0 0 5px #edbc6755)}
+.full-guard .bubble-art{stroke:#e9be70}.full-guard .bubble-art path{stroke:#e9be70}
+.dragon-cape,.star-helmet{display:none}.wear-dragon .dragon-cape,.wear-star .star-helmet{display:inline}.wear-dragon .leaf-cape,.wear-dragon .night-cape{display:none}.wear-star .acorn-art{display:none}
+.wardrobe-unlock{position:absolute;z-index:6;left:12px;right:12px;bottom:98px;background:var(--surface);border:1px solid var(--gold);border-radius:6px;padding:9px;font:11px/1.5 -apple-system,sans-serif;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wardrobe-unlock span{flex:1}.wardrobe-unlock button{padding:5px 8px;border:1px solid var(--line);border-radius:4px}.wardrobe-unlock #unlock-equip{background:#e9be70;color:#172b45}
+.celebration{background:var(--cream)}.celebration .final-score{color:var(--gold)}.celebration #personal-best{color:var(--muted)}
+.landing-sequence .celebration-pip{position:relative}
+.landing-sequence .celebration-pip:after{content:'';position:absolute;left:6%;right:6%;bottom:12%;height:8%;border-radius:50%;background:#9e865e55;z-index:-1}
+.landing-sequence .celebration-pip .pip-body{animation:landing-getup 1.1s both,pip-dance 1.1s 1.1s ease-in-out infinite}
+.landing-sequence .celebration-copy{animation:score-reveal .25s 2.2s both}
+@keyframes landing-getup{0%{transform:translateY(-65px) rotate(-12deg)}28%{transform:translateY(20px) rotate(65deg) scaleY(.85)}45%{transform:translateY(14px) rotate(65deg)}78%{transform:translateY(0) rotate(-7deg)}100%{transform:rotate(0)}}
+@keyframes score-reveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(max-height:470px){.buff-status,.pickup-hint{font-size:7px;padding:2px 4px;max-width:48%;left:6px}.pickup-hint{bottom:4px}.buff-status{bottom:23px}.has-pickup .territory-label{display:none}.wardrobe-unlock{bottom:4px;font-size:8px;padding:4px;left:6px;right:6px}.has-boss .buff-status{bottom:4px;left:auto;right:6px}.has-boss .pickup-hint{bottom:21px}.has-gust .pickup-hint{bottom:22px}.has-gust .buff-status{bottom:40px}}
+@media(prefers-reduced-motion:reduce){.landing-sequence .celebration-copy,.landing-sequence .celebration-pip .pip-body,.fan-blades{animation:none!important}}
+
+.motion-held .fan-blades{animation-play-state:paused}
+.collectible-caught>g{animation:item-caught .55s both}.collectible-missed>g{animation:item-missed .55s both}
+@keyframes item-caught{to{opacity:0;transform:translate(-60px,15px) scale(.3)}}
+@keyframes item-missed{to{opacity:0;transform:translateX(-150px)}}
+@media(max-height:470px){.has-boss .buff-status{bottom:4px;left:6px;right:auto}.has-boss .pickup-hint{bottom:23px}}
+
+.landing-sequence .celebration-pip{isolation:isolate}.landing-sequence .celebration-pip:before{content:'';position:absolute;left:-20%;right:-20%;bottom:9%;height:17%;background:var(--raised);clip-path:polygon(0 40%,15% 17%,35% 30%,57% 0,80% 25%,100% 45%,95% 100%,5% 90%);z-index:-1}
+
+@media(max-height:470px){.wardrobe-unlock{right:auto;max-width:calc(100% - 120px);gap:4px}.has-unlock .buff-status,.has-unlock .pickup-hint{visibility:hidden}}

@@ -1,3 +1,15 @@
+# Lantern Nights UI/UX follow-up - 0.6.8
+
+Use navy menus, warm ivory headings and gold highlights around the original purple-rose twilight sky. Keep the interface palette separate from the world palette: space should become visibly darker without recolouring every menu. Native theme changes still follow Anki. Light mode uses blue accents on parchment. Local Baskerville/Georgia headings and system controls avoid font downloads.
+
+Make ordinary power-ups physical, fixed-height targets. The dotted guide and numeric direction cue explain misses; compact offscreen targets keep their real height. Do not reposition them around the HUD and accidentally change difficulty. Approaching movement previews at most the next base movement, then the submitted card resolves the sweep. Pause retains the preview position. A catch can happen after a mistake, while fans and rare shields give measured recovery rather than paid rescues.
+
+The first compact check found the warmth badge covering the altimeter in a horizontal dock. Move short-layout status badges to the left and reserve the right for height. Keep the reward notice narrow enough to preserve that separation; suppress temporary pickup labels while it is visible. Verify five sizes and both themes, including boss overlays and three altitudes.
+
+Give boss outfits clear requirements and independent head/back slots. Existing wins qualify without grinding again. A small notice offers Equip/Later and leaves the next Anki card usable. Remove repeated boss requirements from flavour text. Wardrobe scrolls rather than squeezing all five items into tiny rows.
+
+A final unrescued landing must have a readable ending: impact, getting up, dancing, then score. Presentation runs independently of the reviewer and yields immediately to subsequent ratings. Wrong answers keep the score. One correct answer returns to the launchpad; a separate correct answer takes off. Do not reuse the old immediate-launch transition. Reduced motion shows the score directly. Native tests verify both launchpad and takeoff as separate committed reviews.
+
 # Audio and lantern follow-up - 0.6.7
 
 Keep sound optional. Music and effects start off, have independent volume controls and share a master mute beside the seed counter. A short Settings preview lets players check volume before studying, including when no review is active. Game audio yields to card speech, typing/focus/dialog holds, Pause and leaving study. Browsing Route and Wardrobe is quiet; music can continue while adjusting Settings. Reduced motion still permits sound.
