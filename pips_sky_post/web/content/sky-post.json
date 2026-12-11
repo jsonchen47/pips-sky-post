@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "sky-post",
-  "version": "1.4.5",
+  "version": "1.4.6",
   "title": "Pip’s Sky Post",
   "rules_version": 12,
   "license": "MIT",

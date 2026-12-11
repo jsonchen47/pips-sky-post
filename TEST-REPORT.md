@@ -1,3 +1,15 @@
+# Forward flight validation — Pip’s Sky Post 0.6.5
+
+**127 automated tests pass**, with a new presentation-policy check for question-only drift, all stop states, reduced motion and exact 100-metre post boundaries. Scoring remains rules 12; Python/JavaScript parity still checks 1,450 state/effect snapshots.
+
+The full nine-scenario browser walkthrough passes, including both bosses, all Journey deliveries, launches, rescues, finishes, undo/redo and five compact dock sizes. A targeted forward-motion walkthrough verifies two different drift speeds, zero earned-distance changes while waiting, exact recall/Again gains and post progress, undo/redo, answer-side and Pause stops, audio/typing/focus/menu/overview/ground/celebration holds, both reduced-motion preferences, all territories and space, bounded scene size, and real forward-feedback text in five compact layouts. Native FSRS and SM-2 each pass 16 card cases and 23 acceptance checks in disposable synthetic profiles.
+
+The local rendering diagnostic submits 20 ratings: **63 ms p95** click-to-state latency, no observed long tasks, visible active sky mutations, and **zero scene mutations** during the answer and paused samples. This is a local diagnostic, not a hardware benchmark. Ambient travel is private renderer state, never journal progress; distance posts use committed review metres. Screenshot inspection moved passing objects into Pip’s flight band and separated the posts from bottom captions.
+
+Evidence: `unit-v6.5.log`, `walkthrough-v6.5.log`, `forward-v6.5.log`, `forward-v6.5.json`, `layout-v6.5.log`, `performance-v6.5.log`, `performance.json`, `native-v6.5-fsrs.log`, `native-v6.5-sm2.log`, `gui-fsrs.json`, `gui-sm2.json`, `forward-flight.png`, `forward-size-*.png` and `forward-{coast,gardens,coral,frost,aurora,space}.png`. All cards and progress are synthetic; personal Anki data is untouched.
+
+---
+
 # Comeback validation — Pip’s Sky Post 0.6.4
 
 **126 automated tests pass**, including eleven new comeback tests. Coverage includes exact 59/60/61-day eligibility, distant overdue dates, filtered original due including day zero, future dates, long intervals due today, learning/preview timestamp exclusion, read-only classification, rewards and equal Hard/Good/Easy ratings, ordinary and boss penalties, mixed charge, bubble behaviour, retained partial progress, event date validation, and historical rules. Python/JavaScript parity still checks 1,450 state/effect snapshots, now with overdue cards in the random mix.

@@ -139,7 +139,7 @@ class SkyPost:
         import re
         body = re.sub(r'<script[^>]*src="[^"]+"[^>]*></script>', '', body)
         self.web.stdHtml(body, css=[base + 'style.css'], js=[base + 'content.js', base + 'art.js',
-                         base + 'rules.js', base + 'world.js', base + 'flight.js', base + 'game.js'],
+                         base + 'rules.js', base + 'world.js', base + 'motion.js', base + 'flight.js', base + 'game.js'],
                          head='<meta name="viewport" content="width=device-width,initial-scale=1">', context=self,
                          default_css=False)
         self.place_dock()

@@ -25,8 +25,9 @@ try{
  await page.waitForTimeout(2300);
  await game.locator('body').evaluate(()=>skyMutations=0);await page.waitForTimeout(500);
  report.idle_scene_mutations=await game.locator('body').evaluate(()=>skyMutations);
- assert.equal(report.idle_scene_mutations,0,'Settled sky keeps redrawing');
- await page.locator('#reveal').click();await page.locator('[data-rating="3"]').click();await game.locator('#pause-button').click();
+ assert(report.idle_scene_mutations>0,'Airborne scenery should keep drifting');
+ await page.locator('#reveal').click();await page.waitForTimeout(1400);await game.locator('body').evaluate(()=>skyMutations=0);await page.waitForTimeout(350);report.answer_scene_mutations=await game.locator('body').evaluate(()=>skyMutations);assert.equal(report.answer_scene_mutations,0,'Answer-side scenery should rest');
+ await page.locator('[data-rating="3"]').click();await game.locator('#pause-button').click();
  await page.waitForTimeout(120);await game.locator('body').evaluate(()=>skyMutations=0);await page.waitForTimeout(350);
  report.paused_scene_mutations=await game.locator('body').evaluate(()=>skyMutations);
  assert.equal(report.paused_scene_mutations,0,'Paused sky keeps redrawing');

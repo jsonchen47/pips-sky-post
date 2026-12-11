@@ -25,6 +25,7 @@
   function scene(){return `<svg id="flight-sky" viewBox="0 0 640 760" aria-hidden="true"><defs><linearGradient id="sky-gradient" x2="0" y2="1"><stop id="sky-top" stop-color="${C.sky}"/><stop id="sky-bottom" offset="1" stop-color="#dce5d4"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#sky-gradient)"/><g id="star-layer" fill="${C.cream}"></g>
     <g id="height-ruler"></g><g id="far-layer" fill="${C.teal}" opacity=".14"></g><g id="cloud-layer" fill="${C.cream}" opacity=".48"></g>
     <g id="distant-islands" opacity=".4"></g><g id="near-cloud-layer" fill="${C.cream}" opacity=".65"></g>
+    <g id="passing-far" opacity=".45"></g><g id="passing-near" opacity=".72"></g><g id="forward-streams" fill="none" stroke="${C.cream}" stroke-width="2"></g><g id="distance-posts"></g>
     <g id="near-layer"><g id="route-islands"></g><g id="ground-layer"></g><g id="launch-pad"></g></g>
     <g id="pickup-layer"><g id="world-pickups"></g></g><g id="best-marker"></g>
     <g id="fall-streams" fill="none" stroke="${C.cream}" stroke-width="1.4" opacity="0"></g>

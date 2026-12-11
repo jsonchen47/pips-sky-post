@@ -34,7 +34,7 @@
       text('milestone',`${format(value.milestone)} m travelled · Look how far you’ve flown!`);$('milestone').hidden=false;
       milestoneTimeout=setTimeout(()=>$('milestone').hidden=true,2200);
     }
-    lastEffect=value.serial;pose=value.pose||'glide';feedback=value.message||feedback;
+    lastEffect=value.serial;pose=value.pose||'glide';feedback=value.message||feedback;if(value.distance_earned>0)feedback=`+${format(value.distance_earned)} m forward · ${feedback}`;
     if(value.kind==='success'&&!state.settings.reduced_motion&&!state.paused){
       const scene=$('scene-wrap');scene.classList.remove('paper-journey');void scene.offsetWidth;scene.classList.add('paper-journey');
       clearTimeout(journeyTimeout);journeyTimeout=setTimeout(()=>scene.classList.remove('paper-journey'),700);
@@ -98,13 +98,15 @@
     $('more-button').disabled=state.side!=='question'||!timerOn;
     $('shield-label').hidden=state.card_kind==='review'&&!f.bubble;
     text('shield-label',f.bubble?'◇ Bubble · softer next dip':state.card_kind==='new'?'◇ New · practice shield':state.card_kind==='overdue'?`◇ Comeback · ${state.overdue_days||60}d overdue`:'◇ Learning · softer misses');
-    text('route-label',journey?`${f.reviews} / ${level.reviews} cards to delivery`:state.best_distance?`Personal best · ${format(state.best_distance)} m`:'Your first distance score');
+    const post=SkyMotion.nextPost(f.distance);
+    text('route-label',journey?`${f.reviews} / ${level.reviews} cards to delivery`:`${format(post.remaining)} m to the ${format(post.next)} m post`);
+    $('route-label').title=journey?'Every rated card advances the delivery.':`Personal best: ${format(state.best_distance)} m`;
     text('card-count',`${f.reviews} cards`);
-    $('route-fill').style.width=(journey?Math.min(1,f.reviews/level.reviews):state.best_distance?Math.min(1,f.distance/state.best_distance):f.reviews%25/25)*100+'%';
+    $('route-fill').style.width=(journey?Math.min(1,f.reviews/level.reviews):post.progress/100)*100+'%';
     const batch=Math.floor((state.session_reviews||0)/25);
     $('rest-note').hidden=!(batch>dismissedBatch);
     text('feedback',feedback);
-    text('scene-caption',state.paused?'A little pause. Your reviews still count.':state.blocked&&state.side==='question'?state.blocked+'.':state.side!=='question'?(state.timed_out?'A leaf catches Pip. You still choose the rating.':'Hovering while you check your answer.'):state.card_kind==='overdue'?'Comeback bonus: gentler glide, softer dips and double seeds.':state.card_kind==='new'?'New cards: gentle glide; your shield covers misses.':!timerOn?'The sky can wait while you think.':'A recall brings the next upward gust.');
+    text('scene-caption',state.paused?'A little pause. Your reviews still count.':state.blocked&&state.side==='question'?state.blocked+'.':state.side!=='question'?(state.timed_out?'A leaf catches Pip. You still choose the rating.':'Hovering while you check your answer.'):state.card_kind==='overdue'?'Comeback bonus: gentler glide, softer dips and double seeds.':state.card_kind==='new'?'New cards: gentle glide; your shield covers misses.':!timerOn?'Glide at your pace. The next post is up ahead.':'A recall brings the next upward gust.');
     text('microcopy',state.paused?'Paused flight. Rate normally; rewards stay saved.':'Hard, Good and Easy earn the same reward.');
     if(state.overview)text('scene-caption','Your flight is saved. Start studying when you’re ready.');
     if(['ready','grounded'].includes(f.phase)){

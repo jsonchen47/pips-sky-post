@@ -1,3 +1,11 @@
+# Forward flight follow-up — 0.6.5
+
+The world moved briefly after a rating, while much of the larger island scenery could sit outside the camera at high altitude. Add bounded passing objects at two depths close to Pip’s flight path: leaves, wind lanterns and cloud wisps below, rock fragments in space. Use a slow ambient drift while the question is active, with a short faster sweep after a rating. Keep actual distance posts independent from that drift so progress remains earned through cards.
+
+A post every 100 metres gives a nearby goal. The Distance bar now shows metres to that post, and rating feedback begins with exact forward metres. Journey keeps its card-based delivery bar. Place posts above the bottom captions to avoid competing labels. Original scenery and all balance remain intact.
+
+Motion pauses during answer checking, existing countdown holds, menus, overview, ground waiting and celebrations. Both reduced-motion preferences keep static feedback. Targeted checks compare two drift speeds, prove no waiting-time rewards, verify undo/redo and mode behaviour, exercise all stop conditions, and inspect every territory, space and five compact layouts. Rendering diagnostics check rating latency, bounded scene size, long tasks and zero paused/answer-side scene mutations.
+
 # Comeback review follow-up — 0.6.4
 
 Long-overdue reviews should feel approachable when returning to a backlog. Give review cards at least 60 days overdue a visible Comeback label, a 60 m boost, 5 m/s glide, 100 m or 10% miss penalty, double review seeds/bonus distance and +4 boss charge. This is a fixed threshold bonus rather than an escalating reward for additional delay. Regular study streaks still reset on uncushioned misses. Learning and new cards keep their own rules.

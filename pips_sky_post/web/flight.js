@@ -27,10 +27,13 @@
       this.eventSerial = 0;
       this.frame = 0;
       this.lastTime = 0;
+      this.travel = 0;
+      this.burst = 0;
       this.keys = {};
       this.layers = Object.fromEntries(['far-layer', 'cloud-layer', 'distant-islands',
         'near-cloud-layer', 'near-layer', 'route-islands', 'pickup-layer', 'world-pickups',
-        'fall-streams', 'ground-layer', 'best-marker', 'height-ruler', 'star-layer', 'boss-actor', 'launch-pad', 'combat-effect'].map(id => [id, document.getElementById(id)]));
+        'fall-streams', 'ground-layer', 'best-marker', 'height-ruler', 'star-layer', 'boss-actor', 'launch-pad', 'combat-effect',
+        'passing-far', 'passing-near', 'forward-streams', 'distance-posts'].map(id => [id, document.getElementById(id)]));
       this.resizeObserver = new ResizeObserver(() => this.resize());
       this.resizeObserver.observe(this.host);
       document.addEventListener('visibilitychange', () => {
@@ -57,6 +60,10 @@
 
     reduced() {
       return this.state.settings.reduced_motion || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    cruising() {
+      return SkyMotion.canCruise(this.state, document.hidden, this.reduced());
     }
 
     goal() {
@@ -99,6 +106,8 @@
       const cruise = (100 - state.flight.lift) * HEIGHT_UNIT;
       const geometryDistance = state.mode === 'journey' ? state.flight.reviews / SkyContent.data.levels[state.flight.level].reviews * 1000 : state.flight.distance;
       const newContext = !this.camera || runKey !== this.runKey;
+      if(newContext || geometryDistance < this.lastDistance){this.travel=0;this.burst=0;}
+      if(freshEffect && state.effect.distance_earned>0 && !still)this.burst=state.effect.kind==='success'?1:.4;
       if (newContext || this.lastDistance !== null && geometryDistance < this.lastDistance) this.anchor = cruise;
       if (freshEffect && (state.effect.kind === 'success' || state.effect.rocket_used)) this.anchor = cruise;
       if (newContext && freshEffect && state.effect.new_run) this.anchor = 0;
@@ -117,7 +126,7 @@
       }
       this.lastDistance = this.target.distance;
       this.runKey = runKey;
-      if (state.paused || state.view !== 'flight' || !['flying','ready','grounded'].includes(state.flight.phase) || document.hidden) {
+      if (!state.active || state.paused || state.blocked || state.overview || state.view !== 'flight' || !['flying','ready','grounded'].includes(state.flight.phase) || document.hidden) {
         this.stop();
         return;
       }
@@ -127,7 +136,7 @@
           this.camera = {...this.target};
           this.draw();
         }
-      } else if (['x', 'y', 'pipX', 'pipY', 'route'].some(key => Math.abs(this.camera[key] - this.target[key]) > .08)) {
+      } else if (this.cruising() || ['x', 'y', 'pipX', 'pipY', 'route'].some(key => Math.abs(this.camera[key] - this.target[key]) > .08)) {
         this.schedule();
       }
     }
@@ -146,6 +155,12 @@
       this.frame = 0;
       const dt = this.lastTime ? Math.min((now - this.lastTime) / 1000, .05) : 1 / 60;
       this.lastTime = now;
+      // A quiet continuous glide, with a short stronger sweep on submitted cards.
+      // Recheck here as well: no background motion after a focus/view change.
+      if(this.cruising()){
+        this.travel+=dt*(42+this.burst*240);
+        this.burst=Math.max(0,this.burst-dt*1.3);
+      }
       let unsettled = false;
       for (const key of ['x', 'y', 'pipX', 'pipY', 'route']) {
         const delta = this.target[key] - this.camera[key];
@@ -155,7 +170,7 @@
         } else this.camera[key] = this.target[key];
       }
       this.draw();
-      if (unsettled) this.schedule();
+      if (unsettled || this.cruising()) this.schedule();
       else this.lastTime = 0;
     }
 
@@ -167,7 +182,7 @@
     }
 
     clouds(id, depth, spacingX, spacingY) {
-      const x = this.camera.x * depth, y = this.camera.y * depth;
+      const x = (this.camera.x + this.travel) * depth, y = this.camera.y * depth;
       const left = Math.floor((x - 130) / spacingX), right = Math.ceil((x + WIDTH + 130) / spacingX);
       const top = Math.floor((y - 60) / spacingY), bottom = Math.ceil((y + this.height + 60) / spacingY);
       this.content(id, [left, right, top, bottom].join(':'), () => {
@@ -182,6 +197,26 @@
       this.layers[id].setAttribute('transform', `translate(${-x} ${-y})`);
     }
 
+    passers(id, depth, spacing, palette) {
+      const x=(this.camera.x+this.travel)*depth,first=Math.floor((x-130)/spacing);
+      const space=palette.space>.6;
+      this.content(id,`${first}:${Math.round(this.height)}:${palette.id}:${space}`,()=>{
+        let result='';
+        for(let i=first;i<=first+Math.ceil(WIDTH/spacing)+2;i++){
+          const lane=this.state.flight.boss?(this.height<350?.68:.44):.23;
+          const y=this.height*clamp(lane+hash(i+depth)*.30,.20,.87),scale=depth===1.25?.85:.55;
+          let shape;
+          if(space)shape=`<path d="m-23 0 10-17 22 4 12 17-16 17-21-3Z" fill="${palette.terrain}"/><path d="m-9-9 12 3m-7 12 10 4" stroke="${palette.accent}" stroke-width="2" fill="none"/>`;
+          else if((i%3+3)%3===0)shape=`<path d="m-25 8 10-18 28-4 16 9-16 18-25 2Z" fill="${palette.terrain}"/><path d="m-19 12 40-19" stroke="${palette.accent}" stroke-width="2"/>`;
+          else if((i%3+3)%3===1)shape=`<path d="M0-25v9m-12 8 24-2 3 24-25 3Z" stroke="${SkyArt.C.ink}" stroke-opacity=".45" fill="${SkyArt.C.gold}" stroke-width="2"/><path d="M-5-9v22m10-23v21" stroke="${SkyArt.C.cream}" stroke-width="2"/><path d="m-3 25 5 12-5 7" fill="none" stroke="${palette.accent}" stroke-width="2"/>`;
+          else shape=cloud(0,0,.48).replace('<path ','<path fill="'+SkyArt.C.cream+'" ');
+          result+=`<g data-passer="${i}" transform="translate(${i*spacing+hash(i+17)*80} ${y}) scale(${scale})">${shape}</g>`;
+        }
+        return result;
+      });
+      this.layers[id].setAttribute('transform',`translate(${-x} 0)`);
+    }
+
     draw() {
       if (!this.camera || !this.state) return;
       const c = this.camera, t = this.target, f = this.state.flight;
@@ -190,12 +225,26 @@
       document.getElementById('sky-top').setAttribute('stop-color',palette.top);
       document.getElementById('sky-bottom').setAttribute('stop-color',palette.bottom);
       this.host.style.setProperty('--sky-ink',palette.ink);
-      this.content('star-layer','stars',()=>Array.from({length:80},(_,i)=>{
+      this.content('star-layer','stars',()=>[0,WIDTH].map(tile=>`<g transform="translate(${tile} 0)">`+Array.from({length:80},(_,i)=>{
         const x=hash(i+50)*640,y=hash(i+90)*1800,r=.7+hash(i+100)*1.7;
         return `<path d="M${x-r*2} ${y}h${r*4}m-${r*2} -${r*2}v${r*4}" stroke="#f4ebd8" stroke-width="${r*.5}"/>`;
-      }).join(''));
+      }).join('')+'</g>').join(''));
       this.layers['star-layer'].setAttribute('opacity',palette.stars*.8);
-      this.layers['star-layer'].setAttribute('transform',`translate(0 ${-((Math.abs(c.y)*.04)%200)})`);
+      this.layers['star-layer'].setAttribute('transform',`translate(${-((this.travel*.08)%WIDTH)} ${-((Math.abs(c.y)*.04)%200)})`);
+      this.passers('passing-far',.45,360,palette);
+      this.passers('passing-near',1.25,310,palette);
+      const windX=(this.travel*1.8+c.x)%300;
+      this.content('forward-streams',`${Math.round(this.height)}:${palette.ink}`,()=>Array.from({length:12},(_,i)=>`<path d="M${(i%4)*300} ${this.height*(.51+Math.floor(i/4)*.17)}h${35+hash(i)*45}" stroke="${palette.ink}" stroke-opacity=".25"/>`).join(''));
+      this.layers['forward-streams'].setAttribute('transform',`translate(${-windX} 0)`);
+      this.layers['forward-streams'].setAttribute('opacity',this.reduced()?0:.25+this.burst*.6);
+      // These posts follow committed metres only, independently of ambient drift.
+      const visualDistance=Math.max(0,f.distance-(t.distance-c.distance)),firstPost=Math.floor(visualDistance/100)*100;
+      this.content('distance-posts',`${firstPost}:${Math.round(this.height)}:${palette.ink}`,()=>[0,100,200,300].map(offset=>{
+        const m=firstPost+offset;
+        return `<g transform="translate(${(m-firstPost)*METRE} ${this.height*.81})"><path d="M0 0v-28m0 1 74-2v20L0-7" fill="${SkyArt.C.cream}" stroke="${palette.ink}" stroke-opacity=".5"/><text x="5" y="-13" fill="${SkyArt.C.ink}" font-family="sans-serif" font-size="11">${m.toLocaleString()} m</text></g>`;
+      }).join(''));
+      this.layers['distance-posts'].setAttribute('transform',`translate(${WIDTH*.32-(visualDistance-firstPost)*METRE} 0)`);
+      this.layers['distance-posts'].style.display=this.state.mode==='distance'&&f.phase==='flying'?'':'none';
       this.layers['cloud-layer'].setAttribute('opacity',.48*(1-palette.space*.9));
       this.layers['near-cloud-layer'].setAttribute('opacity',.65*(1-palette.space*.9));
       const boss=f.boss;
@@ -222,7 +271,7 @@
         }return marks;
       });
       this.layers['height-ruler'].setAttribute('transform',`translate(0 ${-c.y})`);
-      const offset = ((c.x * .07) % WIDTH + WIDTH) % WIDTH;
+      const offset = (((c.x+this.travel) * .07) % WIDTH + WIDTH) % WIDTH;
       this.content('far-layer',palette.id,()=>SkyArt.terrain(palette.id)+`<g transform="translate(640 0)">${SkyArt.terrain(palette.id)}</g>`);
       this.layers['far-layer'].setAttribute('fill',palette.terrain);
       this.layers['far-layer'].setAttribute('transform', `translate(${-offset} ${this.height * .96 - c.y * .12})`);
@@ -230,7 +279,7 @@
       this.clouds('cloud-layer', .28, 340, 245);
       this.clouds('near-cloud-layer', .75, 510, 390);
 
-      const farX = c.x * .23, firstFar = Math.floor((farX - 100) / 650);
+      const farX = (c.x+this.travel) * .23, firstFar = Math.floor((farX - 100) / 650);
       this.content('distant-islands', `${firstFar}:${depth.toFixed(3)}`, () => {
         let result = '';
         for (let i = firstFar; i <= firstFar + 2; i++) {

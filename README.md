@@ -1,8 +1,8 @@
 # Pip’s Sky Post
 
-A local Anki desktop add-on about a sugar glider carrying lost letters. Version **0.6.4** adds a comeback bonus for review cards at least 60 days overdue: gentler falling and misses, a larger recall boost, double seeds and easier boss hits.
+A local Anki desktop add-on about a sugar glider carrying lost letters. Version **0.6.5** makes the flight visibly move forward: leaves, wind lanterns and clouds pass Pip at different depths, recalls bring a quicker sweep, and 100-metre distance posts show the progress earned from your reviews.
 
-![The comeback bonus beside a long-overdue review](docs/screenshots/comeback-flight.png)
+![Passing scenery and the next distance post beside sample cards](docs/screenshots/forward-flight.png)
 
 ## Install
 
@@ -10,7 +10,7 @@ Install from [AnkiWeb](https://ankiweb.net/shared/info/1395185067) with code **1
 
 For installation from a file:
 
-1. Download [pips-sky-post-0.6.4.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.6.4/pips-sky-post-0.6.4.ankiaddon).
+1. Download [pips-sky-post-0.6.5.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.6.5/pips-sky-post-0.6.5.ankiaddon).
 2. In Anki choose **Tools → Add-ons → Install from file**, select the package, and restart Anki.
 3. Select a deck. Pip’s resizable sidebar opens on the overview; studying uses Anki’s normal cards and answer buttons. Narrow windows put the game underneath.
 
@@ -65,6 +65,14 @@ Forward distance changes the scenery: **Cloud Coast → Lantern Gardens (2,000 m
 A **Poststorm Dragon** appears after 8,000 m travelled. A **Star Courier Alien** appears at 3,000 m above ground. One encounter runs at a time; space gets priority if both thresholds are crossed together.
 
 Each needs **three hits to defeat**. A hit takes **one new-card recall, three learning/relearning recalls, or ten regular recalls** without a miss. Mixed categories fill the same ten-charge meter: new +10, learning/relearning +4, regular +1. A hit empties the meter without carrying excess charge forward. A miss resets the current meter; landed hits stay. Hard, Good and Easy give equal charge. The HUD shows the number of recalls needed for the current card category. Its attack costs at least 500 m or 40% of height, scaled to 75% strength for red, subject to the ordinary miss penalty minimum. The new-card shield blocks boss damage while a miss still resets the combat combo. Bubbles cushion 50 m. Grounded misses cannot spend rockets. Surviving Journey encounters carry into the next leg. Each boss can be beaten once per Distance run or Journey tour, awarding a persistent stamp; the next qualifying review can start the other encounter. Start over clears that mode’s active encounter.
+
+## See the flight move forward
+
+Nearby leaves, wind lanterns and cloud wisps pass faster than distant scenery. Space uses floating rock fragments and a slowly drifting starfield. Each rated airborne card moves the world toward its earned distance; recalls add a stronger forward sweep. The feedback line shows the exact metres earned by that rating.
+
+Distance mode has a **post every 100 metres**, with a progress bar and metres remaining to the next post. Journey keeps its delivery progress bar. Passing scenery is a visual glide; saved distance and posts advance through rated cards. Returning to an earlier review with Undo restores the posts and progress.
+
+Movement rests while checking the answer, during Pause, typing/audio/focus holds, browsing menus, ground waiting and celebrations. Both the add-on’s reduced-motion setting and the operating system’s preference use static scenery and numeric progress. Motion never gates the next card.
 
 ## Comeback reviews
 

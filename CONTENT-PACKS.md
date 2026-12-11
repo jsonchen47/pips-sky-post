@@ -1,6 +1,6 @@
 # Offline content packs
 
-Version 0.6.4 uses built-in schema 1, content 1.4.5, rules 12. `web/content/sky-post.json` defines levels, letters, balance, cosmetics, territory palettes/thresholds, atmosphere transitions, bosses and relative SVG paths. Assets are authored local vectors. Python validates schema, level bounds and local asset paths. This is a built-in format, not an arbitrary third-party pack loader.
+Version 0.6.5 uses built-in schema 1, content 1.4.6, rules 12. `web/content/sky-post.json` defines levels, letters, balance, cosmetics, territory palettes/thresholds, atmosphere transitions, bosses and relative SVG paths. Assets are authored local vectors. Python validates schema, level bounds and local asset paths. This is a built-in format, not an arbitrary third-party pack loader.
 
 The renderer loads Pip, five islands, three cosmetics, terrain symbols, and encounter symbols. `world.js` maps accumulated distance to terrain and actual height to atmosphere, independently of scoring. One lift unit is ten metres; height is uncapped. `rules.js` provides the sample preview reducer; Python remains authoritative in Anki.
 
@@ -23,3 +23,5 @@ Rules 11 weight successful combat recalls using `bosses.recall_charge`: new 10, 
 Rules 12 add the `overdue` category. `scheduling.py` reads the pre-answer type/queue and scheduler day; only review queue 2 qualifies at 60+ days past due, using `odue` when `odid` is set. Learning and preview Unix timestamps are never treated as day indices. See the target version’s [card queue definitions](https://github.com/ankitects/anki/blob/25.09.4/rslib/src/card/mod.rs) and [scheduler day API](https://github.com/ankitects/anki/blob/25.09.4/pylib/anki/scheduler/base.py). No scheduling fields are written. Journal events retain the category and integer `overdue_days`; replay does not query current dates. Historical rules 4–11 cannot receive the new category. Existing schema-3 events without overdue metadata default to zero and keep their old outcomes.
 
 Comeback balance: 6-lift boost, 0.5 lift/second fall, 10-lift or 10% miss penalty, 20 bonus metres/seeds; boss factor 0.25 and charge 4. Comeback misses reset the study streak like regular reviews unless cushioned by a bubble. New/red rules remain unchanged.
+
+Version 0.6.5 is a renderer-only release and retains rules 12. `motion.js` owns presentation gating and the next 100-metre post calculation. `flight.js` keeps ambient travel separate from camera/review coordinates and uses bounded SVG tiles for passing scenery. Distance posts derive from committed metres, not the ambient clock. Both standalone and native entry points load `motion.js` before `flight.js`. No save migration or new rule version is needed.
