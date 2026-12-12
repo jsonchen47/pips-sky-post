@@ -105,7 +105,7 @@
     const audioOn=(state.settings.sound||state.settings.music)&&!state.settings.audio_muted;
     text('audio-button',audioOn?'♪':'♪̸');$('audio-button').setAttribute('aria-pressed',String(!audioOn));$('audio-button').setAttribute('aria-label',audioOn?'Mute game audio':state.settings.sound||state.settings.music?'Unmute game audio':'Enable game audio');$('audio-button').title=$('audio-button').getAttribute('aria-label');
     text('audio-status',state.settings.audio_muted?'Game audio is muted. Use the speaker button to unmute.':state.card_audio?'Game audio waits while the card is speaking.':'Original music and sounds, generated on this device.');
-    const links=state.creator_links||[],linkKey=JSON.stringify(links);$('creator-support').hidden=!links.length;if(supportKey!==linkKey){supportKey=linkKey;$('creator-buttons').replaceChildren(...links.map(link=>{const button=document.createElement('button');button.type='button';button.dataset.action='support';button.dataset.value=link.id;button.textContent=link.label;return button;}));}
+    const links=state.creator_links||[],linkKey=JSON.stringify(links);$('creator-support').hidden=!links.length;if(supportKey!==linkKey){supportKey=linkKey;$('creator-buttons').textContent='';links.forEach(link=>{const button=document.createElement('button');button.type='button';button.dataset.action='support';button.dataset.value=link.id;button.textContent=link.label;$('creator-buttons').appendChild(button);});}
     $('audio-preview').disabled=!state.settings.sound||state.settings.audio_muted;
 
     $('route-fill').style.width=(journey?Math.min(1,f.reviews/level.reviews):post.progress/100)*100+'%';

@@ -1,6 +1,6 @@
 # Offline content packs
 
-Version 0.6.8 uses built-in schema 1, content 1.6.0, rules 14. `web/content/sky-post.json` defines levels, letters, balance, cosmetics, territory palettes/thresholds, atmosphere transitions, bosses and relative SVG paths. Assets are authored local vectors. Python validates schema, level bounds and local asset paths. This is a built-in format, not an arbitrary third-party pack loader.
+Version 0.6.9 uses built-in schema 1, content 1.6.0, rules 14. `web/content/sky-post.json` defines levels, letters, balance, cosmetics, territory palettes/thresholds, atmosphere transitions, bosses and relative SVG paths. Assets are authored local vectors. Python validates schema, level bounds and local asset paths. This is a built-in format, not an arbitrary third-party pack loader.
 
 The renderer loads Pip, five islands, three cosmetics, terrain symbols, and encounter symbols. `world.js` maps accumulated distance to terrain and actual height to atmosphere, independently of scoring. One lift unit is ten metres; height is uncapped. `rules.js` provides the sample preview reducer; Python remains authoritative in Anki.
 
@@ -47,3 +47,11 @@ Ended runs remain on their score through wrong answers. A correct answer creates
 Cosmetic definitions now have head/bag/back slots and either a seed cost or a boss requirement. Unlocks derive from replayed victory counts; existing wins qualify. Valid equipment intent persists while an undone victory temporarily removes eligibility. Authored SVG layers implement the Dragonwing Cape and Star Courier Helmet.
 
 `SkyWorld.palette(distance, height, theme='light')` adds a middle stop and authored dark colours. The default two-argument palette stays compatible. Night UI colours are separate from twilight/space colours; camera or viewport geometry cannot affect collection. Offline procedural audio adds lantern and fan cues. No payment entitlements or remote content are introduced.
+
+## Compatibility release: 0.6.9
+
+The manifest range becomes point versions 66 through 250904, matching the AnkiWeb branch. No content or journal semantics change. `TimerOwnership` detects native auto-advance support, calls only available clear/resume functions and never manufactures missing flags on older reviewers. Speed Focus gating remains independent of native auto-advance.
+
+`card_audio_active()` reads `current_player` and `_enqueued`, which agree across the tested versions, instead of relying on the misleading old `queue_is_empty()` result. See the version-pinned [Anki 23.10.1 audio implementation](https://github.com/ankitects/anki/blob/23.10.1/qt/aqt/sound.py) and [Anki 24.11 implementation](https://github.com/ankitects/anki/blob/24.11/qt/aqt/sound.py). Native reviewer capability differences are checked against the [2.1.66 reviewer](https://github.com/ankitects/anki/blob/2.1.66/qt/aqt/reviewer.py).
+
+CSS supplies ordinary background colours before optional `color-mix()` declarations. The renderer avoids logical-assignment syntax and `replaceChildren()` for wider web-engine compatibility. Native QA isolates profiles and temporary directories; PyPI runtimes use macOS afplay for the synthetic WAV through Anki’s real AV queue, and version-update checks are disabled only inside QA processes. These test adaptations are not shipped as runtime behaviour.

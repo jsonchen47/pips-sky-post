@@ -385,7 +385,7 @@
 
   let view;
   window.SkyFlight = {update(state, pose) {
-    view ||= new FlightView();
+    if(!view)view = new FlightView();
     view.update(state, pose);
   }};
 })();

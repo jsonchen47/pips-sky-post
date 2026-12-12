@@ -25,19 +25,21 @@ os.environ.setdefault('QTWEBENGINE_CHROMIUM_FLAGS', '--disable-gpu')
 import aqt
 from aqt import gui_hooks
 from aqt.theme import Theme, theme_manager
+from aqt.reviewer import Reviewer
+HAS_NATIVE_ADVANCE = callable(getattr(Reviewer, "auto_advance_if_enabled", None))
 from aqt.profiles import ProfileManager
 from aqt.qt import QApplication, QDialog, QTimer, Qt
 from anki.collection import Collection
 
 FSRS = '--fsrs' in sys.argv
-SUFFIX = ('fsrs' if FSRS else 'sm2') + ('-quick' if '--quick' in sys.argv else '')
+SUFFIX = (os.getenv('PIP_QA_VERSION', '') + '-' if os.getenv('PIP_QA_VERSION') else '') + ('fsrs' if FSRS else 'sm2') + ('-quick' if '--quick' in sys.argv else '')
 ARTIFACTS = ROOT / 'test-results'
 ARTIFACTS.mkdir(exist_ok=True)
 tmp = tempfile.TemporaryDirectory(prefix='pips-sky-post-qa-')
 base = Path(tmp.name)
 pm = ProfileManager(base)
 pm.setupMeta()
-pm.meta.update(defaultLang='en_US', firstRun=False, check_for_updates=False,
+pm.meta.update(defaultLang='en_US', firstRun=False, check_for_updates=False, updates=False,
                last_addon_update_check=int(time.time()))
 pm.create('Sky Post QA')
 pm.load('Sky Post QA')
@@ -123,7 +125,7 @@ if speed_source.exists():
     (speed_dest / 'meta.json').write_text(json.dumps({'name': 'Speed Focus Mode QA', 'disabled': False}))
 
 report = {'anki_version': aqt.appVersion, 'scheduler': SUFFIX, 'isolated_profile': True,
-          'cases': [], 'checks': [], 'speed_focus_present': speed_source.exists()}
+          'cases': [], 'checks': [], 'speed_focus_present': speed_source.exists(), 'native_auto_advance': HAS_NATIVE_ADVANCE}
 stage, expected, finished = 0, Game(), False
 theme_checked = False
 theme_original = False
@@ -222,7 +224,7 @@ def ready_to_reveal():
     c, case = controller(), cases[stage]
     assert c.active and c.snapshot['card_kind'] == case['kind']
     assert c.snapshot['overdue_days'] == case['overdue_days']
-    assert not aqt.mw.reviewer.auto_advance_enabled
+    assert not getattr(aqt.mw.reviewer, 'auto_advance_enabled', False)
     if not theme_checked:
         c.web.evalWithCallback("({ready:!!document.getElementById('flight-sky'),theme:document.documentElement.dataset.theme})", safe(begin_theme_test))
         return
@@ -381,11 +383,12 @@ def begin_timer_tests():
     before_timer_count = aqt.mw.col.db.scalar('select count(*) from revlog')
     c.enable_action.setChecked(False)
     c.enable(False)
-    aqt.mw.reviewer.auto_advance_enabled = True
+    if HAS_NATIVE_ADVANCE:
+        aqt.mw.reviewer.auto_advance_enabled = True
     c.enable_action.setChecked(True)
     c.enable(True)
-    assert c.ownership.previous_native
-    assert not aqt.mw.reviewer.auto_advance_enabled
+    assert c.ownership.previous_native == HAS_NATIVE_ADVANCE
+    assert not getattr(aqt.mw.reviewer, 'auto_advance_enabled', False)
     # Configure the real installed Speed Focus to reveal/rate rapidly. Its
     # functions must be suppressed only while the game owns the timer.
     c.ledger.settings.update(timer=True, seconds=3)
@@ -739,7 +742,10 @@ def journey_redo():
     report['checks'].append('Native last-card Journey victory precedes defeat and survives undo/redo')
     c.enable_action.setChecked(False)
     c.enable(False)
-    assert aqt.mw.reviewer.auto_advance_enabled
+    if HAS_NATIVE_ADVANCE:
+        assert aqt.mw.reviewer.auto_advance_enabled
+    else:
+        assert not hasattr(aqt.mw.reviewer, 'auto_advance_enabled')
     sfm = sys.modules.get('1046608507.reviewer')
     if sfm: assert not hasattr(sfm.set_answer_timeouts, '__wrapped__')
     report['checks'].append('Disabling game restores native and Speed Focus timer functions')
@@ -757,6 +763,15 @@ def profile_open():
     aqt.mw.resize(1320, 900)
     aqt.mw.activateWindow()
     QApplication.setActiveWindow(aqt.mw)
+    if os.getenv('PIP_QA_VERSION') and Path('/usr/bin/afplay').is_file():
+        from aqt.sound import SimpleProcessPlayer, SoundOrVideoTag, av_player
+        class QAPlayer(SimpleProcessPlayer):
+            args = ['/usr/bin/afplay']
+            env = None
+            def rank_for_tag(self, tag):
+                return 100 if isinstance(tag, SoundOrVideoTag) and tag.filename.endswith('pip-qa.wav') else None
+        av_player.players.append(QAPlayer(aqt.mw.taskman, aqt.mw.col.media.dir()))
+        report['synthetic_wav_player'] = 'macOS afplay through native Anki AV queue'
     controller().ledger.settings['timer'] = False
     later(1500, start_case)
 
@@ -766,6 +781,13 @@ gui_hooks.reviewer_did_show_question.append(question)
 gui_hooks.reviewer_did_show_answer.append(answer)
 gui_hooks.reviewer_did_answer_card.append(answered)
 gui_hooks.reviewer_will_answer_card.append(capture_submission)
+# Suppress version-check network/UI only in this disposable QA process.
+import aqt.update
+if hasattr(aqt.update, 'check_for_update'):
+    aqt.update.check_for_update = lambda: None
+if hasattr(aqt.update, 'LatestVersionFinder'):
+    aqt.update.LatestVersionFinder.run = lambda self: None
+
 aqt.AnkiApp.KEY = 'pips-sky-post-qa-' + str(os.getpid())
 original_init = aqt.AnkiApp.__init__
 def app_init(self, argv):

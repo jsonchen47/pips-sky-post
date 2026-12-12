@@ -245,12 +245,12 @@
 #sky-post{background:radial-gradient(ellipse at 0 0,#fff9ee,transparent 70%),var(--cream)}
 [data-theme=dark] #sky-post{background:radial-gradient(ellipse at 0 0,#213a57,transparent 70%),var(--cream)}
 .wordmark,.destination h1,.section-heading h1,.letter h2,.wardrobe-item h2,.celebration h2,.rules-note h2,.creator-support h2{font-family:var(--headline)!important;font-weight:600;letter-spacing:-.35px}
-button:hover{background:color-mix(in srgb,var(--teal) 12%,transparent)}
+button:hover{background:rgba(57,91,128,.12);background:color-mix(in srgb,var(--teal) 12%,transparent)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .tabs button[aria-current=page]:after{background:var(--gold)}
 .eyebrow,.microcopy,.delivery-row,.lift-row,.setting small,.wardrobe-item p,.route-stop small,.section-heading p,.route-hint,.rules-note p,.feedback,.audio-tools,.creator-support p{color:var(--muted)!important}
 [data-theme=dark] .controls button:last-child,[data-theme=dark] .setting input[type=number]{background:var(--raised);border-color:var(--line)}
-.route-stop.current,[data-theme=dark] .route-stop.current,.rest-note,[data-theme=dark] .rest-note{background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.route-stop.current,[data-theme=dark] .route-stop.current,.rest-note,[data-theme=dark] .rest-note{background:rgba(57,91,128,.14);background:color-mix(in srgb,var(--teal) 14%,transparent)}
 .route-stop{border-bottom-color:var(--line)}
 .timer-dial,[data-theme=dark] .timer-dial{border-color:var(--line)}
 .delivery-track,.lift-track,[data-theme=dark] .delivery-track,[data-theme=dark] .lift-track,[data-theme=dark] .boss-hud i{background:var(--line)}

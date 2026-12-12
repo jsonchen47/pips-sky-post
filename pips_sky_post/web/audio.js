@@ -32,7 +32,7 @@
     constructor(context=null){this.context=context;this.voices=new Set();this.state=null;this.timer=0;this.beat=0;this.next=0;this.lastSerial=0;this.played=0;this.lastCue=null;this.running=false;this.previewUntil=0;this.previewTimer=0;this.fx=null;this.music=null;}
     ensure(){
       try{
-        this.context ||= new (window.AudioContext||window.webkitAudioContext)();
+        if(!this.context)this.context = new (window.AudioContext||window.webkitAudioContext)();
         if(!this.fx){const compressor=this.context.createDynamicsCompressor();compressor.threshold.value=-20;compressor.ratio.value=4;compressor.connect(this.context.destination);this.fx=this.context.createGain();this.music=this.context.createGain();this.fx.connect(compressor);this.music.connect(compressor);this.fx.gain.value=0;this.music.gain.value=0;}
         return true;
       }catch(_){return false;}

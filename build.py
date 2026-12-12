@@ -4,7 +4,7 @@ import hashlib
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.6.8"
+VERSION = "0.6.9"
 
 
 def archive(target, files):

@@ -14,7 +14,7 @@ from aqt.theme import theme_manager
 from aqt.utils import tooltip, openLink
 from aqt.webview import AnkiWebView
 
-from .compat import TimerOwnership
+from .compat import TimerOwnership, card_audio_active
 from .core import COSMETICS, MODES, Ledger, settings_from
 from .countdown import Countdown
 from .storage import profile_save
@@ -235,7 +235,7 @@ class SkyPost:
         self.pending = None
         self.typing = self.ready = False
         self.poll_pending = False
-        self.audio = av_player.current_player is not None or not av_player.queue_is_empty()
+        self.audio = card_audio_active(av_player)
         if not same_question:
             self.countdown.start(self.ledger.settings['seconds'], time.monotonic())
         if self.ownership:
@@ -337,7 +337,7 @@ class SkyPost:
             return 'Getting the card ready'
         if self.typing:
             return 'Take your time typing'
-        if self.audio or av_player.current_player is not None or not av_player.queue_is_empty():
+        if self.audio or card_audio_active(av_player):
             return 'Listening to the card'
         return ''
 
@@ -366,7 +366,7 @@ class SkyPost:
             return
         payload = self.ledger.payload()
         payload['creator_links'] = creator_links(PACK.get('creator_links', []))
-        payload['card_audio'] = self.audio or av_player.current_player is not None or not av_player.queue_is_empty()
+        payload['card_audio'] = self.audio or card_audio_active(av_player)
         payload['audio_hold'] = self.typing or QApplication.activeModalWidget() is not None or QApplication.activeWindow() is not mw
         payload['theme'] = 'dark' if theme_manager.night_mode else 'light'
         payload['overdue_days'] = self.snapshot.get('overdue_days', 0) if self.snapshot else 0

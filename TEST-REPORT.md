@@ -1,3 +1,29 @@
+# Older-version compatibility validation - Pip’s Sky Post 0.6.9
+
+**172 automated tests pass on Python 3.13 and Python 3.10.** New tests cover reviewers without native auto-advance, partial native APIs, Speed Focus restoration without manufactured flags, and both historical audio-queue method meanings. All add-on Python files parse with Python 3.9 grammar. Scoring stays rules 14; no save migration is introduced.
+
+The native matrix uses isolated synthetic collections on macOS. Every listed combination passes **16 card cases and 26 acceptance checks**:
+
+| Anki | SM-2 | FSRS | Runtime |
+| --- | --- | --- | --- |
+| 2.1.66 | Pass | Not available | Python 3.10, Qt 6.5.3 |
+| 23.10.1 | Pass | Pass | Python 3.10, Qt 6.5.3 |
+| 24.11 | Pass | Pass | Python 3.10, Qt 6.5.3 |
+| 25.02.7 | Pass | Pass | Python 3.10, Qt 6.5.3 |
+| 25.09.4 | Pass | Pass | Installed Python 3.13, Qt 6.9.0 |
+
+Checks include native reviews, pre-answer categories, cloze/images/audio/typing, live theme changes, paused countdowns, audio/focus/dialog holds, Speed Focus/native timer ownership where available, undo/redo, saved rewards, separate return-to-pad and takeoff reviews, last-card delivery ordering, and actual archive installation. Personal collections and installed Anki versions are not modified. Windows, Linux and Qt 5 distributions are not included in this matrix.
+
+Older PyPI distributions omit the packaged media player; QA routes its synthetic silent WAV through macOS afplay using Anki’s real Player/AV queue and hooks. Update-check network/UI is disabled only inside disposable QA processes so obsolete-version prompts cannot steal focus during tests. Product code does not change those Anki preferences or media players.
+
+Version-pinned source inspection found two actual adapter issues: missing native auto-advance members in older reviewers, and reversed `queue_is_empty()` semantics in old audio queues. The adapter now detects capabilities and reads the actual player/queue state. CSS has a plain-colour fallback before `color-mix()`, and equivalent simpler JavaScript avoids logical-assignment syntax and `replaceChildren()`. Current audio and Lantern Nights UI walkthroughs each pass nine grouped checks, including the compact layouts and fixed-height pickup behaviour. The oldest runtime’s native screenshot was visually inspected for readable cards, normal answer buttons and an intact sidebar.
+
+Both installer metadata and the AnkiWeb branch cover point versions **66–250904**, displayed as **2.1.66–25.09.4**. Deterministic archives exclude profile data. Earlier gameplay, balance and performance reports below remain evidence for their respective releases.
+
+Evidence: `unit-v6.9.log`, `unit-py310-v6.9.log`, `compatibility-matrix-v6.9.json`, `gui-2.1.66-sm2.json`, the other version-and-scheduler GUI reports, `native-v6.9-*.log`, `lantern-nights-v6.9.log`, `audio-glow-v6.9.log`, `package-v6.9.json` and `ankiweb-download-v6.9.json`.
+
+---
+
 # Lantern Nights validation - Pip’s Sky Post 0.6.8
 
 **169 automated tests pass.** New cases exercise swept height collision, exact 12 m boundaries, catches on either rating outcome, three-card expiry, long wind sweeps, fan saves, no self-extending fan reach, zero-height exclusions, cadence, new/comeback targets, warmth refresh/expiry, full-shield priority, boss attacks, save/undo/redo, outfit slots, existing wins and the separate launchpad stage. Current Python/JavaScript parity checks 1,450 state/effect snapshots. A separate comparison against the unmodified 0.6.7 implementation matches **1,500 historical snapshots across rules 4–13**, including effect messages.

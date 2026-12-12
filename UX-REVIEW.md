@@ -1,3 +1,11 @@
+# Older-release installation follow-up - 0.6.9
+
+The old AnkiWeb range allowed only 25.09.4, so an otherwise valid add-on code could produce the generic unavailable-for-your-version error. Widen both the manifest and server branch after validating 2.1.66 through 25.09.4. Keep code 1395185067 so friends do not need a separate listing or a manual-file workaround.
+
+Handle absent native auto-advance without changing saved deck options or creating fake reviewer flags. Preserve tested Speed Focus suppression and restore it on exit. Use actual audio player/queue state across old and new implementations so silence cannot look like an infinite card-audio pause. Review the oldest runtime visually and exercise real countdown/typing/audio holds in the native matrix.
+
+Keep the interface unchanged where modern CSS is supported. Older engines receive blue background fallbacks instead of falling back to green or transparent panels. Equivalent older JavaScript syntax and DOM operations preserve the same buttons and audio controls. Testing remains confined to disposable profiles.
+
 # Lantern Nights UI/UX follow-up - 0.6.8
 
 Use navy menus, warm ivory headings and gold highlights around the original purple-rose twilight sky. Keep the interface palette separate from the world palette: space should become visibly darker without recolouring every menu. Native theme changes still follow Anki. Light mode uses blue accents on parchment. Local Baskerville/Georgia headings and system controls avoid font downloads.
