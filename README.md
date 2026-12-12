@@ -1,6 +1,6 @@
 # Pip’s Sky Post
 
-A local Anki desktop add-on about a sugar glider carrying lost letters. Version **0.6.9** makes Lantern Nights available to older Anki releases, from **2.1.66 through 25.09.4**. It includes height-based lantern, fan and shield pickups, exclusive boss outfits, and a two-step return to the launchpad. Blue menus frame an indigo-purple-rose night sky, with warm paper lanterns and deeper space at 3,000 m.
+A local Anki desktop add-on about a sugar glider carrying lost letters. Version **0.6.10** extends Lantern Nights compatibility from **2.1.66 through 26.11**. It includes height-based lantern, fan and shield pickups, exclusive boss outfits, and a two-step return to the launchpad. Blue menus frame an indigo-purple-rose night sky, with warm paper lanterns and deeper space at 3,000 m.
 
 ![Lantern warmth beside sample Anki cards](docs/screenshots/night-study.png)
 
@@ -16,11 +16,11 @@ For installation from a file:
 
 If moving from an earlier file-installed copy to AnkiWeb, disable the old “Pip’s Sky Post” entry before restarting so both copies do not run. The new copy imports that profile’s existing manual-install save once without overwriting an existing save.
 
-Available for **Anki desktop 2.1.66–25.09.4**. Native compatibility checks cover 2.1.66, 23.10.1, 24.11, 25.02.7 and 25.09.4 on macOS with Qt 6, using SM-2 and FSRS where available. Windows, Linux and Qt 5 builds have not been validated in this release. Upgrade over the previous version. Existing submitted progress, seeds, scores, clothing, letters and both modes’ flights are retained. Previous reviews replay with their recorded rules. Anki mobile/web clients cannot run this desktop add-on.
+Available for **Anki desktop 2.1.66–26.11**. Native compatibility checks cover 2.1.66, 23.10.1, 24.11, 25.02.7, 25.09.4 and 26.11 on macOS with Qt 6, using SM-2 and FSRS where available. Windows, Linux and Qt 5 builds have not been validated in this release. Upgrade over the previous version. Existing submitted progress, seeds, scores, clothing, letters and both modes’ flights are retained. Previous reviews replay with their recorded rules. Anki mobile/web clients cannot run this desktop add-on.
 
-## Older-version compatibility
+## Anki version compatibility
 
-AnkiWeb previously offered this add-on only to Anki 25.09.4. Both the installer manifest and the AnkiWeb branch now cover 2.1.66–25.09.4; use the same code **1395185067**.
+AnkiWeb previously offered this add-on only to Anki 25.09.4, then expanded to older releases in 0.6.9. Version 0.6.10 also permits Anki 26.11. Both the installer manifest and the AnkiWeb branch now cover 2.1.66–26.11; use the same code **1395185067**.
 
 Older reviewers without native auto-advance still suppress and restore the tested Speed Focus timers. The adapter reads actual audio queue/player state because older Anki versions reversed the meaning of `queue_is_empty()`. This prevents an empty audio queue from keeping the flight paused. Older web engines receive plain colour fallbacks and do not need newer logical-assignment or DOM replacement APIs. Gameplay, saves and scoring remain rules 14.
 

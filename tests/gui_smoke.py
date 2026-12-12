@@ -790,8 +790,8 @@ if hasattr(aqt.update, 'LatestVersionFinder'):
 
 aqt.AnkiApp.KEY = 'pips-sky-post-qa-' + str(os.getpid())
 original_init = aqt.AnkiApp.__init__
-def app_init(self, argv):
-    original_init(self, argv)
+def app_init(self, argv, *args, **kwargs):
+    original_init(self, argv, *args, **kwargs)
     QTimer.singleShot(150000, lambda: finish('GUI smoke test timed out'))
 aqt.AnkiApp.__init__ = app_init
 app = aqt._run(['anki', '-b', str(base), '-p', 'Sky Post QA', '-l', 'en'], exec=False)

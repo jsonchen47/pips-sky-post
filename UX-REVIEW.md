@@ -1,3 +1,9 @@
+# Newer-release installation follow-up - 0.6.10
+
+A friend using Anki 26.11 was newer than the allowed 25.09.4 maximum. Extending only the minimum in 0.6.9 could not fix that installation. Raise both the installer maximum and the AnkiWeb branch maximum to 26.11, retaining the same code and older minimum. Do not ask the friend to downgrade Anki.
+
+The native 26.11 walkthrough uses isolated sample cards for grading, typed answers, cloze, images, card audio, undo/redo, timer ownership and launchpad transitions. Windows, Linux and Qt 5 remain unvalidated.
+
 # Older-release installation follow-up - 0.6.9
 
 The old AnkiWeb range allowed only 25.09.4, so an otherwise valid add-on code could produce the generic unavailable-for-your-version error. Widen both the manifest and server branch after validating 2.1.66 through 25.09.4. Keep code 1395185067 so friends do not need a separate listing or a manual-file workaround.

@@ -1,3 +1,13 @@
+# Anki 26.11 compatibility validation - Pip’s Sky Post 0.6.10
+
+Anki 26.11 (3bd44804), Python 3.13.5 and runtime Qt 6.11.2 were installed in a separate temporary environment on macOS. The test runtime matches the friend’s Anki and Qt release; the Python patch release differs from their 3.13.17. Personal collections and preferences were untouched.
+
+Both SM-2 and FSRS pass 16 card cases and 26 acceptance checks. Checks cover normal grading, new/learning/relearning/overdue classifications, cloze, images, typed answers, card audio, undo/redo, focus and dialog holds, timer ownership, narrow layout, score-to-launchpad transitions, Journey victory ordering and archive installation. The test launcher now forwards the newer Anki startup arguments. The add-on’s gameplay code needed no changes.
+
+All 172 automated tests pass. The manifest and AnkiWeb branch permit point versions 66–261100, displayed as 2.1.66–26.11. Windows, Linux and Qt 5 builds remain unvalidated. Earlier release evidence below covers five older Anki versions. No balance, save or audio changes are included.
+
+Evidence: `unit-v6.10.log`, `compatibility-matrix-v6.10.json`, `native-v6.10-26.11-sm2.log`, `native-v6.10-26.11-fsrs.log`, `gui-26.11-sm2.json`, `gui-26.11-fsrs.json`, `package-v6.10.json` and `ankiweb-download-v6.10.json`.
+
 # Older-version compatibility validation - Pip’s Sky Post 0.6.9
 
 **172 automated tests pass on Python 3.13 and Python 3.10.** New tests cover reviewers without native auto-advance, partial native APIs, Speed Focus restoration without manufactured flags, and both historical audio-queue method meanings. All add-on Python files parse with Python 3.9 grammar. Scoring stays rules 14; no save migration is introduced.

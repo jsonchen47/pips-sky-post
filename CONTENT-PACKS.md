@@ -1,6 +1,6 @@
 # Offline content packs
 
-Version 0.6.9 uses built-in schema 1, content 1.6.0, rules 14. `web/content/sky-post.json` defines levels, letters, balance, cosmetics, territory palettes/thresholds, atmosphere transitions, bosses and relative SVG paths. Assets are authored local vectors. Python validates schema, level bounds and local asset paths. This is a built-in format, not an arbitrary third-party pack loader.
+Version 0.6.10 uses built-in schema 1, content 1.6.0, rules 14. `web/content/sky-post.json` defines levels, letters, balance, cosmetics, territory palettes/thresholds, atmosphere transitions, bosses and relative SVG paths. Assets are authored local vectors. Python validates schema, level bounds and local asset paths. This is a built-in format, not an arbitrary third-party pack loader.
 
 The renderer loads Pip, five islands, three cosmetics, terrain symbols, and encounter symbols. `world.js` maps accumulated distance to terrain and actual height to atmosphere, independently of scoring. One lift unit is ten metres; height is uncapped. `rules.js` provides the sample preview reducer; Python remains authoritative in Anki.
 
@@ -55,3 +55,7 @@ The manifest range becomes point versions 66 through 250904, matching the AnkiWe
 `card_audio_active()` reads `current_player` and `_enqueued`, which agree across the tested versions, instead of relying on the misleading old `queue_is_empty()` result. See the version-pinned [Anki 23.10.1 audio implementation](https://github.com/ankitects/anki/blob/23.10.1/qt/aqt/sound.py) and [Anki 24.11 implementation](https://github.com/ankitects/anki/blob/24.11/qt/aqt/sound.py). Native reviewer capability differences are checked against the [2.1.66 reviewer](https://github.com/ankitects/anki/blob/2.1.66/qt/aqt/reviewer.py).
 
 CSS supplies ordinary background colours before optional `color-mix()` declarations. The renderer avoids logical-assignment syntax and `replaceChildren()` for wider web-engine compatibility. Native QA isolates profiles and temporary directories; PyPI runtimes use macOS afplay for the synthetic WAV through Anki’s real AV queue, and version-update checks are disabled only inside QA processes. These test adaptations are not shipped as runtime behaviour.
+
+## Compatibility release: 0.6.10
+
+The maximum point version becomes 261100 (Anki 26.11); the minimum stays 66. The AnkiWeb branch uses the same range. There are no content, save or gameplay changes.
