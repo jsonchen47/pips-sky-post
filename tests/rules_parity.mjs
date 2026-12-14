@@ -8,7 +8,7 @@ for(const event of input){
  let result;
  if(event.type==='restart')result=rules.restart(game,event.mode);
  else if(event.type==='finish')result=rules.finish(game);
- else result=rules.review(game,event.rating,event.card_kind,event.mode,event.glide_seconds||0);
+ else result=rules.review(game,event.rating,event.card_kind,event.mode,event.glide_seconds||0,event.timed??true);
  game=result[0];output.push({game,effect:result[1]});
 }
 process.stdout.write(JSON.stringify(output));

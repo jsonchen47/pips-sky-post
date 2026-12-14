@@ -6,6 +6,11 @@ import tempfile
 import unittest
 from pips_sky_post.core import Game,Run,Ledger,review,project_flight,restart_flight,finish_flight
 
+# Frozen rules-14 regression coverage. Current behavior is in test_flight_course.py.
+from functools import partial
+review = partial(review, rules_version=14)
+
+
 class CurrentFlight(unittest.TestCase):
  def test_initial_misses_wait_then_launch_once(self):
   g=Game()

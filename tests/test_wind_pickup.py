@@ -3,6 +3,11 @@ import tempfile
 import unittest
 from pips_sky_post.core import Game, Run, Ledger, review
 
+# Frozen rules-14 regression coverage. Current behavior is in test_flight_course.py.
+from functools import partial
+review = partial(review, rules_version=14)
+
+
 
 class WindPickup(unittest.TestCase):
     def test_four_recalls_spawn_then_fifth_collects(self):

@@ -12,6 +12,7 @@
     if(!e||['waiting','ready'].includes(e.kind))return null;
     if(e.boss_event==='victory')return 'victory';
     if(e.boss_event==='hit')return 'hit';
+    if(e.chain_hits>1)return 'chain';
     if(e.pickup_event==='collected')return e.pickup_type==='lantern'?'lantern':e.pickup_type==='fan'?'fan':'bubble';
     if(e.shield_used)return 'bubble';
     if(e.gust_event==='collected')return 'wind';
@@ -24,6 +25,7 @@
     if(e.gust_event==='appeared')return 'pickup';
     if(e.gust_event==='missed')return 'miss';
     if(e.pose==='shield')return e.kind==='success'?'bubble':'miss';
+    if(e.turn_aligned)return 'swoop';
     if(e.kind==='success')return 'recall';
     if(e.pose==='wobble')return 'dip';
     return null;
@@ -78,7 +80,9 @@
       if(!this.ensure())return;
       const t=this.context.currentTime+.008,b=this.fx;
       const notes=(values,duration=.17,gap=.08,level=.13)=>values.forEach((n,i)=>this.tone(midi(n),t+i*gap,duration,level,b));
-      if(name==='lantern')notes([79,83,86],.35,.10,.09);
+      if(name==='chain')notes([76,79,83,88],.26,.08,.09);
+      else if(name==='swoop')this.tone(240,t,.42,.08,b,'sine',720);
+      else if(name==='lantern')notes([79,83,86],.35,.10,.09);
       else if(name==='fan'){this.tone(196,t,.55,.09,b,'sine',784);notes([72,79],.2,.10,.08);}
       else if(name==='recall')notes([76,79],.16,.06,.10);
       else if(name==='pickup')notes([79,84],.23,.12,.12);

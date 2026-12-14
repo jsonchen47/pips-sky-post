@@ -13,12 +13,12 @@ try{
  const saved=await state();await page.close();const dock=await browser.newPage({viewport:{width:420,height:850}});dock.on('pageerror',e=>report.errors.push(e.message));await dock.goto('http://127.0.0.1:8785/pips_sky_post/web/index.html');await dock.waitForFunction(()=>!!window.SkyPost);await dock.waitForTimeout(300);
  report.waveforms=await dock.evaluate(async()=>{
   const results=[];
-  for(const name of ['recall','pickup','wind','launch','land','dip','bubble','encounter','hit','victory','finish']){
+  for(const name of ['chain','swoop','recall','pickup','wind','launch','land','dip','bubble','encounter','hit','victory','finish']){
    const context=new OfflineAudioContext(1,96000,48000),engine=new SkyAudio.AudioEngine(context);engine.ensure();engine.fx.gain.value=.5;engine.play(name);const data=(await context.startRendering()).getChannelData(0);let energy=0,peak=0;for(const n of data){energy+=n*n;peak=Math.max(peak,Math.abs(n));}results.push({name,rms:Math.sqrt(energy/data.length),peak});
   }
   const context=new OfflineAudioContext(1,48000*26,48000),engine=new SkyAudio.AudioEngine(context);engine.ensure();engine.music.gain.value=.3;for(let beat=0;beat<32;beat++)engine.scoreBeat(beat*60/78+.01,beat);const data=(await context.startRendering()).getChannelData(0);let energy=0,peak=0;for(const n of data){energy+=n*n;peak=Math.max(peak,Math.abs(n));}results.push({name:'original-score',rms:Math.sqrt(energy/data.length),peak});return results;
  });
- for(const wave of report.waveforms){assert(wave.rms>.0001,`${wave.name} silent`);assert(wave.peak<.95,`${wave.name} clips`);}report.checks.push('Eleven effect families and the full original score render non-silent, unclipped audio through the real Web Audio graph');
+ for(const wave of report.waveforms){assert(wave.rms>.0001,`${wave.name} silent`);assert(wave.peak<.95,`${wave.name} clips`);}report.checks.push('Thirteen effect families and the full original score render non-silent, unclipped audio through the real Web Audio graph');
  const update=change=>dock.evaluate(({saved,change})=>{const s=structuredClone(saved);s.active=true;s.overview=false;s.view='flight';s.paused=false;s.card_audio=false;s.audio_hold=false;s.effect=null;s.settings={...s.settings,sound:true,music:true,audio_muted:false,music_volume:18};Object.assign(s,change);SkyPost.update(s);},{saved,change});
  await update({});await dock.locator('#seed-count').click();await dock.waitForTimeout(300);assert((await dock.evaluate(()=>SkyAudio.status())).musicRunning);
  for(const change of [{card_audio:true},{audio_hold:true},{paused:true},{overview:true},{active:false},{view:'route'}]){await update(change);await dock.waitForTimeout(150);const s=await dock.evaluate(()=>SkyAudio.status());assert(!s.musicRunning&&s.voices===0,JSON.stringify(change));await update({});await dock.waitForTimeout(120);}

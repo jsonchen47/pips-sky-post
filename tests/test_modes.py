@@ -271,7 +271,7 @@ class JournalTests(unittest.TestCase):
             ledger.save(path);loaded=Ledger.load(path)
             self.assertEqual(loaded.state.distance.lift,53.504)
             loaded.commit(4,4,3,'review',glide_seconds=4)
-            self.assertEqual(loaded.state.distance.lift,54.504)
+            self.assertEqual(loaded.state.distance.lift,56.504)
             loaded.reconcile([1,2,3]);self.assertEqual(loaded.state.distance.lift,53.504)
             loaded.reconcile([1,2,3,4]);loaded.save(path)
             self.assertEqual(Ledger.load(path).state,loaded.state)

@@ -1,3 +1,11 @@
+# Timed swoops and staged endings: 0.7.0
+
+Use a visible arc to explain the maneuver before asking players to time it. The regular-card window is 3 to 6 active seconds, with wider learning/new/comeback windows. The preview reports pickups in reach and locks timing at answer reveal. It preserves normal grading controls and equal Hard/Good/Easy rewards. Outside the window, recalled cards still receive their base boost. Untimed mode offers assistance.
+
+Course items use saved world coordinates, not screen-relative placements. Their chain rewards are evaluated by a submitted review and the camera follows the resulting path. A charged wind catch must collide with a course target. Pause, audio, focus, typing and menus hold the glide. Rapid ratings replace the animation without delaying cards or duplicating rewards.
+
+The final unrescued landing shows impact, get-up and dance, with an explicit recall-to-score prompt. It does not reveal the score automatically. A separate recalled card shows the score, another prepares the pad and another launches. Reduced motion keeps the same gates. Visual QA found and fixed a score leaked through footer feedback and compact HUD overlap. Five window sizes were checked, including 360 by 300.
+
 # Newer-release installation follow-up - 0.6.10
 
 A friend using Anki 26.11 was newer than the allowed 25.09.4 maximum. Extending only the minimum in 0.6.9 could not fix that installation. Raise both the installer maximum and the AnkiWeb branch maximum to 26.11, retaining the same code and older minimum. Do not ask the friend to downgrade Anki.
@@ -36,7 +44,7 @@ Place optional Support Pip below the comfort settings. It opens the creator’s 
 
 The native theme test initially changed a derived runtime value that Anki could replace from its real preference. It now uses the temporary profile’s theme setting and waits for the loaded game view before checking the live hook. Browser and native checks also cover the exact support destination without making a transaction.
 
-# Pickup, scene space and theme follow-up — 0.6.6
+# Pickup, scene space and theme follow-up :  0.6.6
 
 Replace automatic tailwinds with a visible, catchable pickup. Four actual consecutive recalls reveal it ahead and above Pip; the next recall under nine active thinking seconds catches it. Again, lateness and ground contact miss it. Record the separate four-recall chain and use recorded glide time for replay. A successful catch adds 100 metres before score/delivery calculations and gives a three-second visual rush. Keep the ordinary protected study streak separate. Existing pause behaviour and untimed flight remain available.
 
@@ -44,7 +52,7 @@ Trim vertical chrome rather than shrinking the controls. Tall sidebar checks mea
 
 The smallest dock initially placed the pickup over the altimeter. Placement now checks the actual boss/height panel bounds and chooses a clear point ahead and above Pip. The ring and cue expire together; a missed pickup does not reappear when a late answer is rated. Ground contact hides an unreachable pickup and explains the miss. Targeted checks exercise ten theme/size combinations, deadline and More Time behaviour, pause holds, collection rush duration and ground contact. Native theme hooks and scene size are checked with both schedulers.
 
-# Forward flight follow-up — 0.6.5
+# Forward flight follow-up :  0.6.5
 
 The world moved briefly after a rating, while much of the larger island scenery could sit outside the camera at high altitude. Add bounded passing objects at two depths close to Pip’s flight path: leaves, wind lanterns and cloud wisps below, rock fragments in space. Use a slow ambient drift while the question is active, with a short faster sweep after a rating. Keep actual distance posts independent from that drift so progress remains earned through cards.
 
@@ -52,27 +60,27 @@ A post every 100 metres gives a nearby goal. The Distance bar now shows metres t
 
 Motion pauses during answer checking, existing countdown holds, menus, overview, ground waiting and celebrations. Both reduced-motion preferences keep static feedback. Targeted checks compare two drift speeds, prove no waiting-time rewards, verify undo/redo and mode behaviour, exercise all stop conditions, and inspect every territory, space and five compact layouts. Rendering diagnostics check rating latency, bounded scene size, long tasks and zero paused/answer-side scene mutations.
 
-# Comeback review follow-up — 0.6.4
+# Comeback review follow-up :  0.6.4
 
 Long-overdue reviews should feel approachable when returning to a backlog. Give review cards at least 60 days overdue a visible Comeback label, a 60 m boost, 5 m/s glide, 100 m or 10% miss penalty, double review seeds/bonus distance and +4 boss charge. This is a fixed threshold bonus rather than an escalating reward for additional delay. Regular study streaks still reset on uncushioned misses. Learning and new cards keep their own rules.
 
 Use scheduler days and the original due date in filtered reviews, not card creation age, interval length or Unix timestamps. Capture eligibility before rating, store it with the committed review, and replay it without consulting the card’s new state. Check 59/60/61-day boundaries, filtered original day zero, late new/learning cards, time-based glide, all rating buttons, save/undo/redo, and the Comeback text in compact boss layouts. Native synthetic cases include a 60-day recall, a 120-day miss, a 59-day review and a long-interval card due today.
 
-# Combat balance follow-up — 0.6.3
+# Combat balance follow-up :  0.6.3
 
 Ten consecutive recalls made bosses disproportionately difficult on new and learning cards. Use a shared ten-charge meter, with new +10, learning/relearning +4, regular +1. All-new encounters need one recall per hit, all-learning encounters three, and regular encounters ten. Mixed cards cooperate. Excess charge is discarded after a hit to keep each submitted answer to one hit maximum. Three hits win; missed cards clear only current charge and retain prior hits. New-card misses retain their damage shield.
 
 The HUD describes charge rather than labelling weighted progress as a count of cards. It shows how many recalls of the current category remain and a short “Again resets charge” explanation. The same HUD is checked in five compact layouts. The Settings explanation also corrects a stale 10,000 m alien threshold to 3,000 m. Versioned rules preserve earlier events and partial active combat progress without converting saves.
 
-# Release follow-up — 0.6.2
+# Release follow-up :  0.6.2
 
 The space goal was too distant at 10,000 m. Move full space and the alien to 3,000 m, introduce darkening at 1,800 m and stars at 2,200 m, and derive all atmosphere labels from the same content thresholds. The dragon remains a distance encounter at 8,000 m. Replayed old events retain their encounter thresholds, while current reviews use the new threshold without losing flight or active boss progress. The browser walkthrough reaches the new boundary through actual answer buttons and checks all five compact layouts.
 
-# Release follow-up — 0.6.1
+# Release follow-up :  0.6.1
 
 The rocket budget is now two in Distance and 2/2/1/1 in Journey. New cards are practice rather than a high-accuracy challenge: 0.5 m/s glide, fixed 50 m boost, no extra miss or boss damage. Repeated failures keep the study streak and held bubble. A ten-second session with 90% new misses balances height; 95% misses remain playable in the targeted 200-card check. Red/regular difficulty is retained. Save upgrades cap remaining rockets without refills or lost collections, and historical launches/attacks use their original versioned definitions.
 
-# UI/UX review — version 0.6.0
+# UI/UX review :  version 0.6.0
 
 Played timed and untimed sample cards, all Journey deliveries, both bosses, landings, finishes and restarts. Native QA uses synthetic temporary Anki profiles; personal study data is untouched.
 
@@ -87,7 +95,7 @@ Played timed and untimed sample cards, all Journey deliveries, both bosses, land
 | Ground waiting initially filled most of the view with earth. | Place the waiting character and launchpad near the lower edge so the sky remains visible. |
 | The world looked similar at all distances and heights. | Add five original SVG territories, distance palettes, height-based darkening and procedural stars. |
 | A rest invitation could cover the height display and controls in a short dock. | Replace footer copy with a compact rest banner and assert separation from the flight buttons. |
-| Boss progress could be confused with the study streak. | Show a distinct 0–10 combat bar and three-hit counter; all misses reset only the combat combo, and landed hits stay. |
+| Boss progress could be confused with the study streak. | Show a distinct 0 to 10 combat bar and three-hit counter; all misses reset only the combat combo, and landed hits stay. |
 | Boss HUD competed with the learning badge and boost arc. | Hide the badge during encounters, lower Pip’s flight band and adjust it to scene height. |
 | Enemies were too large in short docks. | Scale by scene height and place the enemy above the bottom-right altimeter in short views. |
 | Ordinary recall hopping could override launch/rescue. | Exclude both launch types from the generic hop. Keep visible rocket gear while grounded. |

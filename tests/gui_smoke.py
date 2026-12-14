@@ -66,7 +66,7 @@ definitions = [
 ]
 if '--quick' in sys.argv:
     definitions = [item for item in definitions if item[0] in ('new_good', 'review_hard', 'typed')]
-for name, card_type, rating in definitions + [('timer', 0, 3), ('restart', 0, 3), ('launch', 0, 3), ('rocket', 2, 1), ('journey-final', 2, 1)]:
+for name, card_type, rating in definitions + [('timer', 0, 3), ('restart', 0, 3), ('launch', 0, 3), ('rocket', 2, 1), ('journey-final', 2, 1), ('landing-score', 0, 3)]:
     did = col.decks.id('QA ' + name)
     model = typed if name == 'typed' else col.models.by_name('Cloze' if name == 'cloze' else 'Basic')
     note = col.new_note(model)
@@ -136,14 +136,16 @@ before_timer_count = 0
 
 
 last_submission_glide = 0
+last_submission_timed = False
 
 def capture_submission(handled, reviewer, card):
-    global last_submission_glide
+    global last_submission_glide, last_submission_timed
     last_submission_glide = round(controller().countdown.elapsed, 3)
+    last_submission_timed = controller().snapshot.get('timed', controller().ledger.settings['timer'])
     return handled
 
 def review(game, rating, kind, mode='distance'):
-    return expected_review(game, rating, kind, mode, glide_seconds=last_submission_glide)
+    return expected_review(game, rating, kind, mode, glide_seconds=last_submission_glide,timed=last_submission_timed)
 
 def controller():
     return sys.modules['pips_sky_post.integration'].controller
@@ -672,7 +674,7 @@ def rocket_finished():
     c = controller()
     rocket_after, _ = review(rocket_before, 1, 'review')
     assert asdict(c.ledger.state) == asdict(rocket_after)
-    assert c.ledger.state.distance.phase == 'finished'
+    assert c.ledger.state.distance.phase == 'landed'
     later(250, capture_rocket_end)
 
 
@@ -694,7 +696,26 @@ def rocket_undo():
 def rocket_redo():
     c = controller()
     assert asdict(c.ledger.state) == asdict(rocket_after)
-    report['checks'].append('Last unrescued native landing ends the run; undo/redo restores rockets and score')
+    report['checks'].append('Last unrescued native landing waits for score acknowledgment and survives undo/redo')
+    open_special('landing-score', landing_score_ready)
+
+
+@safe
+def landing_score_ready():
+    c=controller();before=c.ledger.state
+    assert before.distance.phase=='landed'
+    def shown():
+        result,_=review(before,3,'new')
+        assert asdict(c.ledger.state)==asdict(result)
+        assert result.distance.phase=='finished'
+        report['checks'].append('A separate native correct answer reveals the final score before the launchpad')
+        begin_final_journey()
+    grade_current(3,shown)
+
+
+@safe
+def begin_final_journey():
+    c=controller()
     c.ledger.compact()
     c.ledger.base.journey = Run(lift=20, rockets=0, level=3, reviews=69)
     c.ledger.base.completed_stops = 3

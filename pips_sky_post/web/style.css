@@ -296,3 +296,22 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-
 .landing-sequence .celebration-pip{isolation:isolate}.landing-sequence .celebration-pip:before{content:'';position:absolute;left:-20%;right:-20%;bottom:9%;height:17%;background:var(--raised);clip-path:polygon(0 40%,15% 17%,35% 30%,57% 0,80% 25%,100% 45%,95% 100%,5% 90%);z-index:-1}
 
 @media(max-height:470px){.wardrobe-unlock{right:auto;max-width:calc(100% - 120px);gap:4px}.has-unlock .buff-status,.has-unlock .pickup-hint{visibility:hidden}}
+
+/* Flight-course controls stay out of the card and grading area. */
+.maneuver-cue{position:absolute;z-index:3;left:12px;right:12px;bottom:84px;padding:6px 9px;border:1px solid #bed4d177;border-radius:6px;background:#162844ed;color:#edf2e4;text-align:center;font:10px/1.4 -apple-system,sans-serif;pointer-events:none}
+.maneuver-cue.is-aligned{border-color:#f4cd7e;color:#ffe0a3;background:#382e30ed}
+.has-boss .maneuver-cue{bottom:76px}.course-node>g{transform-box:fill-box;transform-origin:center}.course-caught>g{animation:course-spark .35s both}.course-missed{opacity:.3}
+@keyframes course-spark{to{opacity:0;scale:1.7;filter:drop-shadow(0 0 9px #ffd27b)}}
+.maneuver-turn .pip-body{animation:bank-turn 1.25s ease-in-out both;transform-origin:90px 80px}
+@keyframes bank-turn{0%{transform:rotate(10deg) scaleY(.85)}32%{transform:rotate(-24deg) scaleX(.92)}70%{transform:rotate(-8deg) scaleY(1.08)}100%{transform:none}}
+.landing-wait{background:linear-gradient(#172b45ee 60%,#37524dee 60%,#293c40 80%)}
+.landing-wait .celebration-pip{width:160px;height:170px}.landing-prompt{max-width:250px;font:14px/1.6 Georgia,serif;color:#fff0cd;margin:10px}
+.landing-wait .celebration-copy{display:none!important}.landing-sequence:not(.landing-wait) .celebration-copy{animation:none}
+@media(max-height:470px){.maneuver-cue{left:6px;right:6px;bottom:46px;padding:3px 5px;font-size:8px}.has-boss .maneuver-cue{bottom:43px}.landing-wait .celebration-pip{width:90px;height:110px}.landing-prompt{font-size:11px;max-width:160px;margin:4px}}
+.reduced-motion .course-node>g,.reduced-motion .maneuver-turn .pip-body{animation:none!important}@media(prefers-reduced-motion:reduce){.course-node>g,.maneuver-turn .pip-body{animation:none!important}}
+
+.has-celebration .maneuver-cue{visibility:hidden}.landing-wait .celebration-pip{position:relative;isolation:isolate}.landing-wait .celebration-pip:before{content:'';position:absolute;left:-20%;right:-20%;bottom:9%;height:16%;background:#d6ac4a77;clip-path:polygon(0 40%,25% 17%,55% 30%,80% 0,100% 45%,95% 100%,5% 90%);z-index:-1}
+
+/* Compact docks keep one timing status instead of four overlapping badges. */
+@media(min-height:471px){.maneuver-cue,.has-boss .maneuver-cue{bottom:100px}}
+@media(max-height:470px){.maneuver-cue,.has-boss .maneuver-cue{bottom:3px;left:5px;right:5px;padding:3px 4px;font-size:7px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.altimeter{bottom:28px}.scene-wrap .pickup-hint,.scene-wrap .buff-status,.scene-wrap #gust-cue{display:none!important}.has-pickup .territory-label{display:none}}

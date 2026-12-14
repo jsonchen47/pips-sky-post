@@ -16,12 +16,14 @@ except ImportError:
 
 try:
     from .pickups import resolve as resolve_pickup
+    from . import route_flight
 except ImportError:
     from pickups import resolve as resolve_pickup
+    import route_flight
 
 MODES = ('distance', 'journey')
 KINDS = ('new', 'learning', 'review', 'overdue')
-PHASES = ('ready', 'grounded', 'flying', 'finished', 'level_clear', 'journey_clear', 'defeat')
+PHASES = ('ready', 'grounded', 'flying', 'landed', 'finished', 'level_clear', 'journey_clear', 'defeat')
 DEFAULT_SETTINGS = {'enabled': True, 'timer': True, 'seconds': 10, 'sound': False,
                     'reduced_motion': False, 'mode': 'distance', 'music': False, 'audio_muted': False,
                     'sound_volume': 35, 'music_volume': 18}
@@ -122,7 +124,7 @@ def metres(lift: float) -> str:
 
 
 def _review_airborne(game: Game, rating: int, kind: str, mode: str = 'distance',
-           rules_version: int = RULES_VERSION, glide_seconds: float = 0, launched: bool = False) -> tuple[Game, dict]:
+           rules_version: int = RULES_VERSION, glide_seconds: float = 0, launched: bool = False, timed: bool = True) -> tuple[Game, dict]:
     if type(rating) is not int or rating not in (1, 2, 3, 4) or kind not in KINDS or mode not in MODES:
         raise ValueError('A committed rating, card category, and game mode are required')
     if type(rules_version) is not int or rules_version not in BALANCES:
@@ -147,6 +149,11 @@ def _review_airborne(game: Game, rating: int, kind: str, mode: str = 'distance',
     state.reviews += 1
     run.reviews += 1
     if rating != 1:
+        if rules_version >= 15 and not launched and frame['lift'] > 0:
+            turn = route_flight.turn(kind, glide_seconds, timed, balance['maneuver'])
+            boost = quantize(boost + turn['lift'])
+            travelled += turn['metres']
+            effect.update(maneuver='swoop' if turn['aligned'] else 'glide', turn_aligned=turn['aligned'], assisted=not timed)
         earned = rule['seeds']
         travelled += rule['bonus']
         lifted = run.lift + boost
@@ -185,6 +192,8 @@ def _review_airborne(game: Game, rating: int, kind: str, mode: str = 'distance',
                 f'Learning dip · −{metres(frame["miss_penalty"])} m · streak kept' if kind == 'learning' else
                 f'−{metres(frame["miss_penalty"])} m dip · find the next gust' if rules_version >= 6 else 'A little dip · another gust is coming')
             effect.update(pose='shield' if kind == 'new' else 'wobble', message=message)
+    if rules_version >= 15:
+        effect['maneuver_span'] = travelled
     if rules_version >= 13:
         pickup = balance['wind_pickup']
         waiting_pickup = run.gust_streak == pickup['chain']
@@ -192,19 +201,29 @@ def _review_airborne(game: Game, rating: int, kind: str, mode: str = 'distance',
             run.gust_streak = 0
             if waiting_pickup: effect['gust_event'] = 'missed'
         elif waiting_pickup:
-            collected = frame['lift'] > 0 and glide_seconds < pickup['seconds']
-            run.gust_streak = 0 if collected or frame['lift'] <= 0 else 1
-            effect['gust_event'] = 'collected' if collected else 'missed'
-            if collected:
-                travelled += pickup['metres']
-                effect.update(pose='boost', message=f'Wind rush! +{pickup["metres"]} m ahead')
+            if rules_version >= 15:
+                # The charge is released by an actual course collision below.
+                run.gust_streak = 1 if frame['lift'] > 0 else 0
+                effect['gust_event'] = 'missed'
+                if effect.get('turn_aligned') and frame['lift'] > 0:
+                    effect['wind_metres'] = pickup['metres']
+            else:
+                collected = frame['lift'] > 0 and glide_seconds < pickup['seconds']
+                run.gust_streak = 0 if collected or frame['lift'] <= 0 else 1
+                effect['gust_event'] = 'collected' if collected else 'missed'
+                if collected:
+                    travelled += pickup['metres']
+                    effect.update(pose='boost', message=f'Wind rush! +{pickup["metres"]} m ahead')
         else:
             run.gust_streak = run.gust_streak + 1 if frame['lift'] > 0 else 0
             if run.gust_streak == pickup['chain']: effect['gust_event'] = 'appeared'
     if rules_version >= 14:
         if not launched:
             run.warmth = max(0, run.warmth - 1)
-        resolve_pickup(run, frame, travelled, kind, effect, balance['pickups'], eligible=not launched)
+        if rules_version >= 15:
+            travelled = route_flight.resolve(run, frame, travelled, kind, rating, effect, balance['maneuver'], balance['pickups'], timed, launched)
+        else:
+            resolve_pickup(run, frame, travelled, kind, effect, balance['pickups'], eligible=not launched)
         run.lift = quantize(run.lift)
     if rules_version >= 6:
         run.peak_lift = max(run.peak_lift, run.lift)
@@ -237,17 +256,25 @@ def _review_airborne(game: Game, rating: int, kind: str, mode: str = 'distance',
                 _finish(state, run, 'rockets')
             else:
                 run.phase, run.end_reason = 'defeat', 'rockets'
+            if rules_version >= 15:
+                run.phase = 'landed'
             effect.update(pose='celebrate', kind='finish', finished=True,
-                          message=f'Great job! You flew {run.distance:,} m' if mode == 'distance' else
+                          message='Safe landing · recall a card to reveal your score' if rules_version >= 15 else
+                          f'Great job! You flew {run.distance:,} m' if mode == 'distance' else
                           'Good effort! Your seeds and earlier deliveries are safe.')
     if rules_version >= 14 and run.phase != 'flying':
         run.pickup_kind = ''
     if rules_version >= 6:
         effect['lift_after'] = run.lift
+    if rules_version >= 15 and not launched and effect['kind'] == 'success':
+        net = quantize(abs(run.lift - before))
+        sign = '+' if run.lift >= before else '−'
+        wind = 'Wind rush · ' if effect.get('gust_event') == 'collected' else ''
+        effect['message'] = f'{wind}↓{metres(frame["fall"])} m glide · ↑{metres(boost)} m boost · net {sign}{metres(net)} m'
     return state, effect
 
 def review(game: Game, rating: int, kind: str, mode: str = 'distance',
-           rules_version: int = RULES_VERSION, glide_seconds: float = 0) -> tuple[Game, dict]:
+           rules_version: int = RULES_VERSION, glide_seconds: float = 0, timed: bool = True) -> tuple[Game, dict]:
     if type(rules_version) is not int or rules_version not in BALANCES:raise ValueError('Unsupported review rules version')
     if kind not in BALANCES[rules_version]['cards']:
         raise ValueError('Unsupported card category for these rules')
@@ -255,8 +282,19 @@ def review(game: Game, rating: int, kind: str, mode: str = 'distance',
         return _review_airborne(game,rating,kind,mode,rules_version,glide_seconds)
     if type(rating) is not int or rating not in (1,2,3,4) or mode not in MODES:
         raise ValueError('Invalid review')
+    if type(timed) is not bool:
+        raise ValueError('Invalid timing mode')
     balance,bosses=BALANCES[rules_version],BOSSES_BY_VERSION[rules_version]
     state=deepcopy(game);run=getattr(state,mode);new_run=run.phase in ('finished','level_clear','journey_clear','defeat')
+    if rules_version >= 15 and run.phase == 'landed':
+        state.reviews += 1
+        earned = balance['cards'][kind]['seeds'] if rating != 1 else 0
+        state.seeds += earned
+        if rating != 1:
+            run.phase = 'finished' if mode == 'distance' else 'defeat'
+        return state, {'mode':mode,'pose':'celebrate','kind':'score' if rating != 1 else 'waiting',
+                       'new_run':False,'rocket_used':False,'finished':True,'seeds_earned':earned,
+                       'message':'Your flight score is ready' if rating != 1 else 'Pip is safe · recall a card to see your score'}
     if new_run and rules_version >= 14 and rating == 1:
         state.reviews += 1
         return state, {'mode':mode,'pose':'celebrate','kind':'waiting','new_run':False,
@@ -295,12 +333,12 @@ def review(game: Game, rating: int, kind: str, mode: str = 'distance',
             if not ready and run.rockets<=0:raise ValueError('A grounded flight needs a rescue')
             if not ready:run.rockets-=1
             run.phase='flying';run.lift=balance['initial_lift']-balance['cards'][kind]['boost']
-            state,effect=_review_airborne(state,rating,kind,mode,rules_version,0,launched=True)
+            state,effect=_review_airborne(state,rating,kind,mode,rules_version,0,launched=True,timed=timed)
             run=getattr(state,mode)
             effect.update(new_run=new_run,first_launch=ready,rocket_used=not ready,lift_before=0,lift_at_rating=0,glide_seconds=glide_seconds,fall=0,rise=balance['initial_lift'])
             if not effect['finished']:effect.update(pose='launch' if ready else 'rescue',message='Takeoff! Your first recall lit the rocket' if ready else f'Jetpack rescue! {run.rockets} rockets remaining')
     else:
-        state,effect=_review_airborne(state,rating,kind,mode,rules_version,glide_seconds)
+        state,effect=_review_airborne(state,rating,kind,mode,rules_version,glide_seconds,timed=timed)
         run=getattr(state,mode)
     if active_boss:
         spec=bosses[active_boss]
@@ -370,7 +408,7 @@ def load_game(value: dict) -> Game:
             setattr(run, item.name, current)
         if run.rockets > 5 or run.level >= len(LEVELS) or run.phase not in PHASES:
             raise ValueError('Invalid run state')
-        if mode == 'distance' and run.phase not in ('ready', 'grounded', 'flying', 'finished'):
+        if mode == 'distance' and run.phase not in ('ready', 'grounded', 'flying', 'landed', 'finished'):
             raise ValueError('Invalid distance phase')
         run.peak_lift = max(run.peak_lift, run.lift)
         if run.boss not in ('','dragon','alien') or run.boss_hits>3 or run.boss_combo>10 or run.gust_streak>4:
@@ -410,7 +448,7 @@ class Ledger:
                 if not event['active']:
                     continue
                 if event['type'] == 'review':
-                    result, _ = review(result, event['rating'], event['card_kind'], event['mode'], event['rules_version'], event.get('glide_seconds', 0))
+                    result, _ = review(result, event['rating'], event['card_kind'], event['mode'], event['rules_version'], event.get('glide_seconds', 0), event.get('timed', True))
                 elif event['type']=='restart':
                     result, _ = restart_flight(result,event['mode'],event['rules_version'])
                 else:
@@ -426,15 +464,17 @@ class Ledger:
     def review_ids(self) -> list[int]:
         return [event['id'] for event in self.events if event['type'] == 'review']
 
-    def commit(self, revlog_id: int, cid: int, rating: int, kind: str, mode: str | None = None, glide_seconds: float = 0, overdue_days: int = 0) -> dict | None:
+    def commit(self, revlog_id: int, cid: int, rating: int, kind: str, mode: str | None = None, glide_seconds: float = 0, overdue_days: int = 0, timed: bool = True) -> dict | None:
         mode = mode or self.settings['mode']
         if revlog_id <= 0 or revlog_id in self.review_ids:
             return None
         if type(overdue_days) is not int or overdue_days < 0 or kind == 'overdue' and overdue_days < 60:
             raise ValueError('Invalid overdue context')
-        next_state, effect = review(self.state, rating, kind, mode, self.rules_version, glide_seconds)
+        next_state, effect = review(self.state, rating, kind, mode, self.rules_version, glide_seconds, timed)
         self.events.append({'type': 'review', 'rules_version': self.rules_version, 'id': revlog_id, 'cid': cid,
                             'rating': rating, 'card_kind': kind, 'mode': mode, 'glide_seconds': glide_seconds, 'overdue_days': overdue_days, 'active': True})
+        if self.rules_version >= 15:
+            self.events[-1]['timed'] = timed
         self._cached = next_state
         return effect
 
@@ -579,6 +619,8 @@ class Ledger:
                     overdue_days = event.get('overdue_days', 0)
                     if type(overdue_days) is not int or overdue_days < 0 or event['card_kind'] == 'overdue' and overdue_days < 60:
                         raise ValueError('Invalid recorded overdue context')
+                    if type(event.get('timed', True)) is not bool:
+                        raise ValueError('Invalid recorded timing mode')
                     seconds = event.get('glide_seconds', 0)
                     if type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds < 0:
                         raise ValueError('Invalid glide duration')

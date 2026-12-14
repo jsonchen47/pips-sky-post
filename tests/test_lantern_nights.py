@@ -7,6 +7,11 @@ import unittest
 from pips_sky_post.core import Game, Run, Ledger, review, load_game, project_flight, finish_flight, restart_flight
 from pips_sky_post.content import equipment
 
+# Frozen rules-14 regression coverage. Current behavior is in test_flight_course.py.
+from functools import partial
+review = partial(review, rules_version=14)
+
+
 class PhysicalPickups(unittest.TestCase):
     def flight(self, item='lantern', height=1025, distance=15, **values):
         return Game(distance=Run(pickup_kind=item, pickup_height=height,

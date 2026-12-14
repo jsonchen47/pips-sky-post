@@ -1,10 +1,20 @@
+# Flight-course validation: Pip’s Sky Post 0.7.0
+
+195 automated tests pass on Python 3.13 and Python 3.10. Current Python/JavaScript parity covers timed and assisted reviews across both modes; an additional 300-snapshot test compares frozen rules 14 with the previous browser implementation. Legacy physics regressions explicitly retain their original rule version.
+
+The current browser walkthrough passes seven grouped checks: real reveal-time locking, delayed manual grading, a three-pickup chain, fixed world coordinates, pause, rapid grading, two rescues and final landing, score/pad/takeoff gates, reduced motion, and five sidebar sizes. Visual review caught overlapping compact badges and a score in the landing feedback; both were fixed. Timing and altitude panels are checked for overlap. The final landing is still present after waiting 2.8 seconds or rating Again; the score is empty until a recalled card.
+
+Native Anki walkthroughs pass 16 card cases and 27 checks each in disposable macOS profiles: 2.1.66 with SM-2, 25.09.4 with FSRS, and 26.11 with SM-2 and FSRS. Checks include normal grading, card categories, cloze, images, typed answers, card audio, native/Speed Focus timer ownership, undo/redo, final landing acknowledgment, separate launchpad/takeoff, final Journey victory ordering and archive installation. These checks use Qt 6. Windows, Linux and Qt 5 are not validated.
+
+The optional audio walkthrough also passes nine grouped checks. Current evidence is stored under `unit-v7.log`, `unit-py310-v7.log`, `course-walkthrough-v7.json`, `native-matrix-v7.json`, `gui-v7-*.json`, `audio-v7.log`, `package-v7.json` and `ankiweb-download-v7.json`. Release archives exclude profile data. Existing review events keep their historical rules; new events record rules 15 and the reveal-time timing mode.
+
 # Anki 26.11 compatibility validation - Pip’s Sky Post 0.6.10
 
 Anki 26.11 (3bd44804), Python 3.13.5 and runtime Qt 6.11.2 were installed in a separate temporary environment on macOS. The test runtime matches the friend’s Anki and Qt release; the Python patch release differs from their 3.13.17. Personal collections and preferences were untouched.
 
 Both SM-2 and FSRS pass 16 card cases and 26 acceptance checks. Checks cover normal grading, new/learning/relearning/overdue classifications, cloze, images, typed answers, card audio, undo/redo, focus and dialog holds, timer ownership, narrow layout, score-to-launchpad transitions, Journey victory ordering and archive installation. The test launcher now forwards the newer Anki startup arguments. The add-on’s gameplay code needed no changes.
 
-All 172 automated tests pass. The manifest and AnkiWeb branch permit point versions 66–261100, displayed as 2.1.66–26.11. Windows, Linux and Qt 5 builds remain unvalidated. Earlier release evidence below covers five older Anki versions. No balance, save or audio changes are included.
+All 172 automated tests pass. The manifest and AnkiWeb branch permit point versions 66 to 261100, displayed as 2.1.66 to 26.11. Windows, Linux and Qt 5 builds remain unvalidated. Earlier release evidence below covers five older Anki versions. No balance, save or audio changes are included.
 
 Evidence: `unit-v6.10.log`, `compatibility-matrix-v6.10.json`, `native-v6.10-26.11-sm2.log`, `native-v6.10-26.11-fsrs.log`, `gui-26.11-sm2.json`, `gui-26.11-fsrs.json`, `package-v6.10.json` and `ankiweb-download-v6.10.json`.
 
@@ -28,7 +38,7 @@ Older PyPI distributions omit the packaged media player; QA routes its synthetic
 
 Version-pinned source inspection found two actual adapter issues: missing native auto-advance members in older reviewers, and reversed `queue_is_empty()` semantics in old audio queues. The adapter now detects capabilities and reads the actual player/queue state. CSS has a plain-colour fallback before `color-mix()`, and equivalent simpler JavaScript avoids logical-assignment syntax and `replaceChildren()`. Current audio and Lantern Nights UI walkthroughs each pass nine grouped checks, including the compact layouts and fixed-height pickup behaviour. The oldest runtime’s native screenshot was visually inspected for readable cards, normal answer buttons and an intact sidebar.
 
-Both installer metadata and the AnkiWeb branch cover point versions **66–250904**, displayed as **2.1.66–25.09.4**. Deterministic archives exclude profile data. Earlier gameplay, balance and performance reports below remain evidence for their respective releases.
+Both installer metadata and the AnkiWeb branch cover point versions **66 to 250904**, displayed as **2.1.66 to 25.09.4**. Deterministic archives exclude profile data. Earlier gameplay, balance and performance reports below remain evidence for their respective releases.
 
 Evidence: `unit-v6.9.log`, `unit-py310-v6.9.log`, `compatibility-matrix-v6.9.json`, `gui-2.1.66-sm2.json`, the other version-and-scheduler GUI reports, `native-v6.9-*.log`, `lantern-nights-v6.9.log`, `audio-glow-v6.9.log`, `package-v6.9.json` and `ankiweb-download-v6.9.json`.
 
@@ -36,7 +46,7 @@ Evidence: `unit-v6.9.log`, `unit-py310-v6.9.log`, `compatibility-matrix-v6.9.jso
 
 # Lantern Nights validation - Pip’s Sky Post 0.6.8
 
-**169 automated tests pass.** New cases exercise swept height collision, exact 12 m boundaries, catches on either rating outcome, three-card expiry, long wind sweeps, fan saves, no self-extending fan reach, zero-height exclusions, cadence, new/comeback targets, warmth refresh/expiry, full-shield priority, boss attacks, save/undo/redo, outfit slots, existing wins and the separate launchpad stage. Current Python/JavaScript parity checks 1,450 state/effect snapshots. A separate comparison against the unmodified 0.6.7 implementation matches **1,500 historical snapshots across rules 4–13**, including effect messages.
+**169 automated tests pass.** New cases exercise swept height collision, exact 12 m boundaries, catches on either rating outcome, three-card expiry, long wind sweeps, fan saves, no self-extending fan reach, zero-height exclusions, cadence, new/comeback targets, warmth refresh/expiry, full-shield priority, boss attacks, save/undo/redo, outfit slots, existing wins and the separate launchpad stage. Current Python/JavaScript parity checks 1,450 state/effect snapshots. A separate comparison against the unmodified 0.6.7 implementation matches **1,500 historical snapshots across rules 4 to 13**, including effect messages.
 
 Nine full browser walkthrough groups pass, covering real 3/5/10-second timed play, rockets, final landings, return to the pad, separate takeoff, all Journey legs and both bosses. Nine Lantern Nights checks cover a real fixed-height lantern catch and undo/redo; the blue interface and purple-rose twilight; deeper space; outfit layers and Equip; the first-win notice; landing/get-up/dance/score sequencing; and pause behaviour. The dedicated layout matrix checks both themes at 1,000/2,200/3,000 m in five dock sizes (30 combinations), plus reward notices in all five sizes. Nine audio/glow checks, six streak-wind/theme groups and seven forward-motion groups also pass.
 
@@ -44,7 +54,7 @@ Native Anki 25.09.4 with FSRS and SM-2 each pass **16 card cases and 26 acceptan
 
 The audio-on 20-rating diagnostic observes **63 ms p95 response**, no long tasks, and zero scene mutations during answer-side and Pause samples. This is a local diagnostic, not a hardware benchmark. Visual inspection corrected a compact warmth/altimeter overlap, kept the boss reward notice clear of height information, removed duplicate outfit requirements, and ensured paused pickups do not jump backward. The sky gradient is authored rather than a dimmed daytime filter.
 
-Seeded simulations compare rules 13 and 14 over 200-card flights, 60 trials per scenario. All-new sessions with 90% or 95% misses remain playable through the horizon. With regular recall and variable 3–7-second thinking time, 95% recall ends 60% of runs versus 65% before; 98% recall ends none in this sample and uses 0.88 rescues on average versus 0.95 before. At 90%, all sampled flights still end. Fixed five-second sessions can miss every unaligned target; the variable-time checks exercise actual catches. These are prototype diagnostics, not a promised accuracy threshold. Clustered misses are checked separately.
+Seeded simulations compare rules 13 and 14 over 200-card flights, 60 trials per scenario. All-new sessions with 90% or 95% misses remain playable through the horizon. With regular recall and variable 3 to 7-second thinking time, 95% recall ends 60% of runs versus 65% before; 98% recall ends none in this sample and uses 0.88 rescues on average versus 0.95 before. At 90%, all sampled flights still end. Fixed five-second sessions can miss every unaligned target; the variable-time checks exercise actual catches. These are prototype diagnostics, not a promised accuracy threshold. Clustered misses are checked separately.
 
 Evidence: `unit-v6.8.log`, `historical-parity-v6.8.json`, `current-walkthrough.json`, `lantern-nights-v6.8.json`, `audio-glow-v6.8.json`, `pickup-theme-v6.8.json`, `forward-v6.8.json`, `gui-fsrs.json`, `gui-sm2.json`, `performance.json`, `balance-v6.8.json`, `package-v6.8.json` and the matching versioned logs/screenshots. Some reusable scripts retain older report filenames; the current results are copied to versioned evidence files. Screenshots and profiles use authored artwork and synthetic study data. Earlier reports below retain historical numbers.
 
@@ -66,7 +76,7 @@ Evidence: `unit-v6.7.log`, `audio-glow-v6.7.json`, `audio-glow-v6.7.log`, `walkt
 
 ---
 
-# Wind pickup, scene size and theme validation — Pip’s Sky Post 0.6.6
+# Wind pickup, scene size and theme validation :  Pip’s Sky Post 0.6.6
 
 **137 automated tests pass.** Ten new pickup tests cover four-recall appearance, fifth-card collection, the exclusive 9.000-second deadline, late correct answers, all categories, protected study streaks, repeated catches, simultaneous bubbles, ground contact, equal Hard/Good/Easy rewards, Journey carry/score ordering, save/load, duplicate submissions, undo/redo and historical rule-12 tailwinds. Python/JavaScript parity still compares 1,450 state/effect snapshots under current rules 13.
 
@@ -80,7 +90,7 @@ Evidence: `unit-v6.6.log`, `walkthrough-v6.6.log`, `forward-v6.6.log`, `pickup-t
 
 ---
 
-# Forward flight validation — Pip’s Sky Post 0.6.5
+# Forward flight validation :  Pip’s Sky Post 0.6.5
 
 **127 automated tests pass**, with a new presentation-policy check for question-only drift, all stop states, reduced motion and exact 100-metre post boundaries. Scoring remains rules 12; Python/JavaScript parity still checks 1,450 state/effect snapshots.
 
@@ -92,7 +102,7 @@ Evidence: `unit-v6.5.log`, `walkthrough-v6.5.log`, `forward-v6.5.log`, `forward-
 
 ---
 
-# Comeback validation — Pip’s Sky Post 0.6.4
+# Comeback validation :  Pip’s Sky Post 0.6.4
 
 **126 automated tests pass**, including eleven new comeback tests. Coverage includes exact 59/60/61-day eligibility, distant overdue dates, filtered original due including day zero, future dates, long intervals due today, learning/preview timestamp exclusion, read-only classification, rewards and equal Hard/Good/Easy ratings, ordinary and boss penalties, mixed charge, bubble behaviour, retained partial progress, event date validation, and historical rules. Python/JavaScript parity still checks 1,450 state/effect snapshots, now with overdue cards in the random mix.
 
@@ -104,9 +114,9 @@ Evidence: `unit-v6.4.log`, `native-v6.4-fsrs.log`, `native-v6.4-sm2.log`, `gui-f
 
 ---
 
-# Combat balance validation — Pip’s Sky Post 0.6.3
+# Combat balance validation :  Pip’s Sky Post 0.6.3
 
-**115 automated tests pass.** Seven new tests cover both bosses and every category: one new recall, three learning/relearning recalls or ten regular recalls per hit; three-hit victories; mixed charge and discarded overflow; equal Hard/Good/Easy rewards; miss resets and practice shields; frozen rules 8–10 retaining one-charge recalls; active encounters across upgrades; save/load and duplicate-safe undo/redo of victories; and charge carried across Journey deliveries. Python/JavaScript parity compares 1,450 consecutive state/effect snapshots, including a new mixed-category combat sequence.
+**115 automated tests pass.** Seven new tests cover both bosses and every category: one new recall, three learning/relearning recalls or ten regular recalls per hit; three-hit victories; mixed charge and discarded overflow; equal Hard/Good/Easy rewards; miss resets and practice shields; frozen rules 8 to 10 retaining one-charge recalls; active encounters across upgrades; save/load and duplicate-safe undo/redo of victories; and charge carried across Journey deliveries. Python/JavaScript parity compares 1,450 consecutive state/effect snapshots, including a new mixed-category combat sequence.
 
 The full browser walkthrough checks both bosses through actual answer buttons, learning charge at 4/8/10, a ten-regular-card hit, a single-new-card victory, stamp undo/redo, misses, launches, rescues, all Journey destinations and five dock sizes. Adding another combat hint initially caused a panel/Pip overlap at 360×300; condensing the counter and compact line spacing fixes that overlap. The targeted layout pass verifies all five sizes with the learning charge hint and rest invitation visible. Native FSRS and SM-2 each use the baseline 12-case / 23-check suite in disposable synthetic profiles. No personal collection is modified.
 
@@ -114,7 +124,7 @@ Evidence: `unit-v6.3.log`, `walkthrough-v6.3.log`, `layout-v6.3.log`, `native-v6
 
 ---
 
-# Release validation — Pip’s Sky Post 0.6.2
+# Release validation :  Pip’s Sky Post 0.6.2
 
 **108 automated tests pass.** New coverage checks the exact 3,000 m encounter boundary, active bosses and flight preservation, historical rules 8/9 retaining the 10,000 m threshold, and undo across the upgrade. A JavaScript atmosphere test checks 1,800 / 2,200 / 2,800 / 3,000 m boundaries, data-driven labels, dark colours and distance-independent territory selection. Python/JavaScript parity still compares 1,398 consecutive snapshots.
 
@@ -124,7 +134,7 @@ Current evidence is in `test-results/unit-v6.2.log`, `walkthrough-v6.2.log`, `na
 
 ---
 
-# Release validation — Pip’s Sky Post 0.6.1
+# Release validation :  Pip’s Sky Post 0.6.1
 
 December 10, 2026. **103 automated tests pass**, including six two-rocket upgrade/replay checks and four new-card practice/historical replay checks, and six cosmetic threshold/upgrade/profile checks, and three manual-to-AnkiWeb save import checks. The Python/JavaScript parity test still compares 1,398 successive snapshots. Frozen rules 8 preserve earlier launch, new-card boost and boss damage; current rules 9 use two rockets and forgiving new-card practice.
 
@@ -136,7 +146,7 @@ Current evidence: `test-results/unit-v6.1.log`, `walkthrough-v6.1.log`, `current
 
 ---
 
-# Validation — Pip’s Sky Post 0.6.0
+# Validation :  Pip’s Sky Post 0.6.0
 
 December 10, 2026, macOS, Anki 25.09.4, Python 3.13 / PyQt6 and Chromium. All study cards and profiles were synthetic; the personal Anki collection was not modified.
 
@@ -146,7 +156,7 @@ December 10, 2026, macOS, Anki 25.09.4, Python 3.13 / PyQt6 and Chromium. All st
 
 Current assertions cover 50/60/70 m boosts from the glided height, harder new/red penalties, five-second regular neutrality, height scaling, equal Hard/Good/Easy rewards, waiting on initial misses, free first launch, grounded misses spending nothing, correct rescue spending one charge, exactly three rescue charges before loss, correct ratings at the floor, final-card delivery precedence, independent modes, uncapped height, encounters at both thresholds, alien priority, ten-card hit combos, three-hit wins, scaled attacks, partial bubbles, preserved hits on a miss, carry across Journey legs, victory deduplication, restart preservation, profile save/reload and undo/redo.
 
-Historical rules 4–7 retain their rewards. Invalid times cannot append reviews; unreadable saves are preserved. Earlier UI scripts now live under `tests/legacy_ui/` as historical references; they describe the prior prototype, not the current rules.
+Historical rules 4 to 7 retain their rewards. Invalid times cannot append reviews; unreadable saves are preserved. Earlier UI scripts now live under `tests/legacy_ui/` as historical references; they describe the prior prototype, not the current rules.
 
 ## Native Anki
 
@@ -183,7 +193,7 @@ Older evidence retained in that folder refers to earlier prototypes and is not p
 
 ## Limits
 
-Synthetic automation is not a personal-deck or 10–20-person pilot. Other operating systems, Anki versions, arbitrary third-party add-ons and timers embedded in templates are untested. Speed Focus coverage applies to the installed `spdf` implementation. Native integration is version-sensitive.
+Synthetic automation is not a personal-deck or 10 to 20-person pilot. Other operating systems, Anki versions, arbitrary third-party add-ons and timers embedded in templates are untested. Speed Focus coverage applies to the installed `spdf` implementation. Native integration is version-sensitive.
 
 The audio card uses a silent WAV, supplemented by playback-hook checks. Sound quality and assistive-technology behaviour were not assessed. Offscreen Qt, MathJax component and shutdown-close warnings occur; completed native logs have no Python traceback or Sky Post error report. Boss/territory screenshots are Chromium previews; native QA covers integration and ordinary reviewer/dock flows.
 

@@ -1,7 +1,11 @@
-# Pip’s Sky Post 0.6.10 - Anki 26.11 support
+# Pip’s Sky Post 0.7.0: timed swoops and flight chains
 
-- Extend the supported desktop range to **Anki 2.1.66 through 26.11**, using the same AnkiWeb code **1395185067**.
-- Raise the installer and AnkiWeb maximum together. The earlier maximum of 25.09.4 blocked newer installations with the generic unavailable-for-your-version message.
-- Keep the older-version timer and audio adapters from 0.6.9. Gameplay, profile saves, rewards, music and sound controls are unchanged.
+- Line up a dotted flight arc while each question slows the forward glide. Timing locks when you reveal, so your normal answer rating remains honest.
+- Turn windows are 3 to 6 active seconds for regular reviews, 2 to 8 for learning and comeback cards, and 1 to 9 for new cards. Untimed mode offers assisted turns.
+- A lined-up recall adds 40 forward metres and 20 m lift, or 5 m lift for new cards. Normal recall boosts still apply outside the window.
+- Nearby courses contain fixed lantern, fan and shield targets. Catching one can extend the flight into another, up to three per card. A fan ramps up to 30 m lift. A charged tailwind releases only on an actual course catch.
+- Pip banks and swoops along the same path used for collision checks. The camera follows that arc; scenery slows between maneuvers. New optional swoop and chain sound effects respect mute and audio holds.
+- After the final unrescued landing, Pip lands, gets up and dances. The score stays hidden until a recalled card reveals it. Separate recalled cards then prepare the launchpad and take off. Wrong answers preserve the current stage; reduced motion keeps the same gates.
+- Existing profile progress and earned rewards are retained. Rules 14 are frozen for old reviews; new rules 15 record the timing mode. Undo/redo restores courses, chains and ending stages without duplicate rewards.
 
-Native checks cover Anki 26.11 on macOS with Qt 6.11.2, using SM-2 and FSRS. Prior checks cover 2.1.66, 23.10.1, 24.11, 25.02.7 and 25.09.4 with Qt 6. Windows, Linux and Qt 5 builds have not been validated. Update the add-on and restart Anki, or retry the same code on a newer supported installation.
+The desktop range stays Anki 2.1.66 to 26.11. Native QA uses disposable macOS profiles with Qt 6. Windows, Linux and Qt 5 are not validated.

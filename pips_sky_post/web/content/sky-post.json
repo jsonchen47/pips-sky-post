@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "id": "sky-post",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "title": "Pip’s Sky Post",
-  "rules_version": 14,
+  "rules_version": 15,
   "license": "MIT",
   "assets": {
     "pip": "assets/pip.svg",
@@ -146,6 +146,58 @@
         "fan",
         "lantern",
         "lantern",
+        "shield"
+      ]
+    },
+    "maneuver": {
+      "windows": {
+        "review": [
+          3,
+          6
+        ],
+        "learning": [
+          2,
+          8
+        ],
+        "new": [
+          1,
+          9
+        ],
+        "overdue": [
+          2,
+          8
+        ]
+      },
+      "lift": 2,
+      "new_lift": 0.5,
+      "metres": 40,
+      "arc": 30,
+      "coast_drop": 0.08,
+      "fan_ramp": 30,
+      "fan_lift": 3,
+      "pickup_metres": 25,
+      "fan_metres": 35,
+      "spacing": 30,
+      "ahead": 48,
+      "offsets": [
+        24,
+        19,
+        49
+      ],
+      "tolerance": {
+        "review": 18,
+        "learning": 24,
+        "new": 42,
+        "overdue": 32
+      },
+      "assist_tolerance": 85,
+      "max_chain": 3,
+      "sequence": [
+        "lantern",
+        "fan",
+        "lantern",
+        "lantern",
+        "fan",
         "shield"
       ]
     }

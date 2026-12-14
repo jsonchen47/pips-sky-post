@@ -249,6 +249,8 @@ class SkyPost:
             return
         self.side = 'answer'
         self.countdown.stop()
+        if self.snapshot:
+            self.snapshot['timed'] = self.ledger.settings['timer']
         self.typing = False
         if self.ownership:
             self.ownership.enforce()
@@ -258,7 +260,7 @@ class SkyPost:
     def will_answer(self, handled, reviewer, card):
         if self.active and handled[0] and self.snapshot and self.snapshot['cid'] == card.id:
             before = mw.col.db.scalar('select max(id) from revlog where cid = ?', card.id) or 0
-            self.pending = dict(self.snapshot, before=before, mode=self.ledger.settings['mode'], glide_seconds=round(self.countdown.elapsed, 3))
+            self.pending = dict(self.snapshot, before=before, mode=self.ledger.settings['mode'], glide_seconds=round(self.countdown.elapsed, 3), timed=self.snapshot.get('timed', self.ledger.settings['timer']))
         return handled
 
     def did_answer(self, reviewer, card, ease) -> None:
@@ -269,7 +271,7 @@ class SkyPost:
             revlog_id = mw.col.db.scalar('select max(id) from revlog where cid = ?', card.id) or 0
             if revlog_id <= pending['before']:
                 return
-            effect = self.ledger.commit(revlog_id, card.id, ease, pending['card_kind'], pending['mode'], pending['glide_seconds'], pending['overdue_days'])
+            effect = self.ledger.commit(revlog_id, card.id, ease, pending['card_kind'], pending['mode'], pending['glide_seconds'], pending['overdue_days'], timed=pending['timed'])
             if effect is None:
                 return
             self.snapshot = None
@@ -372,6 +374,7 @@ class SkyPost:
         payload['overdue_days'] = self.snapshot.get('overdue_days', 0) if self.snapshot else 0
         payload.update(overview=mw.state=='overview', active=self.active, side=self.side, card_kind=self.category, paused=self.paused,
                        view=self.view, remaining=round(self.countdown.remaining, 2),
+                       turn_timed=self.snapshot.get('timed', self.ledger.settings['timer']) if self.snapshot else self.ledger.settings['timer'],
                        glide_seconds=round(self.countdown.elapsed, 3), timer_total=self.countdown.total, timed_out=self.countdown.fired, descent_progress=self.countdown.progress,
                        card_token=self.countdown.token,
                        blocked=self.blocked_reason() if blocked is None else blocked,

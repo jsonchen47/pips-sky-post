@@ -29,10 +29,10 @@ def equipment(keys, unlocked=None):
     return list(slots.values())
 
 # Review events retain the balance they were awarded under.
-HISTORICAL_PACKS = {v: json.loads((WEB / f'content/legacy-v{v}.json').read_text(encoding='utf-8')) for v in (4,5,6,7,8,9,10,11,12,13)}
+HISTORICAL_PACKS = {v: json.loads((WEB / f'content/legacy-v{v}.json').read_text(encoding='utf-8')) for v in (4,5,6,7,8,9,10,11,12,13,14)}
 BALANCES = {**{v: p['balance'] for v,p in HISTORICAL_PACKS.items()}, RULES_VERSION: BALANCE}
 LEVELS_BY_VERSION = {**{v: p['levels'] for v,p in HISTORICAL_PACKS.items()}, RULES_VERSION: LEVELS}
 
 BOSSES = PACK['bosses']
 
-BOSSES_BY_VERSION = {**{v:HISTORICAL_PACKS[v]['bosses'] for v in (8,9,10,11,12,13)}, RULES_VERSION:BOSSES}
+BOSSES_BY_VERSION = {**{v:HISTORICAL_PACKS[v]['bosses'] for v in (8,9,10,11,12,13,14)}, RULES_VERSION:BOSSES}
