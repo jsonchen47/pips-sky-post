@@ -1,4 +1,14 @@
-# Pip’s Sky Post
+# Pip’s Sky Post: Anki Study Game
+
+A free, offline Anki gamification add-on. Recall flashcards to boost Pip through glowing lanterns, collect power-ups and encounter bosses, alongside your existing cards and normal grading buttons.
+
+**Install:** [Get Pip on AnkiWeb](https://ankiweb.net/shared/info/1395185067). In Anki, choose **Tools → Add-ons → Get Add-ons**, enter **1395185067**, then restart.
+
+![Pip’s Sky Post Anki study game, with sample flashcard answers launching Pip and revealing a wind power-up](docs/promo/gameplay.gif)
+
+*Real gameplay from the working preview, using sample cards in untimed mode. No personal collection is shown.*
+
+Choose timed or untimed flight, chase a Distance score or follow the Journey, and switch optional music and sound effects on or off. Hard, Good and Easy earn identical rewards.
 
 A local Anki desktop add-on about a sugar glider carrying lost letters. Version **0.6.10** extends Lantern Nights compatibility from **2.1.66 through 26.11**. It includes height-based lantern, fan and shield pickups, exclusive boss outfits, and a two-step return to the launchpad. Blue menus frame an indigo-purple-rose night sky, with warm paper lanterns and deeper space at 3,000 m.
 
@@ -10,17 +20,17 @@ Install from [AnkiWeb](https://ankiweb.net/shared/info/1395185067) with code **1
 
 For installation from a file:
 
-1. Download [pips-sky-post-0.6.9.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.6.9/pips-sky-post-0.6.9.ankiaddon).
+1. Download [pips-sky-post-0.6.10.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.6.10/pips-sky-post-0.6.10.ankiaddon).
 2. In Anki choose **Tools → Add-ons → Install from file**, select the package, and restart Anki.
 3. Select a deck. Pip’s resizable sidebar opens on the overview; studying uses Anki’s normal cards and answer buttons. Narrow windows put the game underneath.
 
 If moving from an earlier file-installed copy to AnkiWeb, disable the old “Pip’s Sky Post” entry before restarting so both copies do not run. The new copy imports that profile’s existing manual-install save once without overwriting an existing save.
 
-Available for **Anki desktop 2.1.66–26.11**. Native compatibility checks cover 2.1.66, 23.10.1, 24.11, 25.02.7, 25.09.4 and 26.11 on macOS with Qt 6, using SM-2 and FSRS where available. Windows, Linux and Qt 5 builds have not been validated in this release. Upgrade over the previous version. Existing submitted progress, seeds, scores, clothing, letters and both modes’ flights are retained. Previous reviews replay with their recorded rules. Anki mobile/web clients cannot run this desktop add-on.
+Available for **Anki desktop 2.1.66 to 26.11**. Native compatibility checks cover 2.1.66, 23.10.1, 24.11, 25.02.7, 25.09.4 and 26.11 on macOS with Qt 6, using SM-2 and FSRS where available. Windows, Linux and Qt 5 builds have not been validated in this release. Upgrade over the previous version. Existing submitted progress, seeds, scores, clothing, letters and both modes’ flights are retained. Previous reviews replay with their recorded rules. Anki mobile/web clients cannot run this desktop add-on.
 
 ## Anki version compatibility
 
-AnkiWeb previously offered this add-on only to Anki 25.09.4, then expanded to older releases in 0.6.9. Version 0.6.10 also permits Anki 26.11. Both the installer manifest and the AnkiWeb branch now cover 2.1.66–26.11; use the same code **1395185067**.
+AnkiWeb previously offered this add-on only to Anki 25.09.4, then expanded to older releases in 0.6.9. Version 0.6.10 also permits Anki 26.11. Both the installer manifest and the AnkiWeb branch now cover 2.1.66 to 26.11; use the same code **1395185067**.
 
 Older reviewers without native auto-advance still suppress and restore the tested Speed Focus timers. The adapter reads actual audio queue/player state because older Anki versions reversed the meaning of `queue_is_empty()`. This prevents an empty audio queue from keeping the flight paused. Older web engines receive plain colour fallbacks and do not need newer logical-assignment or DOM replacement APIs. Gameplay, saves and scoring remain rules 14.
 
@@ -100,7 +110,7 @@ Movement rests while checking the answer, during Pause, typing/audio/focus holds
 
 ## Optional music and sound
 
-Audio starts off. The music-note button beside the seed counter enables game audio and provides a quick master mute. Settings has separate **Sound effects** and **Background music** switches, independent 0–100% sliders, and a sound preview. Preferences save separately for each profile. Existing users keep their old effects choice; music is off until enabled.
+Audio starts off. The music-note button beside the seed counter enables game audio and provides a quick master mute. Settings has separate **Sound effects** and **Background music** switches, independent 0 to 100% sliders, and a sound preview. Preferences save separately for each profile. Existing users keep their old effects choice; music is off until enabled.
 
 An original, gently looping instrumental score is synthesized on this device. Recall, wind pickups, launches/rescues, landings, bubbles, boss encounters/hits, deliveries and endings use distinct soft cues. No audio files or services are downloaded. Card audio, typing/focus/dialog holds, Pause and leaving study silence the game. Music can continue in Settings for volume adjustment; Route/Wardrobe are quiet. Reduced motion does not force audio off.
 
@@ -128,7 +138,7 @@ Undo/redo replays recorded active glide, pre-answer category, mode and rules ver
 
 During review, Sky Post temporarily suppresses the tested Speed Focus implementation and native auto-advance, restoring them on exit. Saved deck options are unchanged. Other timer add-ons and timers embedded in templates are not integrated.
 
-Saves are local under `user_files/profiles/`, keyed by profile folder path, and do not sync through Anki. Back up that folder to move progress. Renaming/moving a profile creates a separate save. Version-1 and schema-2 migrations preserve backup copies; unreadable saves are kept for repair. Schema 3 and frozen rules 4–13 preserve previous rewards alongside new rules 14. Upgrading caps remaining rockets at two without refilling spent rockets or resetting collections.
+Saves are local under `user_files/profiles/`, keyed by profile folder path, and do not sync through Anki. Back up that folder to move progress. Renaming/moving a profile creates a separate save. Version-1 and schema-2 migrations preserve backup copies; unreadable saves are kept for repair. Schema 3 and frozen rules 4 to 13 preserve previous rewards alongside new rules 14. Upgrading caps remaining rockets at two without refilling spent rockets or resetting collections.
 
 Artwork is authored editable SVG. Content, territory palettes, sky thresholds and encounters live in `web/content/sky-post.json`. The add-on loads no remote assets or telemetry. See [CONTENT-PACKS.md](CONTENT-PACKS.md), [PILOT.md](PILOT.md), [LICENSING.md](LICENSING.md), [UX-REVIEW.md](UX-REVIEW.md) and [TEST-REPORT.md](TEST-REPORT.md). Release details and listing copy are in [RELEASE-NOTES.md](RELEASE-NOTES.md) and [ANKIWEB-LISTING.html](ANKIWEB-LISTING.html).
 
@@ -145,4 +155,4 @@ AUDIO_ON=1 node tests/performance.mjs
 python3 build.py
 ```
 
-The Node UI tests need Playwright and Chromium; their defaults point to the local bundled runtime. Native QA uses `tests/gui_smoke.py` with Anki’s Python environment, optionally `--fsrs`, and creates disposable synthetic profiles. The [interactive preview](http://127.0.0.1:8785/preview/) uses sample cards, Space to reveal, 1–4 to rate, Undo/Redo, and selectable card types. It never connects to a personal collection.
+The Node UI tests need Playwright and Chromium; their defaults point to the local bundled runtime. Native QA uses `tests/gui_smoke.py` with Anki’s Python environment, optionally `--fsrs`, and creates disposable synthetic profiles. The [interactive preview](http://127.0.0.1:8785/preview/) uses sample cards, Space to reveal, 1 to 4 to rate, Undo/Redo, and selectable card types. It never connects to a personal collection.
