@@ -16,15 +16,15 @@ except ImportError:
 
 try:
     from .pickups import resolve as resolve_pickup
-    from . import route_flight
+    from . import route_flight, glide_pickups
 except ImportError:
     from pickups import resolve as resolve_pickup
-    import route_flight
+    import route_flight, glide_pickups
 
 MODES = ('distance', 'journey')
 KINDS = ('new', 'learning', 'review', 'overdue')
 PHASES = ('ready', 'grounded', 'flying', 'landed', 'finished', 'level_clear', 'journey_clear', 'defeat')
-DEFAULT_SETTINGS = {'enabled': True, 'timer': True, 'seconds': 10, 'sound': False,
+DEFAULT_SETTINGS = {'enabled': True, 'timer': True, 'seconds': 12, 'seconds_default_version': 16, 'sound': False,
                     'reduced_motion': False, 'mode': 'distance', 'music': False, 'audio_muted': False,
                     'sound_volume': 35, 'music_volume': 18}
 
@@ -107,16 +107,22 @@ def project_flight(run: Run, kind: str, glide_seconds: float = 0,
     balance, rule = BALANCES[rules_version], BALANCES[rules_version]['cards'][kind]
     waiting=rules_version>=8 and run.phase in ('ready','grounded')
     lift = run.lift if waiting else quantize(max(0, run.lift - rule.get('glide_per_second', 0) * glide_seconds))
+    glide = None
+    if rules_version >= 16:
+        glide = glide_pickups.project(run, glide_seconds, rule.get('glide_per_second', 0), route_flight.targets(run, balance['maneuver']), balance['glide_pickups'], balance['pickups'])
+        lift = glide['lift']
     raw = quantize(max(rule['penalty'], lift * rule.get('penalty_fraction', 0)))
     if rules_version>=8 and run.boss and not waiting:
         bosses=BOSSES_BY_VERSION[rules_version]
         raw=quantize(max(raw,max(bosses['strike_lift'],lift*bosses['strike_fraction'])*bosses['card_factor'][kind]))
     if waiting:raw=0
-    if rules_version >= 14 and run.warmth:
+    if rules_version >= 14 and (glide['warmth'] if glide else run.warmth):
         raw = quantize(raw * balance['pickups']['warm_damage'])
-    absorbed = raw if rules_version >= 14 and run.full_shield else min(raw, balance.get('bubble_absorb', raw)) if run.bubble else 0
-    return {'lift': lift, 'fall': quantize(max(0, run.lift - lift)),
-            'raw_penalty': raw, 'miss_penalty': quantize(raw - absorbed)}
+    absorbed = raw if rules_version >= 14 and (glide['full_shield'] if glide else run.full_shield) else min(raw, balance.get('bubble_absorb', raw)) if run.bubble else 0
+    result = {'lift': lift, 'fall': quantize(max(0, run.lift - lift)),
+              'raw_penalty': raw, 'miss_penalty': quantize(raw - absorbed)}
+    if glide is not None:result['glide'] = glide
+    return result
 
 
 def metres(lift: float) -> str:
@@ -139,13 +145,18 @@ def _review_airborne(game: Game, rating: int, kind: str, mode: str = 'distance',
         setattr(state, mode, run)
     rule, frame = balance['cards'][kind], project_flight(run, kind, glide_seconds, rules_version)
     before = run.lift
+    glide = frame.get('glide')
+    if glide:
+        run.warmth, run.full_shield = glide['warmth'], glide['full_shield']
     boost = quantize(rule['boost'] * (balance['pickups']['warm_gain'] if rules_version >= 14 and run.warmth and not launched else 1))
     effect = {'mode': mode, 'pose': 'glide', 'kind': 'neutral', 'rocket_used': False,
               'finished': False, 'new_run': new_run, 'lift_before': before, 'card_kind': kind}
     if rules_version >= 6:
         effect.update(glide_seconds=glide_seconds, fall=frame['fall'], rise=0, lift_at_rating=frame['lift'])
-    run.lift = frame['lift']
-    travelled, earned = balance['base_metres'], 0
+    run.lift = quantize(frame['lift'] + (glide['fan_remaining'] if glide else 0))
+    travelled, earned = balance['base_metres'] + (glide['metres'] if glide else 0), 0
+    if glide:
+        effect.update(glide_events=glide['events'], glide_metres=glide['metres'])
     state.reviews += 1
     run.reviews += 1
     if rating != 1:
@@ -380,7 +391,7 @@ def settings_from(value: dict) -> dict:
         if type(value.get(key)) is bool:
             result[key] = value[key]
     if type(value.get('seconds')) is int and 3 <= value['seconds'] <= 120:
-        result['seconds'] = value['seconds']
+        result['seconds'] = 12 if value['seconds'] == 10 and value.get('seconds_default_version', 0) != 16 else value['seconds']
     for key in ('sound_volume', 'music_volume'):
         if type(value.get(key)) is int and 0 <= value[key] <= 100:
             result[key] = value[key]

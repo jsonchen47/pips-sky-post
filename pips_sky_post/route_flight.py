@@ -48,9 +48,18 @@ def resolve(run, frame, travelled, kind, rating, effect, config, pickup_config, 
     eligible = not launched and start > 0
     tolerance = config['tolerance'][kind] if timed else config['assist_tolerance']
     used = 0
+    drift = {e['id']: e for e in effect.get('glide_events', [])}
     for node in nodes:
         if not eligible or node['distance'] > run.distance + travelled:
             break
+        if node['id'] in drift:
+            if effect.get('wind_metres') and effect.get('gust_event') != 'collected':
+                travelled += effect['wind_metres']
+                run.gust_streak = 0
+                effect.update(gust_event='collected', pose='boost', message=f'Wind rush! +{effect["wind_metres"]} m ahead')
+            events.append(drift[node['id']])
+            used += 1
+            continue
         at = node['distance'] - origin
         crossing = height_at(start, end, at, span, fans, config, arc=rating != 1)
         caught = rating != 1 and at >= 0 and abs(crossing - node['height']) <= tolerance + 1e-8

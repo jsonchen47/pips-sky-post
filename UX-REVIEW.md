@@ -1,3 +1,15 @@
+# Continuous world, glide catches and gentler balance: 0.8.0
+
+The final landing now uses the ordinary flight camera and the same small Pip. He falls to the existing ground, gets up and dances; only a recalled card opens the score overlay. Score, launchpad and takeoff remain separate stages. Reloaded and reduced-motion landings are static and keep the same gates.
+
+Submitted paths join at the position actually displayed. A bounded presentation queue preserves continuity during rapid grading and shortens a long backlog. It follows vertical distance as well as forward distance. Camera settling and resize no longer reset the world origin. The altimeter follows displayed height through the fall instead of jumping to zero before Pip reaches the ground.
+
+Clouds, passing props and distant islands have deterministic two-dimensional world cells, with overscan beyond every viewport edge. Existing pickup objects retain their coordinates and remain until off-screen; newly created course items fade in. A dedicated walkthrough verifies shared scenery transforms across a 1,000 m camera fall and a retained target’s exact position.
+
+Glide contacts use swept geometry independent of timer tick or animation frame rate. A fan ramps its lift over 0.6 seconds; warmth and shields show before the rating, including a shield that protects that same Again answer. The feedback explains that bonus metres commit with the rating. Shared target IDs prevent the answer sweep from awarding an earlier glide catch twice. Pauses hold active time, and repeated ticks do not replay sound effects.
+
+Review and red cards now have slower descent and smaller misses; new-card balance stays unchanged. The timer defaults to twelve seconds. Pickup lanes were adjusted after the slower gravity initially placed the regular turn above its old targets. The real timed walkthrough again catches three items. Compact timing and altitude badges are checked for overlap in five dock sizes.
+
 # Timed swoops and staged endings: 0.7.0
 
 Use a visible arc to explain the maneuver before asking players to time it. The regular-card window is 3 to 6 active seconds, with wider learning/new/comeback windows. The preview reports pickups in reach and locks timing at answer reveal. It preserves normal grading controls and equal Hard/Good/Easy rewards. Outside the window, recalled cards still receive their base boost. Untimed mode offers assistance.

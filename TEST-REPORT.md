@@ -1,3 +1,17 @@
+# Glide catches and gentler flights: Pip’s Sky Post 0.8.0
+
+212 automated tests pass on Python 3.13 and Python 3.10. Current Python/JavaScript parity covers 1,450 snapshots across both modes, plus 60 targeted glide-contact frame/review pairs. Frozen rules 14 and 15 each match 300 snapshots from their previous browser implementation. Existing reviews retain their recorded balance; new reviews use rules 16.
+
+Four glide UI groups verify lantern, fan and shield contacts during a question, immediate feedback, one sound, a later Again submission, no waiting-time saved score mutation and pause holds. Four continuity groups check a 1,000 m animated fall, small in-world touchdown/get-up/dance, stable pickup and scenery coordinates, twelve immediate ratings without teleporting Pip, and resizing. The sampled fall moved at most 7.1 m per rendered frame. Seven course groups cover reveal-time locking, three-item chains, two rescues, landing/score/pad/takeoff gates, reduced motion, reload and five dock sizes. Optional audio passes nine groups.
+
+The gentler balance is 6 m/s and a 200 m/20% miss for reviews, 5 m/s and a 120 m/12% miss for red cards. The larger penalty applies. Boss attacks use 400 m/30% before category scaling. New-card rules remain identical to rules 15. The default timer is twelve seconds; an old ten-second default upgrades once and later manual settings persist. Pickup lanes were retuned for the slower fall so a well-timed regular turn still chains three targets.
+
+Thirty deterministic single-life runs per scenario compare rules 15 and 16, with bosses disabled and a 300-card cap. At twelve seconds and 70% review recall, the median first landing moves from 8 cards to 13; for red cards at 50% recall it moves from 5 to 11. At five seconds and 70% review recall, the median moves from 17.5 to 56.5. These simulations measure prototype game balance, not learning outcomes.
+
+Native QA uses disposable synthetic profiles on macOS: Anki 2.1.66 with SM-2, 25.09.4 with FSRS, and 26.11 with both schedulers. Each passes 16 card cases and 30 checks, including a waiting-time shield that protects the same Again submission and native undo/redo of its one-time reward. Cloze, images, typed answers, audio, timers, theme, normal grading, launchpad stages, final delivery ordering and archive installation remain covered. Windows, Linux and Qt 5 are not validated.
+
+Evidence: `unit-v8.log`, `unit-py310-v8.log`, `glide-v8.json`, `seamless-v8.json`, `course-walkthrough-v8.json`, `easier-balance-v8.json`, `native-matrix-v8.json`, `gui-v8-release-*.json`, `audio-v8.log`, `performance-v8.log`, `package-v8.json` and `ankiweb-download-v8.json`. Deterministic archives exclude profile data. Both frozen rules-15 content and browser fixture match 0.7.0 byte for byte.
+
 # Flight-course validation: Pip’s Sky Post 0.7.0
 
 195 automated tests pass on Python 3.13 and Python 3.10. Current Python/JavaScript parity covers timed and assisted reviews across both modes; an additional 300-snapshot test compares frozen rules 14 with the previous browser implementation. Legacy physics regressions explicitly retain their original rule version.

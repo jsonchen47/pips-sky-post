@@ -68,7 +68,7 @@ class Comeback(unittest.TestCase):
                 g, _ = review(g, 3, 'overdue')
             self.assertEqual((g.distance.boss_hits, g.distance.boss_combo), (1, 0))
             g, _ = review(Game(distance=Run(boss=boss, boss_hits=1, boss_combo=8)), 1, 'overdue')
-            self.assertEqual((g.distance.lift, g.distance.boss_hits, g.distance.boss_combo), (87.5, 1, 0))
+            self.assertEqual((g.distance.lift, g.distance.boss_hits, g.distance.boss_combo), (90, 1, 0))
 
     def test_eligibility_and_days_persist_across_save_undo_and_redo(self):
         ledger = Ledger()

@@ -31,6 +31,8 @@
       this.burst = 0;
       this.rush = 0;
       this.flightTween = null;
+      this.courseCache = new Map();
+      this.landingStage = null;
       this.keys = {};
       this.layers = Object.fromEntries(['far-layer', 'cloud-layer', 'distant-islands',
         'near-cloud-layer', 'near-layer', 'route-islands', 'pickup-layer', 'world-pickups',
@@ -56,8 +58,9 @@
       this.gustLayoutKey = '';
       if (this.state) {
         this.target = this.goal();
-        this.camera = {...this.target};
+        if(!this.camera)this.camera = {...this.target};
         this.draw();
+        this.update(this.state,this.pose);
       }
     }
 
@@ -78,12 +81,13 @@
       const shown=SkyRules.project(f,s.card_kind,f.phase==='flying'?(s.glide_seconds||0):0);
       const drop=this.reduced()?0:(f.lift-shown.lift)*HEIGHT_UNIT;
       // Hover just above the floor until a rating commits the landing.
-      const pipY = Math.min(GROUND - 50, cruise + drop);
+      const onGround=['ready','grounded','landed'].includes(f.phase);
+      const pipY = onGround?2500:Math.min(GROUND - 50, cruise + drop);
       // First let Pip fall across the window; follow only near the lower third.
       const startBand=f.boss?(this.height<350?.78:this.height<550?.58:.43):.28,followBand=f.boss&&this.height<350?.80:.69;
-      const cameraY = ['ready','grounded'].includes(f.phase) ? pipY-this.height*.76 : this.reduced() ? cruise - this.height * (f.boss?startBand:.36) :
+      const cameraY = onGround ? 2500-this.height*.76 : this.reduced() ? cruise - this.height * (f.boss?startBand:.36) :
         Math.max((this.anchor ?? cruise) - this.height * startBand, pipY - this.height * followBand);
-      return {x: distance * METRE - WIDTH * .32, y: cameraY,
+      return {x: distance * METRE - WIDTH * .32, y: Math.min(cameraY,GROUND-this.height*.82),
         pipX: distance * METRE, pipY, cruise, distance, fraction, route:SkyWorld.route(s)};
     }
 
@@ -91,15 +95,16 @@
       this.state = state;
       if(state.effect?.mode&&state.effect.mode!==state.mode)pose='glide';
       this.pose = pose;
+      const drift=SkyRules.glide(state.flight,state.card_kind,state.flight.phase==='flying'?(state.glide_seconds||0):0);
       const outfit = (state.equipped || []).map(k => 'wear-' + k).join(' ');
       const still = this.reduced() || state.paused;
       const freshEffect = state.effect && state.effect.serial !== this.eventSerial && state.effect.mode === state.mode;
       const recalling = state.effect?.mode === state.mode && state.effect?.kind === 'success' && !state.effect.rocket_used && !state.effect.first_launch && pose !== 'glide' && !still;
-      const parachute = state.card_kind === 'learning' || state.side === 'answer' && state.timed_out;
-      const shield = state.card_kind === 'new' || state.flight.bubble || state.flight.full_shield || pose === 'shield';
-      const grounded=['ready','grounded'].includes(state.flight.phase)||SkyRules.project(state.flight,state.card_kind,state.glide_seconds||0).lift<=0;
-      const displayPose=grounded?(state.flight.phase==='ready'?'prepare':'gear'):pose;
-      const classes = `pip-actor actor-${still && !grounded ? 'glide' : displayPose} ${outfit} ${state.flight.warmth?'is-warm':''} ${state.flight.full_shield?'full-guard':''} ${shield ? 'has-bubble' : ''} ${parachute ? 'has-parachute' : ''} ${recalling ? 'recall-success' : ''} ${state.effect?.maneuver==='swoop'&&pose!=='glide'&&!still?'maneuver-turn':''}`;
+      const parachute = state.flight.phase!=='landed'&&(state.card_kind === 'learning' || state.side === 'answer' && state.timed_out);
+      const shield = state.flight.phase!=='landed'&&(state.card_kind === 'new' || state.flight.bubble || drift.full_shield || pose === 'shield');
+      const grounded=['ready','grounded'].includes(state.flight.phase);
+      const displayPose=state.flight.phase==='landed'?'glide':grounded?(this.camera&&this.camera.pipY<2480?'land':state.flight.phase==='ready'?'prepare':'gear'):pose;
+      const classes = `pip-actor actor-${still && !grounded ? 'glide' : displayPose} ${outfit} ${state.flight.phase==='landed'&&this.landingStage==='touchdown'?'world-touchdown':''} ${state.flight.phase==='landed'&&this.landingStage==='resting'?'world-dance':''} ${drift.warmth?'is-warm':''} ${drift.full_shield?'full-guard':''} ${shield ? 'has-bubble' : ''} ${parachute ? 'has-parachute' : ''} ${recalling ? 'recall-success' : ''} ${state.effect?.maneuver==='swoop'&&pose!=='glide'&&!still?'maneuver-turn':''}`;
       if (freshEffect && recalling && this.actor.classList.contains('recall-success')) {
         this.actor.classList.remove('recall-success','maneuver-turn');
         this.actor.getBoundingClientRect();
@@ -109,11 +114,17 @@
       const cruise = (100 - state.flight.lift) * HEIGHT_UNIT;
       const geometryDistance = state.flight.distance;
       const newContext = !this.camera || runKey !== this.runKey;
-      if(newContext || geometryDistance < this.lastDistance){this.travel=0;this.burst=0;this.rush=0;this.flightTween=null;}
-      if(freshEffect&&!still&&state.flight.phase==='flying'&&state.effect.flight_path?.length){
-        this.flightTween={path:state.effect.flight_path,events:state.effect.route_events||[],elapsed:0,duration:Math.min(2.2,1.1+state.effect.distance_earned/250),serial:state.effect.serial};
+      const rewound=geometryDistance<this.lastDistance;
+      if(newContext||rewound){this.travel=0;this.burst=0;this.rush=0;this.flightTween=null;this.courseCache.clear();this.layers['course-pickups'].innerHTML='';this.landingStage=null;}
+      if(freshEffect&&!still&&['flying','grounded','landed'].includes(state.flight.phase)&&this.camera&&!newContext&&!rewound){
+        const from={distance:this.camera.pipX/METRE,height:Math.max(0,(2500-this.camera.pipY)/METRE)};
+        if(!this.flightTween)this.flightTween={track:new SkyMotion.FlightTrack(from),events:[]};
+        const path=state.effect.flight_path?.length?state.effect.flight_path:[{distance:geometryDistance,height:state.flight.lift*10}];
+        this.flightTween.track.append(path,state.flight.phase!=='flying');
+        this.flightTween.events.push(...(state.effect.route_events||[]));
+        if(state.flight.phase==='landed')this.landingStage='falling';
       }
-      if(this.reduced()||state.flight.phase!=='flying'||freshEffect&&state.paused)this.flightTween=null;
+      if(this.reduced()||!['flying','grounded','landed'].includes(state.flight.phase))this.flightTween=null;
       this.plan=state.flight.phase==='flying'?SkyRules.preview(state.flight,state.card_kind,state.glide_seconds||0,state.turn_timed??state.settings.timer):null;
       if(freshEffect && state.effect.distance_earned>0 && !still)this.burst=state.effect.kind==='success'?1:.4;
       if(freshEffect && (state.effect.gust_event==='collected'||state.effect.chain_hits>1) && !still)this.rush=SkyContent.data.balance.wind_pickup.rush_seconds;
@@ -128,14 +139,16 @@
         if (freshEffect && state.effect.new_run && !this.reduced()) {
           this.camera.x = -WIDTH * .32;
           this.camera.pipX = 0;this.camera.pipY=2480;
-          this.camera.y = 2500-this.height * .28;
+          this.camera.y = 2500-this.height * .76;
         }
         this.keys = {};
         this.draw();
       }
       this.lastDistance = geometryDistance;
       this.runKey = runKey;
-      if (!state.active || state.paused || state.blocked || state.overview || state.view !== 'flight' || state.side!=='question' || !['flying','ready','grounded'].includes(state.flight.phase) || document.hidden) {
+      if(freshEffect)this.draw();
+      const landingHold=state.flight.phase==='landed'&&state.blocked==='Enjoy the celebration';
+      if (!state.active || state.paused || state.blocked&&!landingHold || state.overview || state.view !== 'flight' || state.side!=='question' || !['flying','ready','grounded','landed'].includes(state.flight.phase) || document.hidden) {
         this.stop();
         return;
       }
@@ -145,7 +158,7 @@
           this.camera = {...this.target};
           this.draw();
         }
-      } else if (this.cruising() || ['x', 'y', 'pipX', 'pipY', 'route'].some(key => Math.abs(this.camera[key] - this.target[key]) > .08)) {
+      } else if (this.flightTween?.track.active || this.cruising() || ['x', 'y', 'pipX', 'pipY', 'route'].some(key => Math.abs(this.camera[key] - this.target[key]) > .08)) {
         this.schedule();
       }
     }
@@ -173,13 +186,13 @@
       }
       let unsettled = false;
       if(this.flightTween){
-        const shot=this.flightTween;shot.elapsed+=dt;const t=Math.min(1,shot.elapsed/shot.duration),path=shot.path;
-        const x=path[0].distance+(path[path.length-1].distance-path[0].distance)*(1-Math.pow(1-t,1.4));
-        let i=1;while(i<path.length-1&&path[i].distance<x)i++;const a=path[i-1],b=path[i],u=(x-a.distance)/Math.max(.001,b.distance-a.distance);
-        const y=2500-(a.height+(b.height-a.height)*u)*METRE;
-        this.camera.pipX=x*METRE;this.camera.pipY=y;this.camera.x=x*METRE-WIDTH*.32;
-        this.camera.y+=(y-this.height*.42-this.camera.y)*(1-Math.exp(-dt/.28));this.camera.distance=x;this.camera.route=this.target.route-(this.state.flight.distance-x);
-        unsettled=t<1;if(t>=1)this.flightTween=null;
+        const shot=this.flightTween,p=shot.track.step(dt),x=p.distance,y=2500-p.height*METRE;
+        this.camera.pipX=x*METRE;this.camera.pipY=y;
+        this.camera.x+=(x*METRE-WIDTH*.32-this.camera.x)*(1-Math.exp(-dt/.12));
+        const cameraY=Math.min(shot.track.landing?y-this.height*.76:Math.max((this.anchor??y)-this.height*.28,y-this.height*.69),GROUND-this.height*.82);
+        this.camera.y+=(cameraY-this.camera.y)*(1-Math.exp(-dt/.28));this.camera.distance=x;this.camera.route=this.target.route-(this.state.flight.distance-x);
+        unsettled=shot.track.active||Math.abs(this.camera.y-cameraY)>.08||Math.abs(this.camera.x-(x*METRE-WIDTH*.32))>.08;
+        if(!shot.track.active){this.flightTween=null;if(this.state.flight.phase==='landed')this.landingStage='touchdown';}
       }else for (const key of ['x', 'y', 'pipX', 'pipY', 'route']) {
         const delta = this.target[key] - this.camera[key];
         if (Math.abs(delta) > .08) {
@@ -202,8 +215,8 @@
 
     clouds(id, depth, spacingX, spacingY) {
       const x = (this.camera.x + this.travel) * depth, y = this.camera.y * depth;
-      const left = Math.floor((x - 130) / spacingX), right = Math.ceil((x + WIDTH + 130) / spacingX);
-      const top = Math.floor((y - 60) / spacingY), bottom = Math.ceil((y + this.height + 60) / spacingY);
+      const left = Math.floor((x - 420) / spacingX), right = Math.ceil((x + WIDTH + 420) / spacingX);
+      const top = Math.floor((y - 500) / spacingY), bottom = Math.ceil((y + this.height + 500) / spacingY);
       this.content(id, [left, right, top, bottom].join(':'), () => {
         let result = '';
         for (let i = left; i <= right; i++) for (let j = top; j <= bottom; j++) {
@@ -217,29 +230,45 @@
     }
 
     passers(id, depth, spacing, palette) {
-      const x=(this.camera.x+this.travel)*depth,first=Math.floor((x-130)/spacing);
-      const space=palette.space>.6;
-      this.content(id,`${first}:${Math.round(this.height)}:${palette.id}:${space}`,()=>{
+      const x=(this.camera.x+this.travel)*depth,y=this.camera.y*depth,spacingY=330;
+      const left=Math.floor((x-420)/spacing),right=Math.ceil((x+WIDTH+420)/spacing);
+      const top=Math.floor((y-500)/spacingY),bottom=Math.ceil((y+this.height+500)/spacingY);
+      this.content(id,`${left}:${right}:${top}:${bottom}:${palette.id}`,()=>{
         let result='';
-        for(let i=first;i<=first+Math.ceil(WIDTH/spacing)+2;i++){
-          const lane=this.state.flight.boss?(this.height<350?.68:.44):.23;
-          const y=this.height*clamp(lane+hash(i+depth)*.30,.20,.87),scale=depth===1.25?.85:.55;
+        for(let i=left;i<=right;i++)for(let j=top;j<=bottom;j++){
+          if(hash(i+depth,j)>.35)continue;
+          const py=j*spacingY+hash(i+17,j+3)*180;
+          const space=(2500-py/depth)/METRE>2800,scale=depth===1.25?.85:.55;
           let shape;
           if(space)shape=`<path d="m-23 0 10-17 22 4 12 17-16 17-21-3Z" fill="${palette.terrain}"/><path d="m-9-9 12 3m-7 12 10 4" stroke="${palette.accent}" stroke-width="2" fill="none"/>`;
-          else if((i%3+3)%3===0)shape=`<path d="m-25 8 10-18 28-4 16 9-16 18-25 2Z" fill="${palette.terrain}"/><path d="m-19 12 40-19" stroke="${palette.accent}" stroke-width="2"/>`;
-          else if((i%3+3)%3===1&&depth<1)shape=`<g class="wind-lantern"><circle class="lantern-halo" r="60" fill="url(#lantern-glow)"/><path class="lantern-core" d="M-17-23Q0-29 18-23L22 18Q1 27-19 18Z" fill="url(#lantern-paper)" stroke="#c57a36" stroke-width="1.4"/><path d="M-17-23Q1-17 18-23M-19 18Q1 25 22 18" fill="none" stroke="#b96930" stroke-width="1.5"/><path d="M-9-22-10 18M10-23 12 19" stroke="#fff2b3" stroke-opacity=".55" fill="none"/><ellipse cx="1" cy="20" rx="16" ry="3.5" fill="#dc822e"/><path class="lantern-flame" d="M1 18Q-5 13 0 6Q0 10 3 10Q8 15 1 18Z" fill="#fff4b6"/></g>`;
+          else if((i+j)%3===0)shape=`<path d="m-25 8 10-18 28-4 16 9-16 18-25 2Z" fill="${palette.terrain}"/><path d="m-19 12 40-19" stroke="${palette.accent}" stroke-width="2"/>`;
+          else if((i+j)%3===1&&depth<1)shape=`<g class="wind-lantern"><circle class="lantern-halo" r="60" fill="url(#lantern-glow)"/><path class="lantern-core" d="M-17-23Q0-29 18-23L22 18Q1 27-19 18Z" fill="url(#lantern-paper)" stroke="#c57a36" stroke-width="1.4"/><path d="M-17-23Q1-17 18-23M-19 18Q1 25 22 18" fill="none" stroke="#b96930" stroke-width="1.5"/><ellipse cx="1" cy="20" rx="16" ry="3.5" fill="#dc822e"/></g>`;
           else shape=cloud(0,0,.48).replace('<path ','<path fill="'+SkyArt.C.cream+'" ');
-          result+=`<g data-passer="${i}" transform="translate(${i*spacing+hash(i+17)*80} ${y}) scale(${scale})">${shape}</g>`;
+          result+=`<g data-passer="${i}:${j}" transform="translate(${i*spacing+hash(i+17,j)*80} ${py}) scale(${scale})">${shape}</g>`;
         }
         return result;
       });
-      this.layers[id].setAttribute('transform',`translate(${-x} 0)`);
+      this.layers[id].setAttribute('transform',`translate(${-x} ${-y})`);
     }
 
     draw() {
       if (!this.camera || !this.state) return;
       const c = this.camera, t = this.target, f = this.state.flight;
-      const depth = clamp(t.distance / 1500, 0, 1);
+      const depth = clamp(c.distance / 1500, 0, 1);
+      const landed=f.phase==='landed';
+      if(landed&&!this.landingStage&&!this.flightTween)this.landingStage='resting';
+      this.actor.classList.toggle('world-touchdown',landed&&this.landingStage==='touchdown');
+      this.actor.classList.toggle('world-dance',landed&&this.landingStage==='resting');
+      if(f.phase==='grounded'&&c.pipY>=2499&&!this.flightTween){this.actor.classList.remove('actor-land');this.actor.classList.add('actor-gear');}
+      this.host.dataset.landingStage=landed?(this.landingStage||'falling'):'';
+      this.actor.dataset.worldDistance=c.pipX/METRE;this.actor.dataset.worldHeight=Math.max(0,(2500-c.pipY)/METRE);
+      const metres=Math.ceil(+this.actor.dataset.worldHeight),scale=Math.max(1000,Math.ceil(Math.max(f.peak_lift*10,metres)/1000)*1000);
+      const altitude=document.getElementById('altitude');if(altitude.textContent!==metres.toLocaleString())altitude.textContent=metres.toLocaleString();
+      const meter=document.getElementById('altimeter');meter.setAttribute('aria-valuenow',metres);meter.setAttribute('aria-valuemax',scale);meter.setAttribute('aria-valuetext',`${metres} metres above ground`);
+      document.getElementById('altitude-fill').style.transform=`scaleY(${metres/scale})`;
+      if(landed)document.getElementById('ground-warning').hidden=metres>0;
+
+      if(landed){const prompt=document.getElementById('landing-prompt'),message=this.landingStage==='falling'?'Coming in for a soft landing.':'Pip is safe. Recall the next card to see your score.';if(prompt.textContent!==message)prompt.textContent=message;}
       const palette=SkyWorld.palette(c.route,Math.max(0,(2500-c.pipY)/METRE),document.documentElement.dataset.theme);
       document.getElementById('sky-top').setAttribute('stop-color',palette.top);
       document.getElementById('sky-mid').setAttribute('stop-color',palette.mid);
@@ -279,18 +308,33 @@
       this.content('launch-pad',`${f.phase}:${Math.round(c.pipX)}`,()=>['ready','grounded'].includes(f.phase)?`<g transform="translate(${c.pipX-48} 2515)"><path d="M0 0 95-3 104 9 2 12Z" fill="#d6ac4a"/><path d="m10 13-3 17m82-18 5 18" stroke="#233641" stroke-width="4"/></g>`:'');
       const base = 0;
       const actorX = clamp(c.pipX - c.x, WIDTH * .25, WIDTH * .55) - 90 * this.scale;
-      const actorY = clamp(c.pipY - c.y, this.height * .22, this.height * .78) - 70 * this.scale;
+      const actorY = clamp(c.pipY - c.y, this.height * .18, this.height * .82) - 70 * this.scale;
       this.actor.setAttribute('transform', `translate(${actorX} ${actorY})`);
       this.layers['ordinary-pickup'].style.display='none';
       this.layers['gust-pickup'].style.display='none';
       const nodes=f.phase==='flying'?SkyRules.targets(f):[];
-      const hits=this.flightTween?.events||[],combined=[...hits,...nodes];
+      for(const node of nodes){if(!this.courseCache.has(node.id))this.courseCache.set(node.id,{...node});}
+      for(const event of [...(this.flightTween?.events||[]),...(this.state.effect?.mode===this.state.mode?this.state.effect.route_events||[]:[])])this.courseCache.set(event.id,{...event});
+      // A miss can end a run while its previous pickups are still above the camera.
+      // Retain those world positions until they are outside a generous overscan area.
+      for(const [id,node] of this.courseCache){if(node.distance*METRE<c.x-500||node.distance*METRE>c.x+WIDTH+2500)this.courseCache.delete(id);}
+      const drift=SkyRules.glide(f,this.state.card_kind,f.phase==='flying'?(this.state.glide_seconds||0):0),contacts=new Map(drift.events.map(e=>[e.id,e]));
+      const combined=[...this.courseCache.values()].map(n=>contacts.has(n.id)?{...n,...contacts.get(n.id)}:n);
       const charged=f.gust_streak===SkyContent.data.balance.wind_pickup.chain;
-      const passed=combined.filter(n=>n.distance*METRE<=c.pipX).map(n=>n.id).join(',');
-      this.content('course-pickups',JSON.stringify([combined,passed,this.height<350,charged]),()=>combined.map(n=>{
-        const crossed=n.distance*METRE<=c.pipX,scale=this.height<350?.48:.72;
-        return `<g class="course-node ${crossed?(n.collected?'course-caught':'course-missed'):''}" data-course-id="${n.id}" data-world-x="${n.distance}" data-world-height="${n.height}" transform="translate(${n.distance*METRE} ${2500-n.height*METRE})"><g transform="scale(${scale})"><circle r="35" fill="#172b4544" stroke="#e9be70" stroke-width="2"/>${charged&&n.id===nodes[0]?.id?'<circle class="course-charge" r="42" fill="none" stroke="#bed4d1" stroke-width="4" stroke-dasharray="15 7"/>':''}${SkyArt.pickup(n.kind)}</g></g>`;
-      }).join(''));
+      const visible=combined.filter(n=>Math.abs(2500-n.height*METRE-c.y-this.height/2)<this.height/2+600);
+      const layer=this.layers['course-pickups'],wanted=new Set();
+      for(const n of visible){
+        const key=String(n.id);wanted.add(key);
+        let el=layer.querySelector(`[data-course-id="${key}"]`);
+        if(!el){el=document.createElementNS('http://www.w3.org/2000/svg','g');el.dataset.courseId=key;el.dataset.worldX=n.distance;el.dataset.worldHeight=n.height;el.setAttribute('transform',`translate(${n.distance*METRE} ${2500-n.height*METRE})`);el.innerHTML=`<g class="course-art"><circle r="35" fill="#172b4544" stroke="#e9be70" stroke-width="2"/><circle class="course-charge" r="42" fill="none" stroke="#bed4d1" stroke-width="4" stroke-dasharray="15 7"/>${SkyArt.pickup(n.kind)}</g>`;layer.appendChild(el);}
+        const crossed=n.during_glide||n.distance*METRE<=c.pipX;
+        const cls=`course-node ${crossed?(n.collected?'course-caught':'course-missed'):''}`;
+        if(el.getAttribute('class')!==cls)el.setAttribute('class',cls);
+        const scale=this.height<350?.48:.72;
+        if(el.firstElementChild.getAttribute('transform')!==`scale(${scale})`)el.firstElementChild.setAttribute('transform',`scale(${scale})`);
+        const ring=el.querySelector('.course-charge');ring.style.display=charged&&n.id===nodes[0]?.id?'':'none';
+      }
+      for(const el of [...layer.children])if(!wanted.has(el.dataset.courseId))el.remove();
       this.layers['course-pickups'].setAttribute('transform',`translate(${-c.x} ${-c.y})`);
       const path=!this.flightTween&&this.state.side==='question'&&this.plan?.path||[];
       const d=path.map((p,i)=>`${i?'L':'M'}${p.distance*METRE} ${2500-p.height*METRE}`).join(' ');
@@ -315,17 +359,18 @@
       this.clouds('cloud-layer', .28, 340, 245);
       this.clouds('near-cloud-layer', .75, 510, 390);
 
-      const farX = (c.x+this.travel) * .23, firstFar = Math.floor((farX - 100) / 650);
-      this.content('distant-islands', `${firstFar}:${depth.toFixed(3)}`, () => {
-        let result = '';
-        for (let i = firstFar; i <= firstFar + 2; i++) {
-          const scale = (.24 + hash(i + 21) * .16) * (1 - depth * .28);
-          result += SkyArt.island(i * 650 + 240 + hash(i) * 120,
-            290 + hash(i + 7) * 370, scale, 1 + ((i % 4) + 4) % 4);
+      const farX=(c.x+this.travel)*.23,farY=c.y*.36;
+      const islandLeft=Math.floor((farX-420)/650),islandRight=Math.ceil((farX+WIDTH+420)/650);
+      const islandTop=Math.floor((farY-500)/650),islandBottom=Math.ceil((farY+this.height+500)/650);
+      this.content('distant-islands',`${islandLeft}:${islandRight}:${islandTop}:${islandBottom}`,()=>{
+        let result='';
+        for(let i=islandLeft;i<=islandRight;i++)for(let j=islandTop;j<=islandBottom;j++){
+          if(hash(i+21,j)>.45)continue;
+          result+=`<g data-island="${i}:${j}">${SkyArt.island(i*650+240+hash(i,j)*120,j*650+hash(i+7,j)*300,.16+hash(i+21,j)*.12,1+((i+j)%4+4)%4)}</g>`;
         }
         return result;
       });
-      this.layers['distant-islands'].setAttribute('transform', `translate(${-farX} ${-c.y * .36})`);
+      this.layers['distant-islands'].setAttribute('transform',`translate(${-farX} ${-farY})`);
       this.layers['distant-islands'].setAttribute('opacity', .43 - depth * .18);
 
       const from = Math.max(1, Math.ceil((base + (c.x - 180) / METRE) / 1000));
@@ -367,7 +412,10 @@
   }
 
   let view;
-  window.SkyFlight = {update(state, pose) {
+  window.SkyFlight = {height(state){
+    if(!view?.camera||state.settings.reduced_motion||matchMedia('(prefers-reduced-motion: reduce)').matches||view.runKey!==state.mode+':'+state.flight.run_id+':'+state.flight.level)return null;
+    return Math.max(0,(2500-view.camera.pipY)/METRE);
+  },update(state, pose) {
     if(!view)view = new FlightView();
     view.update(state, pose);
   }};

@@ -10,6 +10,7 @@ from pips_sky_post.content import equipment
 # Frozen rules-14 regression coverage. Current behavior is in test_flight_course.py.
 from functools import partial
 review = partial(review, rules_version=14)
+project_flight = partial(project_flight, rules_version=14)
 
 
 class PhysicalPickups(unittest.TestCase):

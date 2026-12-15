@@ -5,12 +5,40 @@
  const metres=v=>(Math.round(v*100)/10).toLocaleString('en-US',{maximumFractionDigits:1});
  function fresh(mode='distance',level=0,run_id=1){return {lift:0,peak_lift:0,rockets:mode==='journey'?pack().levels[level].rockets:pack().balance.distance_rockets,distance:0,streak:0,gust_streak:0,bubble:false,full_shield:false,warmth:0,pickup_cards:0,pickup_index:0,pickup_kind:'',pickup_distance:0,pickup_height:0,pickup_age:0,reviews:0,phase:'ready',level,run_id,new_best:false,end_reason:'',boss:'',boss_combo:0,boss_hits:0,dragon_defeated:false,alien_defeated:false};}
  function initial(){return {distance:fresh(),journey:fresh('journey'),seeds:0,reviews:0,total_distance:0,best_distance:0,completed_stops:0,journeys_completed:0,dragon_wins:0,alien_wins:0};}
+ function glide(run,kind,seconds=0){
+  const p=pack(),c=p.balance.glide_pickups,gravity=p.balance.cards[kind].glide_per_second||0;
+  const empty={lift:run.phase==='flying'?q(Math.max(0,run.lift-gravity*seconds)):run.lift,events:[],metres:0,warmth:run.warmth,full_shield:run.full_shield,fan_remaining:0};
+  if(!c||run.phase!=='flying'||!run.pickup_kind)return empty;
+  const nodes=targets(run),events=[],fans=[],start=run.lift*10,x=t=>run.distance+Math.min(16,t*2);
+  const height=t=>start-gravity*10*t+fans.reduce((sum,at)=>sum+c.fan_lift*Math.min(1,Math.max(0,(t-at)/c.fan_seconds)),0);
+  function entry(x0,y0,x1,y1,node){
+   let low=0,high=1;
+   for(const [a,b,centre,radius]of[[x0,x1,node.distance,c.radius.x],[y0,y1,node.height,c.radius.y]]){
+    const delta=b-a;if(Math.abs(delta)<1e-10){if(Math.abs(a-centre)>radius+1e-8)return null;}
+    else{const lo=(centre-radius-a)/delta,hi=(centre+radius-a)/delta;low=Math.max(low,Math.min(lo,hi));high=Math.min(high,Math.max(lo,hi));if(low>high+1e-8)return null;}
+   }
+   return low<=1+1e-8&&high>=0?Math.max(0,low):null;
+  }
+  let time=0,floor=false;
+  while(time<seconds+1e-10){
+   if(height(time)<=0){floor=true;break;}
+   const ends=[seconds,...(time<8&&8<seconds?[8]:[]),...fans.map(at=>at+c.fan_seconds).filter(at=>time+1e-9<at&&at<seconds)];
+   let end=Math.min(...ends),h0=height(time),h1=height(end);
+   if(h1<=0&&h0>0){end=time+(end-time)*h0/(h0-h1);h1=0;}
+   const choices=[];
+   for(const node of nodes){if(events.some(e=>e.id===node.id))continue;const fraction=entry(x(time),h0,x(end),h1,node);if(fraction!==null){const at=time+(end-time)*fraction;if(height(at)>0)choices.push({at,node});}}
+   choices.sort((a,b)=>a.at-b.at||a.node.id-b.node.id);
+   if(choices.length&&events.length<c.max_catches){const {at,node}=choices[0];events.push({...node,at:q(at),collected:true,during_glide:true,height_at_crossing:q(height(at))});if(node.kind==='fan')fans.push(at);time=at;if(time>=seconds&&events.length>=nodes.length)break;}
+   else{time=end;if(h1<=0){floor=true;break;}if(time>=seconds)break;}
+  }
+  return {lift:floor?0:q(Math.max(0,height(seconds))/10),events,metres:events.reduce((sum,e)=>sum+(e.kind==='fan'?c.fan_metres:c.pickup_metres),0),warmth:events.some(e=>e.kind==='lantern')?p.balance.pickups.warm_cards:run.warmth,full_shield:run.full_shield||events.some(e=>e.kind==='shield'),fan_remaining:floor?0:q(fans.reduce((sum,at)=>sum+c.fan_lift*(1-Math.min(1,Math.max(0,(seconds-at)/c.fan_seconds))),0)/10)};
+ }
  function project(run,kind,seconds=0){
-  const b=pack().balance,r=b.cards[kind],waiting=['ready','grounded'].includes(run.phase),lift=waiting?run.lift:q(Math.max(0,run.lift-r.glide_per_second*seconds));
+  const b=pack().balance,r=b.cards[kind],waiting=['ready','grounded'].includes(run.phase),base=waiting?run.lift:q(Math.max(0,run.lift-r.glide_per_second*seconds)),drift=glide(run,kind,seconds),lift=drift.lift;
   let raw=q(Math.max(r.penalty,lift*(r.penalty_fraction||0)));
   if(run.boss&&!waiting){const boss=pack().bosses;raw=q(Math.max(raw,Math.max(boss.strike_lift,lift*boss.strike_fraction)*boss.card_factor[kind]));}
-  if(waiting)raw=0;if(run.warmth)raw=q(raw*b.pickups.warm_damage);const absorbed=run.full_shield?raw:run.bubble?Math.min(raw,b.bubble_absorb):0;
-  return {lift,fall:q(Math.max(0,run.lift-lift)),raw_penalty:raw,miss_penalty:q(raw-absorbed)};
+  if(waiting)raw=0;if(drift.warmth)raw=q(raw*b.pickups.warm_damage);const absorbed=drift.full_shield?raw:run.bubble?Math.min(raw,b.bubble_absorb):0;
+  return {lift,fall:q(Math.max(0,run.lift-lift)),raw_penalty:raw,miss_penalty:q(raw-absorbed),glide:drift};
  }
  function end(state,run,reason){run.pickup_kind='';run.phase='finished';run.end_reason=reason;run.new_best=run.distance>state.best_distance;state.best_distance=Math.max(state.best_distance,run.distance);}
  function finish(game){
@@ -35,9 +63,10 @@
  }
  function resolveCourse(run,frame,travelled,kind,rating,effect,timed=true,launched=false){
   const c=pack().balance.maneuver,pickups=pack().balance.pickups,offset=!launched?Math.min(16,(effect.glide_seconds||0)*2):0,origin=run.distance+offset,start=frame.lift*10,end=run.lift*10,span=Math.max(1,(effect.maneuver_span??travelled)-offset);
-  const nodes=targets(run),events=[],fans=[],eligible=!launched&&start>0,tolerance=timed?c.tolerance[kind]:c.assist_tolerance;let used=0;
+  const nodes=targets(run),events=[],fans=[],drift=new Map((effect.glide_events||[]).map(e=>[e.id,e])),eligible=!launched&&start>0,tolerance=timed?c.tolerance[kind]:c.assist_tolerance;let used=0;
   for(const node of nodes){
    if(!eligible||node.distance>run.distance+travelled)break;
+   if(drift.has(node.id)){if(effect.wind_metres&&effect.gust_event!=='collected'){travelled+=effect.wind_metres;run.gust_streak=0;Object.assign(effect,{gust_event:'collected',pose:'boost',message:`Wind rush! +${effect.wind_metres} m ahead`});}events.push(drift.get(node.id));used++;continue;}
    const at=node.distance-origin,crossing=heightAt(start,end,at,span,fans,rating!==1),caught=rating!==1&&at>=0&&Math.abs(crossing-node.height)<=tolerance+1e-8;
    events.push({...node,height_at_crossing:crossing,collected:caught});used++;
    if(caught){if(effect.wind_metres&&effect.gust_event!=='collected'){travelled+=effect.wind_metres;run.gust_streak=0;Object.assign(effect,{gust_event:'collected',pose:'boost',message:`Wind rush! +${effect.wind_metres} m ahead`});}travelled+=node.kind==='fan'?c.fan_metres:c.pickup_metres;if(node.kind==='fan')fans.push(at);else if(node.kind==='lantern')run.warmth=pickups.warm_cards;else run.full_shield=true;}
@@ -61,8 +90,8 @@
  function preview(run,kind,seconds=0,timed=true){
   if(run.phase!=='flying')return null;
   const c=pack().balance,b=c.cards[kind],frame=project(run,kind,seconds),maneuver=turn(kind,seconds,timed),candidate=clone(run);
-  candidate.lift=q(frame.lift+b.boost*(run.warmth?c.pickups.warm_gain:1)+(frame.lift>0?maneuver.lift:0));
-  const e={glide_seconds:seconds,maneuver_span:c.base_metres+b.bonus+(frame.lift>0?maneuver.metres:0)};
+  candidate.warmth=frame.glide.warmth;candidate.full_shield=frame.glide.full_shield;candidate.lift=q(frame.lift+frame.glide.fan_remaining+b.boost*(candidate.warmth?c.pickups.warm_gain:1)+(frame.lift>0?maneuver.lift:0));
+  const e={glide_events:frame.glide.events,glide_seconds:seconds,maneuver_span:c.base_metres+frame.glide.metres+b.bonus+(frame.lift>0?maneuver.metres:0)};
   if(run.gust_streak===c.wind_pickup.chain&&maneuver.aligned)e.wind_metres=c.wind_pickup.metres;
   resolveCourse(candidate,frame,e.maneuver_span,kind,3,e,timed);
   return {turn:maneuver,path:e.flight_path||[],events:e.route_events||[],hits:e.chain_hits||0};
@@ -71,9 +100,9 @@
   if(![1,2,3,4].includes(rating)||!['new','learning','review','overdue'].includes(kind)||!['distance','journey'].includes(mode)||typeof seconds!=='number'||!Number.isFinite(seconds)||seconds<0)throw new Error('Invalid review');
   const state=clone(game),p=pack(),b=p.balance;let run=state[mode];const new_run=run.phase!=='flying';
   if(new_run){const level=run.phase==='level_clear'?run.level+1:run.phase==='journey_clear'?0:run.level;run=fresh(mode,level,run.run_id+1);state[mode]=run;}
-  const rule=b.cards[kind],frame=project(run,kind,seconds),before=run.lift;let boost=q(rule.boost*(run.warmth&&!launched?b.pickups.warm_gain:1));
+  const rule=b.cards[kind],frame=project(run,kind,seconds),before=run.lift;run.warmth=frame.glide.warmth;run.full_shield=frame.glide.full_shield;let boost=q(rule.boost*(run.warmth&&!launched?b.pickups.warm_gain:1));
   const effect={mode,pose:'glide',kind:'neutral',rocket_used:false,finished:false,new_run,lift_before:before,card_kind:kind,glide_seconds:seconds,fall:frame.fall,rise:0,lift_at_rating:frame.lift};
-  run.lift=frame.lift;let travelled=b.base_metres,earned=0;state.reviews++;run.reviews++;
+  effect.glide_events=frame.glide.events;effect.glide_metres=frame.glide.metres;run.lift=q(frame.lift+frame.glide.fan_remaining);let travelled=b.base_metres+frame.glide.metres,earned=0;state.reviews++;run.reviews++;
   if(rating!==1){
    if(!launched&&frame.lift>0){const aim=turn(kind,seconds,timed);boost=q(boost+aim.lift);travelled+=aim.metres;Object.assign(effect,{maneuver:aim.aligned?'swoop':'glide',turn_aligned:aim.aligned,assisted:!timed});}
    earned=rule.seeds;travelled+=rule.bonus;run.lift=q(run.lift+boost);run.streak++;
@@ -148,5 +177,5 @@
   const level=run.phase==='level_clear'?run.level+1:run.phase==='journey_clear'?0:run.level;state[mode]=fresh(mode,level,run.run_id+1);
   return [state,{mode,pose:'prepare',kind:'restart',message:'Launchpad ready · your first recall launches Pip'}];
  }
- window.SkyRules={fresh,initial,review,finish,project,restart,turn,targets,preview,heightAt};
+ window.SkyRules={fresh,initial,review,finish,project,restart,turn,targets,preview,heightAt,glide};
 })();

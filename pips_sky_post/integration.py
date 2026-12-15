@@ -329,8 +329,6 @@ class SkyPost:
     def blocked_reason(self) -> str:
         if self.paused:
             return 'Flight paused'
-        if getattr(self.ledger.state, self.ledger.settings['mode']).phase not in ('flying','ready','grounded'):
-            return 'Enjoy the celebration'
         if self.view != 'flight':
             return 'Browsing the sky-post'
         if QApplication.activeModalWidget() is not None or QApplication.activeWindow() is not mw:
@@ -341,6 +339,8 @@ class SkyPost:
             return 'Take your time typing'
         if self.audio or card_audio_active(av_player):
             return 'Listening to the card'
+        if getattr(self.ledger.state, self.ledger.settings['mode']).phase not in ('flying','ready','grounded'):
+            return 'Enjoy the celebration'
         return ''
 
     def tick(self) -> None:

@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "id": "sky-post",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "title": "Pip’s Sky Post",
-  "rules_version": 15,
+  "rules_version": 16,
   "license": "MIT",
   "assets": {
     "pip": "assets/pip.svg",
@@ -95,19 +95,19 @@
       },
       "learning": {
         "boost": 6,
-        "penalty": 20,
+        "penalty": 12,
         "bonus": 15,
         "seeds": 15,
-        "glide_per_second": 1,
-        "penalty_fraction": 0.2
+        "glide_per_second": 0.5,
+        "penalty_fraction": 0.12
       },
       "review": {
         "boost": 5,
-        "penalty": 30,
+        "penalty": 20,
         "bonus": 10,
         "seeds": 10,
-        "glide_per_second": 1,
-        "penalty_fraction": 0.3
+        "glide_per_second": 0.6,
+        "penalty_fraction": 0.2
       },
       "overdue": {
         "boost": 6,
@@ -180,9 +180,9 @@
       "spacing": 30,
       "ahead": 48,
       "offsets": [
-        24,
-        19,
-        49
+        42,
+        37,
+        67
       ],
       "tolerance": {
         "review": 18,
@@ -200,6 +200,17 @@
         "fan",
         "shield"
       ]
+    },
+    "glide_pickups": {
+      "radius": {
+        "x": 12,
+        "y": 14
+      },
+      "fan_seconds": 0.6,
+      "fan_lift": 30,
+      "fan_metres": 35,
+      "pickup_metres": 25,
+      "max_catches": 3
     }
   },
   "cosmetics": [
@@ -324,8 +335,8 @@
       "combo": 10,
       "hits": 3
     },
-    "strike_lift": 50,
-    "strike_fraction": 0.4,
+    "strike_lift": 40,
+    "strike_fraction": 0.3,
     "card_factor": {
       "new": 0,
       "learning": 0.75,

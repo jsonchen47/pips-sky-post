@@ -1,11 +1,12 @@
-# Pip’s Sky Post 0.7.0: timed swoops and flight chains
+# Pip’s Sky Post 0.8.0: glide catches and seamless landings
 
-- Line up a dotted flight arc while each question slows the forward glide. Timing locks when you reveal, so your normal answer rating remains honest.
-- Turn windows are 3 to 6 active seconds for regular reviews, 2 to 8 for learning and comeback cards, and 1 to 9 for new cards. Untimed mode offers assisted turns.
-- A lined-up recall adds 40 forward metres and 20 m lift, or 5 m lift for new cards. Normal recall boosts still apply outside the window.
-- Nearby courses contain fixed lantern, fan and shield targets. Catching one can extend the flight into another, up to three per card. A fan ramps up to 30 m lift. A charged tailwind releases only on an actual course catch.
-- Pip banks and swoops along the same path used for collision checks. The camera follows that arc; scenery slows between maneuvers. New optional swoop and chain sound effects respect mute and audio holds.
-- After the final unrescued landing, Pip lands, gets up and dances. The score stays hidden until a recalled card reveals it. Separate recalled cards then prepare the launchpad and take off. Wrong answers preserve the current stage; reduced motion keeps the same gates.
-- Existing profile progress and earned rewards are retained. Rules 14 are frozen for old reviews; new rules 15 record the timing mode. Undo/redo restores courses, chains and ending stages without duplicate rewards.
+- The final fall stays in the normal flight scene. Pip remains small, touches the same ground used for rescues, gets up and dances. The score appears only after a recalled card; separate recalls still prepare the launchpad and take off.
+- Flight paths start from the position actually on screen. Rapid ratings join a continuous path and shorten a long visual backlog without delaying Anki or changing earned rewards.
+- Camera movement follows long falls smoothly and eases through window resizing. Ground approaches remain visible.
+- Clouds, passing objects and distant islands use stable world cells with overscan above, below and beside the viewport. Existing pickups stay in place across falls and remain until they leave view; newly created targets fade in.
+- Pause, answer checking, card audio, dialogs and focus holds pause the animation. Reduced motion keeps a static landing and the same score gate.
+- Falling through a lantern, fan or shield during the question now catches it, including when that card is later rated Again. Fans ramp in over 0.6 seconds; warmth and shields can affect that answer. Bonus distance and saved items commit with the submitted review, and each target counts once.
+- New reviews use rules 16. Rules 15 are frozen for existing events, preserving earlier scores, saves and undo/redo. Review cards now fall at 6 m/s and miss for 200 m or 20% of height. Red cards fall at 5 m/s and miss for 120 m or 12%. Boss attacks soften to 400 m or 30% before category scaling. New-card rules and rocket budgets stay the same.
+- The reveal timer defaults to 12 seconds. Upgrading moves the old ten-second default to twelve once while retaining other saved durations; later manual choices stay saved.
 
 The desktop range stays Anki 2.1.66 to 26.11. Native QA uses disposable macOS profiles with Qt 6. Windows, Linux and Qt 5 are not validated.

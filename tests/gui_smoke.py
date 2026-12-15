@@ -66,7 +66,7 @@ definitions = [
 ]
 if '--quick' in sys.argv:
     definitions = [item for item in definitions if item[0] in ('new_good', 'review_hard', 'typed')]
-for name, card_type, rating in definitions + [('timer', 0, 3), ('restart', 0, 3), ('launch', 0, 3), ('rocket', 2, 1), ('journey-final', 2, 1), ('landing-score', 0, 3)]:
+for name, card_type, rating in definitions + [('timer', 0, 3), ('restart', 0, 3), ('launch', 0, 3), ('rocket', 2, 1), ('journey-final', 2, 1), ('landing-score', 0, 3), ('glide-shield', 2, 1)]:
     did = col.decks.id('QA ' + name)
     model = typed if name == 'typed' else col.models.by_name('Cloze' if name == 'cloze' else 'Basic')
     note = col.new_note(model)
@@ -709,8 +709,56 @@ def landing_score_ready():
         assert asdict(c.ledger.state)==asdict(result)
         assert result.distance.phase=='finished'
         report['checks'].append('A separate native correct answer reveals the final score before the launchpad')
-        begin_final_journey()
+        begin_glide_test()
     grade_current(3,shown)
+
+
+@safe
+def begin_glide_test():
+    c=controller();c.ledger.compact()
+    c.ledger.base.distance=Run(lift=100,peak_lift=100,distance=1000,run_id=100,pickup_kind='shield',pickup_distance=1010,pickup_height=960)
+    c.ledger._cached=None;c.save()
+    open_special('glide-shield',glide_shield_ready)
+
+
+@safe
+def glide_shield_ready():
+    global glide_before
+    c=controller();glide_before=c.ledger.state
+    c.countdown.elapsed=5.;c.ledger.settings['timer']=False;c.publish()
+    later(200,lambda:c.web.evalWithCallback("({shield:document.getElementById('shield-label').innerText,feedback:document.getElementById('feedback').innerText})",safe(glide_shield_visible)))
+
+
+@safe
+def glide_shield_visible(value):
+    assert 'Full shield' in value['shield'] and 'Glide catch' in value['feedback'],value
+    assert controller().ledger.state==glide_before
+    report['checks'].append('A waiting-time native pickup updates the scene before grading without editing saved progress')
+    grade_current(1,glide_shield_graded)
+
+
+@safe
+def glide_shield_graded():
+    global glide_after
+    c=controller();glide_after,effect=review(glide_before,1,'review')
+    assert c.ledger.state==glide_after
+    assert effect['shield_used'] and len(effect['glide_events'])==1
+    assert glide_after.distance.lift==97 and glide_after.distance.distance==1045
+    report['checks'].append('The native Again submission commits a glide shield once and protects that same answer')
+    aqt.mw.undo();later(400,glide_undo)
+
+
+@safe
+def glide_undo():
+    assert controller().ledger.state==glide_before
+    aqt.mw.redo();later(400,glide_redo)
+
+
+@safe
+def glide_redo():
+    assert controller().ledger.state==glide_after
+    report['checks'].append('Native undo/redo restores the glide contact, shield and bonus distance exactly once')
+    begin_final_journey()
 
 
 @safe

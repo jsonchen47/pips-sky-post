@@ -5,7 +5,10 @@ import json
 import tempfile
 import unittest
 from pips_sky_post.core import Game, Run, Ledger, review, project_flight, finish_flight
-from pips_sky_post.content import BALANCE
+from pips_sky_post.content import BALANCES
+from functools import partial
+BALANCE = BALANCES[15]
+review = partial(review, rules_version=15)
 from pips_sky_post.route_flight import targets, turn
 
 

@@ -9,6 +9,7 @@ from pips_sky_post.core import Game,Run,Ledger,review,project_flight,restart_fli
 # Frozen rules-14 regression coverage. Current behavior is in test_flight_course.py.
 from functools import partial
 review = partial(review, rules_version=14)
+project_flight = partial(project_flight, rules_version=14)
 
 
 class CurrentFlight(unittest.TestCase):
@@ -146,7 +147,7 @@ class TwoRocketRelease(unittest.TestCase):
   with tempfile.TemporaryDirectory() as directory:
    p=Path(directory)/'old.json';old=Ledger(rules_version=8);old.commit(1,1,3,'new');old.restart();old.commit(2,2,3,'new');old.save(p)
    current=Ledger.load(p);before=current.state
-   current.commit(3,3,1,'review',glide_seconds=120);current.commit(4,4,3,'review');after=current.state
+   current.commit(3,3,1,'review',glide_seconds=200);current.commit(4,4,3,'review');after=current.state
    self.assertEqual(after.distance.rockets,1)
    current.reconcile([1,2]);self.assertEqual(current.state,before)
    current.reconcile([1,2,3,4]);self.assertEqual(current.state,after)

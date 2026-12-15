@@ -18,7 +18,8 @@
     if(demo)demoCommand(action,value);
     else if(typeof pycmd==='function')pycmd('pip:'+JSON.stringify({action,value}));
   }
-  let milestoneTimeout,supportKey='',unlockKey='',dismissedUnlock='',lastEndKey='';
+  let milestoneTimeout,supportKey='',unlockKey='',dismissedUnlock='',glideKey='';
+  let glideSounds=new Set();
   function effect(value){
     if(!value||value.serial===lastEffect)return;
     $('milestone').hidden=true;clearTimeout(milestoneTimeout);
@@ -26,7 +27,9 @@
       text('milestone',`${format(value.milestone)} m travelled · Look how far you’ve flown!`);$('milestone').hidden=false;
       milestoneTimeout=setTimeout(()=>$('milestone').hidden=true,2200);
     }
-    SkyAudio.effect(value);
+    const audioValue={...value};
+    if(value.glide_events?.length){const active=(value.route_events||[]).filter(e=>e.collected&&!e.during_glide);audioValue.chain_hits=active.length;if(!active.length)delete audioValue.pickup_event;}
+    SkyAudio.effect(audioValue);
     lastEffect=value.serial;pose=value.pose||'glide';feedback=value.message||feedback;if(value.gust_event==='appeared')feedback='Wind charged · line up the next course pickup';if(value.gust_event==='missed')feedback+=' · wind pickup missed';if(value.distance_earned>0)feedback=`+${format(value.distance_earned)} m forward · ${feedback}`;
     if(value.pickup_event==='collected')feedback+=' · '+({lantern:'Lantern warmth · next 2 cards',fan:'+30 m · fan gust',shield:'Full shield ready'}[value.pickup_type]);
     else if(value.pickup_event==='missed')feedback+=' · pickup passed by';
@@ -42,16 +45,14 @@
   }
   function renderActor(){if(state&&initialized)SkyFlight.update(state,pose);}
   function celebration(f){
-    const ended=['landed','finished','level_clear','journey_clear','defeat'].includes(f.phase);$('celebration').hidden=!ended;
+    const landed=f.phase==='landed';
+    const ended=['finished','level_clear','journey_clear','defeat'].includes(f.phase);
+    $('celebration').hidden=!ended;
+    $('landing-prompt').hidden=!landed;
     $('scene-wrap').classList.toggle('has-celebration',ended);
+    $('scene-wrap').classList.toggle('has-landing',landed);
     $('flight-view').classList.toggle('is-ended',ended);
-    if(!ended){$('celebration').classList.remove('landing-sequence');lastEndKey='';return;}
-    const endKey=state.mode+':'+f.run_id+':'+f.level+':'+f.phase;
-    if(lastEndKey!==endKey){lastEndKey=endKey;$('celebration').classList.toggle('landing-sequence',f.phase==='landed'&&!!state.effect?.finished&&state.effect.kind==='finish'&&f.end_reason==='rockets');}
-    $('celebration').classList.toggle('landing-wait',f.phase==='landed');
-    $('landing-prompt').hidden=f.phase!=='landed';
-    $('celebration').querySelector('.celebration-copy').hidden=f.phase==='landed';
-    if(f.phase==='landed'){text('final-score','');text('personal-best','');return;}
+    if(!ended){text('final-score','');text('personal-best','');return;}
     let title='Great job!',score=`${format(f.distance)} m`,note='Recall to return to the launchpad. The following recall launches Pip.';
     if(state.mode==='journey'){
       title=f.phase==='defeat'?'Good effort!':f.phase==='journey_clear'?'Journey complete!':'Delivered!';
@@ -72,7 +73,7 @@
     state=value;SkyAudio.sync(state);effect(value.effect);
     const f=state.flight,journey=state.mode==='journey',level=pack.levels[f.level],completed=state.completed_stops;
     if(switched)feedback=journey?`Journey resumed · ${f.reviews} / ${level.reviews} cards`:`Distance resumed · ${format(f.distance)} m`;
-    $('sky-post').className=(state.settings.reduced_motion?'reduced-motion ':'')+((state.paused||state.blocked||state.side!=='question'||!state.active)?'motion-held ':'')+(state.equipped||[]).map(k=>'wear-'+k).join(' ');
+    $('sky-post').className=(state.settings.reduced_motion?'reduced-motion ':'')+((state.paused||(state.blocked&&state.blocked!=='Enjoy the celebration')||state.side!=='question'||!state.active)?'motion-held ':'')+(state.equipped||[]).map(k=>'wear-'+k).join(' ');
     for(const mode of ['distance','journey'])$('mode-'+mode).setAttribute('aria-pressed',state.mode===mode);
     $('finish-button').hidden=journey;$('finish-button').disabled=journey||!['flying','grounded'].includes(f.phase)||f.reviews===0;
     text('mode-label',journey?`DELIVERY ${f.level+1} OF 4`:'2 ROCKETS · 3 LIVES');
@@ -80,7 +81,11 @@
     text('seed-count',format(state.seeds));text('distance',format(f.distance));text('streak',f.streak);text('rocket-count',f.rockets);
     $('rocket-counter').setAttribute('aria-label',`${f.rockets} rescue rockets remaining; recall to relaunch`);
     const frame=SkyRules.project(f,state.card_kind,f.phase==='flying'?(state.glide_seconds||0):0);
-    const height=Math.ceil(frame.lift*10),peak=Math.max(f.peak_lift??100,f.lift)*10;
+    const drift=frame.glide,liveWarmth=drift?.warmth??f.warmth,liveShield=drift?.full_shield??f.full_shield;
+    const contactKey=state.mode+':'+f.run_id+':'+state.card_token;
+    if(contactKey!==glideKey){glideKey=contactKey;glideSounds=new Set();}
+    for(const caught of drift?.events||[]){if(!glideSounds.has(caught.id)){glideSounds.add(caught.id);SkyAudio.effect({serial:'glide:'+contactKey+':'+caught.id,mode:state.mode,kind:'pickup',pickup_event:'collected',pickup_type:caught.kind});}}
+    const height=Math.ceil(SkyFlight.height(state)??frame.lift*10),peak=Math.max(f.peak_lift??100,f.lift)*10;
     const scale=Math.max(1000,Math.ceil(peak/1000)*1000);
     text('altitude',format(height));$('altimeter').setAttribute('aria-valuenow',height);
     $('altimeter').setAttribute('aria-valuemax',scale);
@@ -88,7 +93,7 @@
     text('altitude-scale',`Peak ${format(peak)} m`);$('altitude-scale').title=`View scale 0–${format(scale)} m`;
     const critical=f.phase==='flying'&&frame.raw_penalty>0&&frame.miss_penalty>=frame.lift;
     $('ground-warning').hidden=!critical&&height>0;
-    text('ground-warning',height===0?'Recall to launch':f.rockets>0?'Next miss: rescue':'Next miss: landing');
+    text('ground-warning',height===0?(f.phase==='landed'?'Safe landing':'Recall to launch'):f.rockets>0?'Next miss: rescue':'Next miss: landing');
     $('altimeter').classList.toggle('low-altitude',height<=200||critical);
     $('altitude-fill').style.transform=`scaleY(${height/scale})`;
     text('lift-value',`${format(Math.round(peak))} m`);$('lift-fill').style.width=(height/scale*100)+'%';
@@ -102,8 +107,8 @@
     text('pause-button',state.paused?'▶ Resume':'Ⅱ Pause');text('timer-button',timerOn?'◷ Timer on':'◷ Untimed');
     $('pause-button').setAttribute('aria-pressed',state.paused);$('timer-button').setAttribute('aria-pressed',timerOn);
     $('more-button').disabled=state.side!=='question'||!timerOn;
-    $('shield-label').hidden=state.card_kind==='review'&&!f.bubble&&!f.full_shield;
-    text('shield-label',f.full_shield?'✧ Full shield · next fall blocked':f.bubble?'◇ Bubble · softer next dip':state.card_kind==='new'?'◇ New · practice shield':state.card_kind==='overdue'?`◇ Comeback · ${state.overdue_days||60}d overdue`:'◇ Learning · softer misses');
+    $('shield-label').hidden=state.card_kind==='review'&&!f.bubble&&!liveShield;
+    text('shield-label',liveShield?'✧ Full shield · next fall blocked':f.bubble?'◇ Bubble · softer next dip':state.card_kind==='new'?'◇ New · practice shield':state.card_kind==='overdue'?`◇ Comeback · ${state.overdue_days||60}d overdue`:'◇ Learning · softer misses');
     const post=SkyMotion.nextPost(f.distance);
     text('route-label',journey?`${f.reviews} / ${level.reviews} cards to delivery`:`${format(post.remaining)} m to the ${format(post.next)} m post`);
     $('route-label').title=journey?'Every rated card advances the delivery.':`Personal best: ${format(state.best_distance)} m`;
@@ -117,7 +122,7 @@
     $('route-fill').style.width=(journey?Math.min(1,f.reviews/level.reviews):post.progress/100)*100+'%';
     const batch=Math.floor((state.session_reviews||0)/25);
     $('rest-note').hidden=!(batch>dismissedBatch);
-    text('feedback',feedback);
+    text('feedback',drift?.events.length?`Glide catch · ${drift.events.map(e=>({fan:'fan lift',lantern:'lantern warmth',shield:'full shield'}[e.kind])).join(' + ')} · +${drift.metres} m on rating`:feedback);
     text('scene-caption',state.paused?'A little pause. Your reviews still count.':state.blocked&&state.side==='question'?state.blocked+'.':state.side!=='question'?(state.timed_out?'A leaf catches Pip. You still choose the rating.':'Hovering while you check your answer.'):state.card_kind==='overdue'?'Comeback bonus: gentler glide, softer dips and double seeds.':state.card_kind==='new'?'New cards: gentle glide; your shield covers misses.':!timerOn?'Glide at your pace. The next post is up ahead.':'A recall brings the next upward gust.');
     text('microcopy',state.paused?'Paused flight. Rate normally; rewards stay saved.':'Hard, Good and Easy earn the same reward.');
     if(state.overview)text('scene-caption','Your flight is saved. Start studying when you’re ready.');
@@ -134,7 +139,7 @@
     const windWaiting=f.gust_streak===pack.balance.wind_pickup.chain&&f.phase==='flying',windLeft=Math.max(0,pack.balance.wind_pickup.seconds-(state.glide_seconds||0));
     $('gust-cue').hidden=!windWaiting;$('scene-wrap').classList.toggle('has-gust',windWaiting);
     text('gust-cue',pack.rules_version>=15?'Wind charged · catch a course pickup for +100 m':frame.lift<=0?'Wind out of reach · recall to relaunch':windLeft<=0?'Wind slipped past · keep gliding':state.paused||state.blocked?'Wind pickup · waiting for you':!timerOn?'Wind pickup · recall to catch':`Wind pickup · ${Math.ceil(windLeft)}s · recall to catch`);
-    $('buff-status').hidden=!f.warmth;text('buff-status',`◈ ${'▣'.repeat(f.warmth||0)} Warmth · ${f.warmth||0} cards`);
+    $('buff-status').hidden=!liveWarmth;text('buff-status',`◈ ${'▣'.repeat(liveWarmth||0)} Warmth · ${liveWarmth||0} cards`);
     const aim=SkyRules.preview(f,state.card_kind,state.glide_seconds||0,state.turn_timed??timerOn);
     const turn=aim?.turn;
     $('maneuver-cue').hidden=!aim||state.view!=='flight';
@@ -144,8 +149,8 @@
       $('maneuver-cue').classList.toggle('is-aligned',turn.aligned);
       $('maneuver-cue').title='Timing locks when you reveal the answer. Your normal Anki rating decides recall. Pauses and card audio hold the window.';
     }
-    const target=f.pickup_kind&&f.phase==='flying';$('pickup-hint').hidden=!target;$('scene-wrap').classList.toggle('has-pickup',!!target);
-    if(target){const delta=Math.round(f.pickup_height-height),ahead=Math.max(0,Math.round(f.pickup_distance-f.distance));text('pickup-hint',`${{lantern:'Lantern',fan:'Fan',shield:'Shield'}[f.pickup_kind]} ${delta>=0?'↑':'↓'} ${Math.abs(delta)} m · ${ahead} m ahead`);}
+    const target=f.phase==='flying'?SkyRules.targets(f).find(n=>!drift?.events.some(e=>e.id===n.id)):null;$('pickup-hint').hidden=!target;$('scene-wrap').classList.toggle('has-pickup',!!target);
+    if(target){const delta=Math.round(target.height-height),ahead=Math.max(0,Math.round(target.distance-f.distance));text('pickup-hint',`${{lantern:'Lantern',fan:'Fan',shield:'Shield'}[target.kind]} ${delta>=0?'↑':'↓'} ${Math.abs(delta)} m · ${ahead} m ahead`);}
     const reward=state.effect?.mode===state.mode?state.effect?.wardrobe_unlock:null;unlockKey=reward||'';
     $('wardrobe-unlock').hidden=!reward||!state.unlocked.includes(reward)||dismissedUnlock===reward||state.view!=='flight';
     $('scene-wrap').classList.toggle('has-unlock',!$('wardrobe-unlock').hidden);
@@ -221,7 +226,7 @@
     parent.postMessage({type:'pip-demo-history',canUndo:journal.some(e=>e.type==='review'&&e.active),canRedo:redoIds.length>0},location.origin);
   }
   function startDemo(){
-    journal=[];ui={creator_links:SkyContent.creatorLinks||[],mode:'distance',settings:{enabled:true,timer:true,seconds:10,sound:false,music:false,audio_muted:false,sound_volume:35,music_volume:18,reduced_motion:false,mode:'distance'},equipped:[],letters_read:[],active:true,side:'question',card_kind:'new',paused:false,view:'flight',remaining:10,timer_total:10,descent_progress:0,glide_seconds:0,card_token:1,timed_out:false,blocked:'',effect:null};
+    journal=[];ui={creator_links:SkyContent.creatorLinks||[],mode:'distance',settings:{enabled:true,timer:true,seconds:12,seconds_default_version:16,sound:false,music:false,audio_muted:false,sound_volume:35,music_volume:18,reduced_motion:false,mode:'distance'},equipped:[],letters_read:[],active:true,side:'question',card_kind:'new',paused:false,view:'flight',remaining:12,timer_total:12,descent_progress:0,glide_seconds:0,card_token:1,timed_out:false,blocked:'',effect:null};
     window.addEventListener('message',e=>{
       if(e.origin!==location.origin||e.source!==parent)return;const d=e.data;
       if(d?.type==='pip-demo-card'){if(ui.card_kind!==d.card_kind){ui.glide_seconds=0;ui.remaining=ui.settings.seconds;ui.timed_out=false;ui.side=d.side||'question';}ui.card_kind=d.card_kind;demoPublish();}
