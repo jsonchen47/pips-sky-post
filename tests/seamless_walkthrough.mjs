@@ -27,11 +27,32 @@ try{
  await page.screenshot({path:'test-results/seamless-landing.png'});assert.equal(await page.locator('#final-score').innerText(),'');
  const samples=await page.evaluate(()=>{sampleMotion=false;return motionSamples;});let maxStep=0;for(let i=1;i<samples.length;i++)maxStep=Math.max(maxStep,Math.hypot(samples[i].distance-samples[i-1].distance,samples[i].height-samples[i-1].height));assert(maxStep<=21.01);assert.equal(samples.at(-1).height,0);report.max_fall_step_metres=maxStep;report.fall_frames=samples.length;report.shared_scenery=shared;
  report.checks.push('A 1,000 m fall remains in the world, advances continuously, pauses, resumes, touches down and dances with the score hidden');report.checks.push('Previously visible pickups and passing scenery retain their exact world coordinates as the camera falls');
+ // A native review result can arrive while the next card is still loading.
+ const boost=await page.evaluate(async()=>{
+  const s=structuredClone(testState);
+  s.flight={...SkyRules.fresh(),phase:'flying',lift:100,peak_lift:100,distance:2000,run_id:82};
+  s.game.distance=s.flight;s.effect=null;s.blocked='';SkyPost.update(s);
+  const actor=document.getElementById('pip-actor'),layer=document.getElementById('world-pickups');
+  const start=+actor.dataset.worldDistance,cameraBefore=layer.transform.baseVal.getItem(0).matrix.e;
+  const cells=new Map([...layer.children].map(n=>[n.dataset.markerCell,n.getAttribute('transform')]));
+  const [game,effect]=SkyRules.review(s.game,3,'review','distance',4.5,true);
+  s.game=game;s.flight=game.distance;s.effect={...effect,serial:502};
+  s.side='answer';s.blocked='Getting the card ready';SkyPost.update(s);
+  // Give requestAnimationFrame the same three-frame window as the reviewer handoff.
+  for(let frame=0;frame<3;frame++)await new Promise(requestAnimationFrame);
+  const dx=+actor.dataset.worldDistance-start,scroll=cameraBefore-layer.transform.baseVal.getItem(0).matrix.e;
+  const retained=[...layer.children].filter(n=>cells.has(n.dataset.markerCell));
+  return {dx,scroll,fixed:retained.every(n=>n.getAttribute('transform')===cells.get(n.dataset.markerCell)),shared:retained.length};
+ });
+ assert(boost.dx>3&&boost.scroll>3,JSON.stringify(boost));
+ assert(boost.fixed&&boost.shared>3,JSON.stringify(boost));
+ report.boost_first_three_frames=boost;
+ report.checks.push('A committed recall moves Pip and the fixed scenery within three frames while the next card is still loading');
  // Resume airborne from a distinct saved context, then submit several reviews in one frame.
- await page.evaluate(()=>{const s=structuredClone(testState);s.flight={...SkyRules.fresh(),phase:'flying',lift:100,peak_lift:100,distance:3000,run_id:81};s.game.distance=s.flight;s.effect=null;s.blocked='';testState=s;SkyPost.update(s);window.rapidJumps=[];
+ await page.evaluate(()=>{const s=structuredClone(testState);s.flight={...SkyRules.fresh(),phase:'flying',lift:100,peak_lift:100,distance:3000,run_id:81};s.game.distance=s.flight;s.effect=null;s.blocked='';s.side='question';testState=s;SkyPost.update(s);window.rapidJumps=[];
   for(let i=0;i<12;i++){const before=+document.getElementById('pip-actor').dataset.worldDistance;const [game,effect]=SkyRules.review(s.game,3,'review','distance',4.5,true);s.game=game;s.flight=game.distance;s.effect={...effect,serial:600+i};SkyPost.update(s);rapidJumps.push(Math.abs(+document.getElementById('pip-actor').dataset.worldDistance-before));}
  });assert((await page.evaluate(()=>rapidJumps)).every(v=>v===0));await page.waitForTimeout(2300);report.checks.push('Twelve immediate ratings never teleport the actor between submitted paths');
  // Resize in mid-flight must preserve the world origin rather than snapping to the destination.
  const beforeResize=await page.locator('#pip-actor').evaluate(e=>+e.dataset.worldDistance);await page.setViewportSize({width:350,height:650});await page.waitForTimeout(30);const afterResize=await page.locator('#pip-actor').evaluate(e=>+e.dataset.worldDistance);assert(Math.abs(afterResize-beforeResize)<80);await page.screenshot({path:'test-results/seamless-compact.png'});report.checks.push('Resizing keeps the current world origin and eases the camera into the new viewport');
  assert.deepEqual(report.errors,[]);report.passed=true;console.log(JSON.stringify(report));
-}catch(e){report.error=e.stack;await page.screenshot({path:'test-results/seamless-failure.png'}).catch(()=>{});throw e;}finally{fs.writeFileSync('test-results/seamless-v8.json',JSON.stringify(report,null,2));await browser.close();}
+}catch(e){report.error=e.stack;await page.screenshot({path:'test-results/seamless-failure.png'}).catch(()=>{});throw e;}finally{fs.writeFileSync('test-results/seamless-v082.json',JSON.stringify(report,null,2));await browser.close();}

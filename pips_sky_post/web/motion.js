@@ -2,6 +2,13 @@
 (() => {
   'use strict';
   const canCruise=(s,hidden=false,reduced=false)=>!!s&&s.active&&!hidden&&!reduced&&!s.overview&&!s.paused&&!s.blocked&&s.view==='flight'&&s.side==='question'&&s.flight.phase==='flying';
+  function canAnimate(s, submitted=false, hidden=false) {
+    if (!s.active || hidden || s.audio_hold || s.card_audio || s.overview || s.paused || s.view !== 'flight'
+        || !['flying', 'ready', 'grounded', 'landed'].includes(s.flight.phase)) return false;
+    if (submitted && s.blocked === 'Getting the card ready') return true;
+    const celebrating = s.flight.phase === 'landed' && s.blocked === 'Enjoy the celebration';
+    return (!s.blocked || celebrating) && (submitted || s.side === 'question');
+  }
   function nextPost(distance){const next=(Math.floor(distance/100)+1)*100;return {next,remaining:next-distance,progress:distance%100};}
   // A presentation queue joins submitted paths at the position actually on screen.
   // It never rewrites the journal or waits before accepting another rating.
@@ -9,6 +16,7 @@
     constructor(position){this.points=[{...position}];this.speed=0;this.landing=false;}
     get position(){return this.points[0];}
     get active(){return this.points.length>1;}
+    kick(speed){if(this.active)this.speed=Math.max(this.speed,speed);}
     append(path,landing=false){
       const incoming=path.filter(p=>Number.isFinite(p.distance)&&Number.isFinite(p.height)).map(p=>({...p}));
       if(!incoming.length)return;
@@ -36,5 +44,5 @@
       return this.position;
     }
   }
-  window.SkyMotion={canCruise,nextPost,FlightTrack};
+  window.SkyMotion={canCruise,canAnimate,nextPost,FlightTrack};
 })();

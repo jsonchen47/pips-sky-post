@@ -303,6 +303,23 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-
 .world-touchdown .pip-body{animation:world-getup 1.1s both,pip-dance 1.1s 1.1s ease-in-out infinite;transform-origin:90px 100px}
 .world-dance .pip-body{animation:pip-dance 1.1s ease-in-out infinite;transform-origin:90px 100px}
 .motion-held .world-touchdown .pip-body,.motion-held .world-dance .pip-body{animation-play-state:paused}
+.victory-sign{display:none;transform-origin:149px 69px}
+.world-touchdown .victory-sign,.world-dance .victory-sign{display:inline}
+.world-touchdown .victory-sign{animation:raise-sign .28s 1s ease-out both}
+@keyframes raise-sign{from{opacity:0;transform:rotate(24deg) translateY(7px)}to{opacity:1;transform:none}}
+.landing-firework{transform-origin:0 0;animation:sky-firework 3.8s var(--firework-delay) ease-out infinite both}
+[data-landing-stage=touchdown] .landing-firework{animation-delay:calc(1.1s + var(--firework-delay))}
+@keyframes sky-firework{
+  0%{opacity:0;transform:scale(.22) translateY(38px)}
+  12%{opacity:1;transform:scale(.83)}
+  30%{opacity:.92;transform:scale(1)}
+  52%,100%{opacity:0;transform:scale(1.23) translateY(6px)}
+}
+.motion-held .landing-firework,.motion-held .victory-sign{animation-play-state:paused}
+.flight-marker{opacity:.55;pointer-events:none}
+.flight-marker .fan-blades{animation:none}
+.is-surging .wind-trail{opacity:.9}
+.reduced-motion .landing-firework,.reduced-motion .victory-sign{animation:none!important}
 @keyframes world-getup{0%{transform:translateY(0) rotate(12deg)}20%{transform:translateY(10px) rotate(65deg) scaleY(.85)}42%{transform:translateY(8px) rotate(65deg)}80%{transform:translateY(0) rotate(-7deg)}100%{transform:rotate(0)}}
 @media(max-height:470px){.maneuver-cue{left:6px;right:6px;bottom:46px;padding:3px 5px;font-size:8px}.has-boss .maneuver-cue{bottom:43px}.landing-prompt{font-size:9px;left:6px;right:6px;bottom:4px;padding:3px 5px}}
 .reduced-motion .course-node>g,.reduced-motion .maneuver-turn .pip-body{animation:none!important}@media(prefers-reduced-motion:reduce){.course-node>g,.maneuver-turn .pip-body{animation:none!important}}

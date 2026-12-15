@@ -30,7 +30,9 @@
     const audioValue={...value};
     if(value.glide_events?.length){const active=(value.route_events||[]).filter(e=>e.collected&&!e.during_glide);audioValue.chain_hits=active.length;if(!active.length)delete audioValue.pickup_event;}
     SkyAudio.effect(audioValue);
-    lastEffect=value.serial;pose=value.pose||'glide';feedback=value.message||feedback;if(value.gust_event==='appeared')feedback='Wind charged · line up the next course pickup';if(value.gust_event==='missed')feedback+=' · wind pickup missed';if(value.distance_earned>0)feedback=`+${format(value.distance_earned)} m forward · ${feedback}`;
+    lastEffect=value.serial;pose=value.pose||'glide';
+    feedback=state.flight.phase==='landed'?'Safe landing':value.message||feedback;
+    if(value.gust_event==='appeared')feedback='Wind charged · line up the next course pickup';if(value.gust_event==='missed')feedback+=' · wind pickup missed';if(value.distance_earned>0)feedback=`+${format(value.distance_earned)} m forward · ${feedback}`;
     if(value.pickup_event==='collected')feedback+=' · '+({lantern:'Lantern warmth · next 2 cards',fan:'+30 m · fan gust',shield:'Full shield ready'}[value.pickup_type]);
     else if(value.pickup_event==='missed')feedback+=' · pickup passed by';
     if(value.chain_hits)feedback+=` · ${value.chain_hits} pickup${value.chain_hits===1?'':'s'} chained`;
@@ -73,7 +75,7 @@
     state=value;SkyAudio.sync(state);effect(value.effect);
     const f=state.flight,journey=state.mode==='journey',level=pack.levels[f.level],completed=state.completed_stops;
     if(switched)feedback=journey?`Journey resumed · ${f.reviews} / ${level.reviews} cards`:`Distance resumed · ${format(f.distance)} m`;
-    $('sky-post').className=(state.settings.reduced_motion?'reduced-motion ':'')+((state.paused||(state.blocked&&state.blocked!=='Enjoy the celebration')||state.side!=='question'||!state.active)?'motion-held ':'')+(state.equipped||[]).map(k=>'wear-'+k).join(' ');
+    $('sky-post').className=(state.settings.reduced_motion?'reduced-motion ':'')+((state.paused||state.audio_hold||state.card_audio||(state.blocked&&state.blocked!=='Enjoy the celebration')||state.side!=='question'||!state.active)?'motion-held ':'')+(state.equipped||[]).map(k=>'wear-'+k).join(' ');
     for(const mode of ['distance','journey'])$('mode-'+mode).setAttribute('aria-pressed',state.mode===mode);
     $('finish-button').hidden=journey;$('finish-button').disabled=journey||!['flying','grounded'].includes(f.phase)||f.reviews===0;
     text('mode-label',journey?`DELIVERY ${f.level+1} OF 4`:'2 ROCKETS · 3 LIVES');

@@ -1,9 +1,5 @@
-# Pip’s Sky Post 0.8.1: lighter audio playback
+# Pip’s Sky Post 0.8.2: quicker boosts and landing fireworks
 
-- Effects being enabled no longer keeps an empty audio engine running. Returning to Anki, ordinary clicks and keyboard activity do not reopen idle effects audio.
-- The same original music now plays as one local buffered loop. Fifteen effect clips are also bundled. Studying no longer runs live oscillators, a dynamics compressor or a music polling timer.
-- Playback favours uninterrupted audio and uses the output device’s sample rate. Volume automation updates only when a setting changes, and simultaneous effects are bounded.
-- Focus changes and mute cancel pending sound loads. Fade-outs and ordered suspend/resume handling avoid stale playback when Anki returns to the foreground. The effects context suspends after the last cue.
-- Audio switches, volume settings, gameplay balance, rules 16 and saved progress stay intact. Playback remains optional and works offline.
-
-The changes address Pip’s unnecessary audio work and device activation during foreground use. Regression checks cover audio lifecycle and buffered playback; they do not capture Spotify’s output on an individual sound device.
+- Successful recalls start Pip’s forward burst as soon as Anki records the rating. Fixed scenery and passing targets make that movement easier to see.
+- Power-ups caught during a fall move Pip forward immediately. The bonus distance is saved once when you rate the card.
+- After the final landing, Pip dances and raises a sign with the exact run distance while fireworks burst overhead. The next recall opens the flight summary. Reduced motion shows a still celebration.

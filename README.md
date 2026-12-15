@@ -10,7 +10,7 @@ A free, offline Anki gamification add-on. Recall flashcards to boost Pip through
 
 Choose timed or untimed flight, chase a Distance score or follow the Journey, and switch optional music and sound effects on or off. Hard, Good and Easy earn identical rewards.
 
-Version **0.8.1** makes audio playback lighter and keeps the sound-effects engine idle when there is no cue to play. Blue menus frame an indigo-purple-rose sky, with warm lanterns and deeper space at 3,000 m.
+Version **0.8.2** gives recalls a quicker forward burst. Power-up catches carry Pip past nearby scenery, and the final landing ends with fireworks and a distance sign. Blue menus frame an indigo-purple-rose sky, with warm lanterns and deeper space at 3,000 m.
 
 ![Lantern warmth beside sample Anki cards](docs/screenshots/night-study.png)
 
@@ -20,7 +20,7 @@ Install from [AnkiWeb](https://ankiweb.net/shared/info/1395185067) with code **1
 
 For installation from a file:
 
-1. Download [pips-sky-post-0.8.1.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.8.1/pips-sky-post-0.8.1.ankiaddon).
+1. Download [pips-sky-post-0.8.2.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.8.2/pips-sky-post-0.8.2.ankiaddon).
 2. In Anki choose **Tools → Add-ons → Install from file**, select the package, and restart Anki.
 3. Select a deck. Pip’s resizable sidebar opens on the overview; studying uses Anki’s normal cards and answer buttons. Narrow windows put the game underneath.
 
@@ -59,7 +59,7 @@ Returning to the main deck screen preserves the flight. **Start over** resets on
 
 While airborne, every rating moves forward 20 m; recall adds another 10/15/20 m and seeds for regular/red/new. Comeback recalls instead earn 20 bonus metres and 20 seeds. Waiting on the ground counts study effort and Journey card progress without moving forward. Four consecutive recalls charge a tailwind. On the next recall, lining up the turn and catching a course pickup releases 100 extra forward metres and a three-second visual rush. A miss, an unaligned turn or a missed course resets the separate wind chain. Audio, typing, focus, dialogs and Pause hold active thinking time. Untimed mode assists the turn. New/red misses can preserve the ordinary study streak while resetting this separate chain. A bubble arrives at 10, 20, 30…, holding one maximum. It cushions the next nonzero miss penalty by 50 m and preserves the study streak; protected new misses do not spend it. New/red misses preserve the study streak; boss combos always reset on any miss.
 
-**Distance** is the default, with 500 m milestones and a previous-best marker. **Finish Flight** banks a score voluntarily. Pip dances while the next Anki question remains available; its timer waits. After the final landing, the same small Pip falls to the ground, gets up and dances inside the flight scene. The score stays hidden until a recalled card reveals it. Another recalled card returns him to the launchpad; a separate recall launches him. Wrong answers keep the current landing, score or launchpad screen. These ratings count once; the animation never blocks Anki. Reduced motion uses a static landing with the same score gate.
+**Distance** is the default, with 500 m milestones and a previous-best marker. **Finish Flight** banks a score voluntarily. Pip dances while the next Anki question remains available; its timer waits. After the final landing, the same small Pip falls to the ground, gets up and dances with a sign showing the run distance while fireworks fill the sky. A recalled card opens the flight summary. Another recalled card returns him to the launchpad; a separate recall launches him. Wrong answers keep the current landing, score or launchpad screen. These ratings count once; the animation never blocks Anki. Reduced motion uses a static landing with the same score gate.
 
 **Journey** carries letters through four deliveries:
 
