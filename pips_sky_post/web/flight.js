@@ -36,6 +36,8 @@
       this.glideMetres = 0;
       this.flightTween = null;
       this.combat = null;
+      this.stillCombat = null;
+      this.stillCombatTimer = 0;
       this.previousBoss = "";
       this.courseCache = new Map();
       this.landingStage = null;
@@ -178,6 +180,18 @@
       }
       this.lastDistance = geometryDistance;
       this.runKey = runKey;
+      const stillCombat = this.reduced() ? this.combat : null;
+      if (this.stillCombat !== stillCombat) {
+        clearTimeout(this.stillCombatTimer);
+        this.stillCombat = stillCombat;
+        if (stillCombat) this.stillCombatTimer = setTimeout(() => {
+          if (this.combat !== stillCombat || !this.reduced()) return;
+          this.combat = this.stillCombat = null;
+          if (!document.hidden && this.state.view === 'flight') this.draw();
+        }, SkyCombat.duration(stillCombat) * 1000);
+      }
+      // The guide must update even when the camera is still or Anki is on the answer.
+      this.drawAim();
       if(freshEffect || (this.reduced() && landed))this.draw();
       const combatMoving = !!this.combat && !this.reduced();
       const canFinishMove = state.side === 'question' || landed || this.handoffToken === state.card_token;
@@ -385,6 +399,34 @@
       gift.style.opacity = String(fly > .93 ? (1 - fly) / .07 : pop);
     }
 
+    actorPosition() {
+      const c = this.camera;
+      return {
+        x: clamp(c.pipX - c.x, WIDTH * .25, WIDTH * .63),
+        y: clamp(c.pipY - c.y, this.height * .18, this.height * .82)
+      };
+    }
+
+    drawAim() {
+      const layer = this.layers['aim-path'];
+      const inQuestion = this.state.active && this.state.view === 'flight' && this.state.side === 'question';
+      const path = inQuestion && !this.flightTween && !this.combat ? this.plan?.path : null;
+      if (!path?.length) {
+        this.content('aim-path', '', () => '');
+        return;
+      }
+      const actor = this.actorPosition(), {x, y} = this.camera;
+      const distance = x + actor.x, height = y + actor.y;
+      const ahead = path.filter(point => point.distance * FORWARD_SCALE > distance);
+      const d = ahead.length ? `M${distance} ${height}` + ahead.map(point =>
+        ` L${point.distance * FORWARD_SCALE} ${2500 - point.height * HEIGHT_SCALE}`).join('') : '';
+      const aligned = this.plan.turn.aligned;
+      this.content('aim-path', d ? d + ':' + aligned : '', () => d ?
+        `<path d="${d}" fill="none" stroke="${aligned ? '#f4cd7e' : '#bed4d1'}" stroke-width="3" stroke-dasharray="5 8" opacity=".7"/>` : '');
+      const transform = `translate(${-x} ${-y})`;
+      if (d && layer.getAttribute('transform') !== transform) layer.setAttribute('transform', transform);
+    }
+
     draw() {
       if (!this.camera || !this.state) return;
       const c = this.camera, t = this.target, f = this.state.flight;
@@ -397,7 +439,8 @@
       if(f.phase==='grounded'&&c.pipY>=2499&&!this.flightTween){this.actor.classList.remove('actor-land');this.actor.classList.add('actor-gear');}
       this.host.dataset.landingStage=landed?(this.landingStage||'falling'):'';
       this.actor.dataset.worldDistance=c.pipX/FORWARD_SCALE;this.actor.dataset.worldHeight=Math.max(0,(2500-c.pipY)/HEIGHT_SCALE);
-      const metres=Math.ceil(+this.actor.dataset.worldHeight),scale=Math.max(1000,Math.ceil(Math.max(f.peak_lift*10,metres)/1000)*1000);
+      const shownHeight=this.reduced()&&f.phase==='flying'?this.drift.lift*10:+this.actor.dataset.worldHeight;
+      const metres=Math.ceil(shownHeight),scale=Math.max(1000,Math.ceil(Math.max(f.peak_lift*10,metres)/1000)*1000);
       const altitude=document.getElementById('altitude');if(altitude.textContent!==metres.toLocaleString())altitude.textContent=metres.toLocaleString();
       const meter=document.getElementById('altimeter');meter.setAttribute('aria-valuenow',metres);meter.setAttribute('aria-valuemax',scale);meter.setAttribute('aria-valuetext',`${metres} metres above ground`);
       document.getElementById('altitude-fill').style.transform=`scaleY(${metres/scale})`;
@@ -448,8 +491,9 @@
       this.layers['near-cloud-layer'].setAttribute('opacity',.65*(1-palette.space*.9));
       this.content('launch-pad',`${f.phase}:${Math.round(c.pipX)}`,()=>['ready','grounded'].includes(f.phase)?`<g transform="translate(${c.pipX-48} 2515)"><path d="M0 0 95-3 104 9 2 12Z" fill="#d6ac4a"/><path d="m10 13-3 17m82-18 5 18" stroke="#233641" stroke-width="4"/></g>`:'');
       const base = 0;
-      const actorX = clamp(c.pipX - c.x, WIDTH * .25, WIDTH * .63) - 90 * this.scale;
-      const actorY = clamp(c.pipY - c.y, this.height * .18, this.height * .82) - 70 * this.scale;
+      const actor = this.actorPosition();
+      const actorX = actor.x - 90 * this.scale;
+      const actorY = actor.y - 70 * this.scale;
       this.actor.setAttribute('transform', `translate(${actorX} ${actorY})`);
       this.layers['ordinary-pickup'].style.display='none';
       this.layers['gust-pickup'].style.display='none';
@@ -478,10 +522,7 @@
       }
       for(const el of [...layer.children])if(!wanted.has(el.dataset.courseId))el.remove();
       this.layers['course-pickups'].setAttribute('transform',`translate(${-c.x} ${-c.y})`);
-      const path=!this.flightTween&&this.state.side==='question'&&this.plan?.path||[];
-      const d=path.filter(p=>p.distance>=c.distance).map((p,i)=>`${i?'L':'M'}${p.distance*FORWARD_SCALE} ${2500-p.height*HEIGHT_SCALE}`).join(' ');
-      this.content('aim-path',d+':'+!!this.plan?.turn.aligned,()=>d?`<path d="${d}" fill="none" stroke="${this.plan.turn.aligned?'#f4cd7e':'#bed4d1'}" stroke-width="3" stroke-dasharray="5 8" opacity=".7"/>`:'');
-      this.layers['aim-path'].setAttribute('transform',`translate(${-c.x} ${-c.y})`);
+      this.drawAim();
       this.drawCombat(actorX, actorY);
 
       const bottom=Math.max(0,Math.floor((2500-c.y-this.height)/HEIGHT_SCALE/100)*100);

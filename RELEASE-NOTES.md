@@ -1,3 +1,9 @@
+# Pip’s Sky Post 0.8.5: motion and the flight guide
+
+- The dotted route starts at Pip, updates when the camera is still, and clears when Anki reveals the answer.
+- The flight controls show when reduced motion is active. The shortcut opens Settings, which explains if Pip is following the system and lets you select Full animation for Pip.
+- A still combat effect clears on its own so the next card’s pickup guide can reappear.
+
 # Pip’s Sky Post 0.8.4: smoother flight
 
 - Pip follows the full glide arc when you grade another card quickly. Scenery keeps its world position through a boost, and the camera moves in smaller steps after delayed frames.

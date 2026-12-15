@@ -51,15 +51,32 @@ try {
   });
   await page.waitForTimeout(220);
   assert.equal(await actor.getAttribute('transform'), still, 'Follow system must respect reduced motion');
-
-  await page.locator('[data-value="settings"]').click();
+  const anchorError = () => page.locator('#aim-path path').evaluate(path => {
+    const start = path.getPointAtLength(0).matrixTransform(path.getCTM());
+    const rig = document.getElementById('pip-size');
+    const pip = new DOMPoint(90, 70).matrixTransform(rig.getCTM());
+    return Math.hypot(start.x - pip.x, start.y - pip.y);
+  });
+  assert(await anchorError() < .1, 'Reduced motion guide starts on the drawn Pip');
+  await page.evaluate(() => {
+    skyTest.side = 'answer';
+    SkyPost.update(skyTest);
+  });
+  assert.equal(await page.locator('#aim-path path').count(), 0, 'Reveal clears the guide even while the camera is still');
+  await page.evaluate(() => {
+    skyTest.side = 'question';
+    SkyPost.update(skyTest);
+  });
+  await page.getByRole('button', {name:'Reduced motion', exact:true}).click();
   assert.equal(await page.locator('#setting-motion').inputValue(), 'system');
-  assert.match(await page.locator('#motion-status').innerText(), /Reduced motion is active/);
+  assert.match(await page.locator('#motion-status').innerText(), /Pip follows your system/);
   await page.locator('#setting-motion').selectOption('full');
   assert.match(await page.locator('#motion-status').innerText(), /Flight animations are active/);
   await page.screenshot({path:'test-results/flight-motion-settings-v084.png'});
   await page.locator('[data-value="flight"]').first().click();
   await page.waitForFunction(still => document.getElementById('pip-actor').getAttribute('transform') !== still, still);
+  assert.equal(await page.locator('#motion-shortcut').isVisible(), false);
+  assert(await anchorError() < .1, 'Full motion guide starts on the drawn Pip');
 
   // Record the same kind of low-altitude pickup chain as the reported clip.
   const result = await page.evaluate(async () => {
@@ -101,6 +118,32 @@ try {
   report.pickups = result.hits;
   report.forward_metres = result.reward;
   report.frame_delay_ms = 65;
+
+  // Recreate the reported dragon miss under the system's reduced-motion setting.
+  await page.evaluate(() => {
+    const game = SkyRules.initial();
+    Object.assign(game.distance, {
+      phase:'flying', run_id:5, distance:8335, lift:103.4, boss:'dragon', boss_combo:4,
+      pickup_kind:'lantern', pickup_distance:8383, pickup_height:1082
+    });
+    Object.assign(skyTest.settings, {reduced_motion:false, full_motion:false});
+    Object.assign(skyTest, {game, flight:game.distance, side:'question', effect:null, card_token:3,
+      card_kind:'overdue', glide_seconds:6, blocked:''});
+    SkyPost.update(skyTest);
+    const [next, effect] = SkyRules.review(game, 1, 'overdue', 'distance', 6, true);
+    Object.assign(skyTest, {game:next, flight:next.distance, effect:{...effect, serial:101},
+      glide_seconds:0, card_token:4});
+    SkyPost.update(skyTest);
+  });
+  const flame = page.locator('[data-combat-art="dragon-fire"]');
+  await flame.waitFor();
+  const flamePose = await flame.getAttribute('transform');
+  await page.waitForTimeout(240);
+  assert.equal(await flame.getAttribute('transform'), flamePose, 'Reduced motion holds combat feedback still');
+  assert.equal(await page.locator('#aim-path path').count(), 0, 'The next forecast must not cut across the impact');
+  await flame.waitFor({state:'detached'});
+  assert(await anchorError() < .1, 'The next forecast returns at the drawn Pip');
+  report.reduced_motion_dragon = true;
   assert.deepEqual(report.errors, []);
   report.passed = true;
   console.log(JSON.stringify(report));

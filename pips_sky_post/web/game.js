@@ -70,7 +70,9 @@
     state=value;SkyAudio.sync(state);effect(value.effect);
     const f=state.flight,journey=state.mode==='journey',level=pack.levels[f.level],completed=state.completed_stops;
     if(switched)feedback=journey?`Journey resumed · ${f.reviews} / ${level.reviews} cards`:`Distance resumed · ${format(f.distance)} m`;
-    $('sky-post').className=(SkyMotion.reduced(state.settings)?'reduced-motion ':'')+((state.paused||state.audio_hold||state.card_audio||(state.blocked&&state.blocked!=='Enjoy the celebration')||state.side!=='question'||!state.active)?'motion-held ':'')+(state.equipped||[]).map(k=>'wear-'+k).join(' ');
+    const reducedMotion=SkyMotion.reduced(state.settings);
+    $('motion-shortcut').hidden=!reducedMotion;
+    $('sky-post').className=(reducedMotion?'reduced-motion ':'')+((state.paused||state.audio_hold||state.card_audio||(state.blocked&&state.blocked!=='Enjoy the celebration')||state.side!=='question'||!state.active)?'motion-held ':'')+(state.equipped||[]).map(k=>'wear-'+k).join(' ');
     for(const mode of ['distance','journey'])$('mode-'+mode).setAttribute('aria-pressed',state.mode===mode);
     $('finish-button').hidden=journey;$('finish-button').disabled=journey||!['flying','grounded'].includes(f.phase)||f.reviews===0;
     text('mode-label',journey?`DELIVERY ${f.level+1} OF 4`:'2 ROCKETS · 3 LIVES');
@@ -169,7 +171,7 @@
     if(view==='settings'){
       for(const [id,key] of [['setting-timer','timer'],['setting-sound','sound'],['setting-music','music']])$(id).checked=state.settings[key];
       $('setting-motion').value=state.settings.reduced_motion?'reduced':state.settings.full_motion?'full':'system';
-      text('motion-status',SkyMotion.reduced(state.settings)?'Reduced motion is active.':'Flight animations are active.');
+      text('motion-status',state.settings.reduced_motion?'Reduced motion is active for Pip.':reducedMotion?'Reduced motion is active because Pip follows your system. Choose Full animation to change Pip only.':'Flight animations are active.');
       for(const key of ['sound_volume','music_volume']){const id=key.replace('_','-');if(document.activeElement!==$('setting-'+id))$('setting-'+id).value=state.settings[key]??(key==='sound_volume'?35:18);text(id+'-value',`${state.settings[key]??(key==='sound_volume'?35:18)}%`);}
       if(document.activeElement!==$('setting-seconds'))$('setting-seconds').value=state.settings.seconds;
     }
