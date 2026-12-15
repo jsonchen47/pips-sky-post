@@ -427,9 +427,38 @@ def test_audio_pause():
 def check_card_audio_hold(value):
     assert value['audio'] and not value['status']['musicRunning'] and value['status']['voices'] == 0, value
     c = controller()
-    c.ledger.settings.update(sound=False, music=False)
     c.av_end(None)
     report['checks'].append('Audio playback hooks pause countdown and silence game music/effects immediately')
+    c.ledger.settings.update(sound=True,music=True,audio_muted=False,sound_volume=3,music_volume=3,timer=False)
+    c.audio_test_started=time.monotonic()
+    c.publish()
+    later(450,lambda:c.web.evalWithCallback('SkyAudio.status()',safe(check_buffered_music)))
+
+
+@safe
+def check_buffered_music(value):
+    c=controller()
+    if value['loading'] and not value['error'] and time.monotonic()-c.audio_test_started<5:
+        later(100,lambda:c.web.evalWithCallback('SkyAudio.status()',safe(check_buffered_music)))
+        return
+    assert value['musicRunning'] and value['voices']==1 and value['buffered'] and not value['error'],value
+    report['checks'].append('Native WebEngine loads the bundled WAV and plays music as one buffered voice')
+    c=controller();c.ledger.settings['music']=False;c.publish()
+    later(220,lambda:c.web.evalWithCallback('SkyAudio.status()',safe(check_idle_audio)))
+
+
+@safe
+def check_idle_audio(value):
+    assert value['voices']==0 and value['contextState']=='suspended',value
+    c=controller();c.web.eval('SkyAudio.unlock();SkyAudio.sync(SkyPost.getState())')
+    later(150,lambda:c.web.evalWithCallback('SkyAudio.status()',safe(check_idle_after_unlock)))
+
+
+@safe
+def check_idle_after_unlock(value):
+    assert value['voices']==0 and value['contextState']=='suspended',value
+    report['checks'].append('Native effects-only idle stays suspended on focus-style unlock without opening the audio device')
+    c=controller();c.ledger.settings.update(sound=False,music=False,timer=True)
     module = sys.modules[type(c).__module__]
     original_open, opened = module.openLink, []
     module.openLink = opened.append

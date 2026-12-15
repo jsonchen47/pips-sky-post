@@ -465,7 +465,7 @@ class SkyPost:
 
 def install() -> None:
     global controller
-    mw.addonManager.setWebExports(__name__, r'web/.*\.(css|js|svg|html|json)')
+    mw.addonManager.setWebExports(__name__, r'web/.*\.(css|js|svg|html|json|wav)')
     controller = SkyPost()
     gui_hooks.theme_did_change.append(controller.publish)
     gui_hooks.profile_did_open.append(controller.profile_open)

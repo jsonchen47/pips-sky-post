@@ -115,7 +115,7 @@
     text('card-count',`${f.reviews} card${f.reviews===1?'':'s'}`);
     const audioOn=(state.settings.sound||state.settings.music)&&!state.settings.audio_muted;
     text('audio-button',audioOn?'♪':'♪̸');$('audio-button').setAttribute('aria-pressed',String(!audioOn));$('audio-button').setAttribute('aria-label',audioOn?'Mute game audio':state.settings.sound||state.settings.music?'Unmute game audio':'Enable game audio');$('audio-button').title=$('audio-button').getAttribute('aria-label');
-    text('audio-status',state.settings.audio_muted?'Game audio is muted. Use the speaker button to unmute.':state.card_audio?'Game audio waits while the card is speaking.':'Original music and sounds, generated on this device.');
+    text('audio-status',state.settings.audio_muted?'Game audio is muted. Use the speaker button to unmute.':state.card_audio?'Game audio waits while the card is speaking.':'Original music and sounds, available offline.');
     const links=state.creator_links||[],linkKey=JSON.stringify(links);$('creator-support').hidden=!links.length;if(supportKey!==linkKey){supportKey=linkKey;$('creator-buttons').textContent='';links.forEach(link=>{const button=document.createElement('button');button.type='button';button.dataset.action='support';button.dataset.value=link.id;button.textContent=link.label;$('creator-buttons').appendChild(button);});}
     $('audio-preview').disabled=!state.settings.sound||state.settings.audio_muted;
 
@@ -195,7 +195,16 @@
       $('scene').innerHTML=SkyArt.scene();$('celebration-pip').innerHTML=SkyArt.pipSvg();initialized=true;
       document.addEventListener('click',e=>{
         const letter=e.target.closest('[data-letter]');if(letter&&!letter.disabled){const n=Number(letter.dataset.letter);showLetter(n);send('letter',n);return;}
-        const button=e.target.closest('button[data-action]');if(button&&!button.disabled){if(button.dataset.action==='audio-preview'){SkyAudio.preview();return;}if(button.dataset.action==='audio'){SkyAudio.unlock();if(!state.settings.audio_muted)SkyAudio.stop();}send(button.dataset.action,button.dataset.value);}
+        const button=e.target.closest('button[data-action]');
+        if(!button||button.disabled)return;
+        const action=button.dataset.action;
+        if(action==='audio-preview'){SkyAudio.preview();return;}
+        if(action==='audio'){
+          const {sound,music,audio_muted}=state.settings;
+          if((!sound&&!music)||(audio_muted&&music))SkyAudio.unlock();
+          else if(!audio_muted)SkyAudio.stop();
+        }
+        send(action,button.dataset.value);
       });
       document.addEventListener('change',e=>{
         const key=e.target.dataset.setting;if(!key)return;

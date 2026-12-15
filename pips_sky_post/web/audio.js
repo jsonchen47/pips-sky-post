@@ -1,12 +1,10 @@
-/* Original procedural score and effects. No recordings, network or game rewards. */
+/* Original local clips: no live synthesizer, compressor or music polling timer. */
 (() => {
   'use strict';
-  const midi=n=>440*2**((n-69)/12);
-  const chords=[[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,62]];
-  const melody=[76,null,79,74,72,null,69,72,76,null,77,76,74,null,71,74];
+  const CLIPS=new Set(['chain','swoop','lantern','fan','recall','pickup','wind','launch','land','dip','bubble','encounter','hit','victory','finish','music']);
   function policy(s,hidden=false){
     const enabled=!!s&&s.active&&!s.overview&&!s.paused&&!s.card_audio&&!s.audio_hold&&!hidden&&!s.settings.audio_muted;
-    return {effects:enabled&&!!s.settings.sound&&['flight','settings'].includes(s.view),music:enabled&&!!s.settings.music&&['flight','settings'].includes(s.view)&&['ready','flying','grounded'].includes(s.flight.phase)};
+    return {effects:enabled&&!!s.settings.sound&&(s.settings.sound_volume??35)>0&&['flight','settings'].includes(s.view),music:enabled&&!!s.settings.music&&(s.settings.music_volume??18)>0&&['flight','settings'].includes(s.view)&&['ready','flying','grounded'].includes(s.flight.phase)};
   }
   function cue(e){
     if(!e||['waiting','ready'].includes(e.kind))return null;
@@ -31,84 +29,143 @@
     return null;
   }
   class AudioEngine {
-    constructor(context=null){this.context=context;this.voices=new Set();this.state=null;this.timer=0;this.beat=0;this.next=0;this.lastSerial=0;this.played=0;this.lastCue=null;this.running=false;this.previewUntil=0;this.previewTimer=0;this.fx=null;this.music=null;}
+    constructor(context=null,loader=null){
+      this.context=context;this.loader=loader;this.state=null;this.fx=null;this.music=null;
+      this.voices=new Set();this.buffers=new Map();this.pendingFx=new Set();this.serials=new Set();
+      this.generation=0;this.ticket=0;this.musicGeneration=0;this.musicLoading=false;
+      this.musicVoice=null;this.musicOffset=0;this.musicStartedAt=0;this.running=false;
+      this.wantRunning=false;this.switching=false;this.idleTimer=0;this.previewTimer=0;this.previewUntil=0;
+      this.played=0;this.lastCue=null;this.gains=new Map();this.error=null;
+    }
+    permissions(){
+      const p=policy(this.state,document.hidden),s=this.state;
+      if(s&&this.previewUntil>performance.now()&&s.view==='settings'&&s.settings.sound&&(s.settings.sound_volume??35)>0&&!s.settings.audio_muted&&!s.card_audio&&!s.audio_hold&&!s.paused&&!document.hidden)p.effects=true;
+      return p;
+    }
     ensure(){
       try{
-        if(!this.context)this.context = new (window.AudioContext||window.webkitAudioContext)();
-        if(!this.fx){const compressor=this.context.createDynamicsCompressor();compressor.threshold.value=-20;compressor.ratio.value=4;compressor.connect(this.context.destination);this.fx=this.context.createGain();this.music=this.context.createGain();this.fx.connect(compressor);this.music.connect(compressor);this.fx.gain.value=0;this.music.gain.value=0;}
+        if(!this.context||this.context.state==='closed'){
+          // Use the output device's sample rate and favour uninterrupted playback.
+          this.context=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});
+          this.fx=null;this.music=null;this.gains.clear();
+        }
+        if(!this.fx){this.fx=this.context.createGain();this.music=this.context.createGain();this.fx.gain.value=0;this.music.gain.value=0;this.fx.connect(this.context.destination);this.music.connect(this.context.destination);}
         return true;
-      }catch(_){return false;}
+      }catch(error){this.error=String(error);return false;}
     }
-    unlock(){if(this.ensure()&&this.context.state==='suspended')this.context.resume().catch(()=>{});}
-    tone(frequency,time,length,level,bus,type='sine',end=null){
-      const c=this.context,osc=c.createOscillator(),gain=c.createGain();osc.type=type;osc.frequency.setValueAtTime(frequency,time);if(end)osc.frequency.exponentialRampToValueAtTime(end,time+length);
-      gain.gain.setValueAtTime(.0001,time);gain.gain.exponentialRampToValueAtTime(Math.max(.0001,level),time+Math.min(.025,length/4));gain.gain.exponentialRampToValueAtTime(.0001,time+length);
-      osc.connect(gain);gain.connect(bus);const voice={osc,gain,bus};this.voices.add(voice);osc.onended=()=>{osc.disconnect();gain.disconnect();this.voices.delete(voice);};osc.start(time);osc.stop(time+length+.02);
+    gain(bus,value){
+      if(!bus||this.gains.get(bus)===value)return;
+      this.gains.set(bus,value);const t=this.context.currentTime;
+      bus.gain.cancelScheduledValues(t);bus.gain.setTargetAtTime(value,t,.015);
     }
-    silence(bus=null){for(const v of [...this.voices])if(!bus||v.bus===bus){try{v.osc.stop();}catch(_){}v.osc.disconnect();v.gain.disconnect();this.voices.delete(v);}}
-    stopMusic(){clearInterval(this.timer);this.timer=0;this.running=false;this.silence(this.music);}
-    stop(){this.previewUntil=0;clearTimeout(this.previewTimer);this.stopMusic();this.silence();if(this.context&&this.context.state==='running')this.context.suspend().catch(()=>{});}
+    reconcile(){
+      const c=this.context;if(!c||c.state==='closed'||this.switching)return;
+      const wanted=this.wantRunning;
+      if(wanted&&c.state==='running'||!wanted&&c.state!=='running')return;
+      this.switching=true;
+      Promise.resolve(wanted?c.resume():c.suspend()).catch(error=>{this.error=String(error);}).finally(()=>{
+        this.switching=false;
+        // A focus change can arrive while resume/suspend is still in flight.
+        if(this.wantRunning!==wanted)this.reconcile();
+      });
+    }
+    wake(){clearTimeout(this.idleTimer);this.idleTimer=0;this.wantRunning=true;this.reconcile();}
+    idle(delay=120){
+      if(this.idleTimer||!this.context)return;
+      this.idleTimer=setTimeout(()=>{this.idleTimer=0;if(!this.voices.size&&!this.musicLoading&&!this.pendingFx.size){this.wantRunning=false;this.reconcile();}},delay);
+    }
+    unlock(){
+      const p=this.permissions();
+      // Ordinary clicks/keys must never reopen an idle or disabled audio device.
+      if((p.music&&this.musicVoice)||(p.effects&&this.voices.size))this.wake();
+    }
+    clip(name){
+      if(this.buffers.has(name))return this.buffers.get(name);
+      const promise=(async()=>{
+        if(this.loader)return this.loader(name);
+        const response=await fetch(new URL('assets/audio/'+name+'.wav',window.SkyContent?.base||document.baseURI));
+        if(!response.ok)throw new Error('The local sound could not be loaded');
+        const bytes=await response.arrayBuffer(),p=this.permissions();
+        if(!p.music&&!(p.effects&&this.pendingFx.size))return null;
+        if(!this.ensure())return null;
+        return this.context.decodeAudioData(bytes);
+      })().catch(error=>{this.error=String(error);return null;});
+      this.buffers.set(name,promise);
+      promise.then(buffer=>{if(!buffer&&this.buffers.get(name)===promise)this.buffers.delete(name);});
+      return promise;
+    }
+    source(buffer,bus,loop=false,offset=0){
+      const source=this.context.createBufferSource(),gain=this.context.createGain();
+      source.buffer=buffer;source.loop=loop;source.connect(gain);gain.connect(bus);
+      const voice={source,gain,bus,loop};this.voices.add(voice);
+      source.onended=()=>{source.disconnect();gain.disconnect();this.voices.delete(voice);this.idle();};
+      this.wake();source.start(this.context.currentTime+.012,offset);return voice;
+    }
+    release(voice){
+      if(!voice)return;
+      this.voices.delete(voice);const t=this.context.currentTime;
+      voice.gain.gain.cancelScheduledValues(t);voice.gain.gain.setTargetAtTime(0,t,.004);
+      try{voice.source.stop(t+.025);}catch(_){}
+    }
+    silence(bus=null){for(const voice of [...this.voices])if(!bus||voice.bus===bus)this.release(voice);}
+    stopMusic(){
+      if(!this.musicLoading&&!this.musicVoice)return;
+      this.musicGeneration++;this.musicLoading=false;this.running=false;
+      if(this.musicVoice){const duration=this.musicVoice.source.buffer.duration;this.musicOffset=(this.musicOffset+Math.max(0,this.context.currentTime-this.musicStartedAt))%duration;this.release(this.musicVoice);this.musicVoice=null;}
+    }
+    stop(){
+      this.previewUntil=0;clearTimeout(this.previewTimer);this.previewTimer=0;
+      this.generation++;this.pendingFx.clear();this.stopMusic();this.silence();this.idle(40);
+    }
     sync(s){
-      this.state=s;const p=policy(s,document.hidden);
-      if(this.previewUntil>performance.now()&&s.view==='settings'&&s.settings.sound&&!s.settings.audio_muted&&!s.card_audio&&!s.audio_hold&&!document.hidden)p.effects=true;
+      this.state=s;const p=this.permissions();
       if(!p.effects&&!p.music){this.stop();return;}
-      if(!this.ensure())return;
-      const t=this.context.currentTime;
-      this.fx.gain.setTargetAtTime(p.effects?(s.settings.sound_volume??35)/100*.6:0,t,.025);
-      this.music.gain.setTargetAtTime(p.music?(s.settings.music_volume??18)/100*.22:0,t,.08);
-      if(!p.effects)this.silence(this.fx);
-      if(this.context.state==='suspended')this.context.resume().catch(()=>{});
-      if(p.music&&!this.running){this.running=true;this.next=t+.06;this.tick();this.timer=setInterval(()=>this.tick(),100);}
-      else if(!p.music&&this.running)this.stopMusic();
-    }
-    tick(){
-      if(!this.running||!this.context||this.context.state!=='running')return;
-      if(!policy(this.state,document.hidden).music){this.stopMusic();return;}
-      const c=this.context,step=60/78;
-      if(this.next<c.currentTime-.2)this.next=c.currentTime+.04;
-      while(this.next<c.currentTime+.18){
-        this.scoreBeat(this.next,this.beat);
-        this.beat++;this.next+=step;
+      if(!p.effects){this.generation++;this.pendingFx.clear();this.silence(this.fx);}
+      if(!p.music)this.stopMusic();
+      // Effects being enabled is permission to play a cue, not a reason to run.
+      if(!p.music&&!this.voices.size&&!this.pendingFx.size){this.idle();return;}
+      if(this.context){this.gain(this.fx,p.effects?(s.settings.sound_volume??35)/100*.6:0);this.gain(this.music,p.music?(s.settings.music_volume??18)/100*.22:0);}
+      if(p.music&&!this.running&&!this.musicLoading){
+        this.musicLoading=true;const generation=this.musicGeneration;
+        this.clip('music').then(buffer=>{
+          if(generation!==this.musicGeneration)return;
+          this.musicLoading=false;
+          if(!buffer||!this.permissions().music||!this.ensure()){this.idle();return;}
+          this.gain(this.music,(this.state.settings.music_volume??18)/100*.22);
+          this.musicOffset%=buffer.duration;this.musicVoice=this.source(buffer,this.music,true,this.musicOffset);
+          this.musicStartedAt=this.context.currentTime+.012;this.running=true;
+        });
       }
     }
-    scoreBeat(time,beat){
-      const n=beat%32,chord=chords[Math.floor(n/8)],step=60/78;
-      if(n%8===0)for(const note of chord)this.tone(midi(note),time,step*7.6,.10,this.music,'sine');
-      if(n%2===0){const note=melody[Math.floor(n/2)];if(note)this.tone(midi(note),time,step*1.5,.075,this.music,'triangle');}
-    }
     play(name){
-      if(!this.ensure())return;
-      const t=this.context.currentTime+.008,b=this.fx;
-      const notes=(values,duration=.17,gap=.08,level=.13)=>values.forEach((n,i)=>this.tone(midi(n),t+i*gap,duration,level,b));
-      if(name==='chain')notes([76,79,83,88],.26,.08,.09);
-      else if(name==='swoop')this.tone(240,t,.42,.08,b,'sine',720);
-      else if(name==='lantern')notes([79,83,86],.35,.10,.09);
-      else if(name==='fan'){this.tone(196,t,.55,.09,b,'sine',784);notes([72,79],.2,.10,.08);}
-      else if(name==='recall')notes([76,79],.16,.06,.10);
-      else if(name==='pickup')notes([79,84],.23,.12,.12);
-      else if(name==='wind'){this.tone(220,t,.48,.10,b,'sine',1100);notes([72,79,84],.25,.08,.11);}
-      else if(name==='launch'){this.tone(110,t,.55,.13,b,'triangle',660);notes([67,72],.25,.12,.10);}
-      else if(name==='land')this.tone(130,t,.25,.10,b,'sine',65);
-      else if(name==='dip'||name==='miss')this.tone(392,t,.20,.075,b,'sine',262);
-      else if(name==='bubble')notes([84,91],.12,.05,.085);
-      else if(name==='encounter')notes([55,62,67],.25,.14,.095);
-      else if(name==='hit')notes([79,86],.14,.055,.13);
-      else if(name==='victory'||name==='delivery')notes([72,76,79,84],.35,.11,.12);
-      else if(name==='finish')notes([79,76,72],.4,.15,.10);
-      else return;
-      this.lastCue=name;this.played++;
+      name=name==='miss'?'dip':name==='delivery'?'victory':name;
+      if(!CLIPS.has(name)||name==='music'||!this.permissions().effects)return Promise.resolve(false);
+      const generation=this.generation,ticket=++this.ticket;this.pendingFx.add(ticket);
+      if(this.pendingFx.size>4)this.pendingFx.delete(this.pendingFx.values().next().value);
+      return this.clip(name).then(buffer=>{
+        const valid=this.pendingFx.delete(ticket);
+        if(!valid||generation!==this.generation||!buffer||!this.permissions().effects||!this.ensure()){this.idle();return false;}
+        const current=[...this.voices].filter(v=>v.bus===this.fx);if(current.length>=4)this.release(current[0]);
+        this.gain(this.fx,(this.state.settings.sound_volume??35)/100*.6);
+        this.source(buffer,this.fx);this.lastCue=name;this.played++;return true;
+      });
     }
     effect(e){
-      if(!e||e.serial===this.lastSerial)return;this.lastSerial=e.serial;
-      if(e.mode&&e.mode!==this.state?.mode||!policy(this.state,document.hidden).effects)return;
+      if(!e||this.serials.has(e.serial))return;
+      this.serials.add(e.serial);if(this.serials.size>128)this.serials.delete(this.serials.values().next().value);
+      if(e.mode&&e.mode!==this.state?.mode||!this.permissions().effects)return;
       const name=cue(e);if(name)this.play(name);
     }
-    preview(){const s=this.state;if(!s||!s.settings.sound||s.settings.audio_muted||s.card_audio||s.audio_hold||document.hidden)return;this.previewUntil=performance.now()+850;this.unlock();this.sync(s);this.play('wind');clearTimeout(this.previewTimer);this.previewTimer=setTimeout(()=>this.sync(this.state),900);}
-    status(){return {initialized:!!this.context,contextState:this.context?.state||'off',voices:this.voices.size,musicRunning:this.running,played:this.played,lastCue:this.lastCue};}
+    preview(){
+      const s=this.state;if(!s||!s.settings.sound||s.settings.audio_muted||s.card_audio||s.audio_hold||s.paused||document.hidden)return;
+      this.previewUntil=performance.now()+850;this.sync(s);this.play('wind');clearTimeout(this.previewTimer);
+      this.previewTimer=setTimeout(()=>{this.previewUntil=0;this.sync(this.state);},900);
+    }
+    status(){return {initialized:!!this.context,contextState:this.context?.state||'off',voices:this.voices.size,musicRunning:this.running,played:this.played,lastCue:this.lastCue,loading:this.musicLoading||this.pendingFx.size>0,baseLatency:this.context?.baseLatency??null,buffered:true,error:this.error};}
   }
   const engine=new AudioEngine();
-  document.addEventListener('pointerdown',()=>{if(engine.state&&(engine.state.settings.sound||engine.state.settings.music))engine.unlock();},{capture:true});
-  document.addEventListener('keydown',()=>{if(engine.state&&(engine.state.settings.sound||engine.state.settings.music))engine.unlock();},{capture:true});
+  document.addEventListener('pointerdown',()=>engine.unlock(),{capture:true});
+  document.addEventListener('keydown',()=>engine.unlock(),{capture:true});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)engine.stop();else if(engine.state)engine.sync(engine.state);});
   window.addEventListener('pagehide',()=>engine.stop());
   window.SkyAudio={sync:s=>engine.sync(s),effect:e=>engine.effect(e),unlock:()=>engine.unlock(),preview:()=>engine.preview(),stop:()=>engine.stop(),status:()=>engine.status(),policy,cue,AudioEngine};

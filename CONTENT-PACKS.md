@@ -1,6 +1,6 @@
 # Offline content packs
 
-Version 0.8.0 uses built-in schema 1, content 1.8.0, rules 16. `web/content/sky-post.json` defines levels, letters, balance, cosmetics, territory palettes/thresholds, atmosphere transitions, bosses and relative SVG paths. Assets are authored local vectors. Python validates schema, level bounds and local asset paths. This is a built-in format, not an arbitrary third-party pack loader.
+Version 0.8.1 uses built-in schema 1, content 1.8.0, rules 16. `web/content/sky-post.json` defines levels, letters, balance, cosmetics, territory palettes/thresholds, atmosphere transitions, bosses and relative SVG paths. Assets are authored local vectors. Python validates schema, level bounds and local asset paths. This is a built-in format, not an arbitrary third-party pack loader.
 
 The renderer loads Pip, five islands, three cosmetics, terrain symbols, and encounter symbols. `world.js` maps accumulated distance to terrain and actual height to atmosphere, independently of scoring. One lift unit is ten metres; height is uncapped. `rules.js` provides the sample preview reducer; Python remains authoritative in Anki.
 
@@ -71,3 +71,9 @@ The existing schema-3 journal remains in use. Historical events without `timed` 
 Rules 16 add analytic swept contacts during active glide time. Their provisional fan, warmth and shield effects are derived from the saved course plus the card’s elapsed glide; the submitted review commits them once, including on Again. Target IDs are shared with the answer sweep to prevent duplicate collection. Rules 15 retain their original content and browser fixture for replay regression checks. Presentation paths queue independently of the journal; scenery uses fixed overscan cells.
 
 Rules 16 also soften review glide to 0.6 lift/second with a 20 lift/20% miss and red glide to 0.5 with a 12 lift/12% miss. New cards retain their prior rules. Current boss strikes use 40 lift/30%. A settings marker upgrades the old ten-second default to twelve once; saves after this release preserve later explicit ten-second choices. Course height offsets are 42/37/67 m to match the gentler descent.
+
+## Buffered audio: version 0.8.1
+
+Gameplay remains content 1.8.0 and rules 16. The original composition is rendered at build time by `tools/render_audio.mjs` using `tools/audio_score.js`. The music and fifteen mono PCM WAV effect clips live under `web/assets/audio/`, with a manifest of durations, levels and hashes. Native web exports include WAV files. No browser oscillator, dynamics compressor or music scheduling interval runs during study.
+
+The audio engine caches decoded clips, uses one looping music source, limits effects to four voices, changes gain automation only on real setting changes, and requests playback latency without forcing a sample rate. Effects-only idle does not create a context. Finished effects and focus/mute holds suspend it; generation checks cancel stale decode callbacks. Music keeps its position across holds. Existing audio settings and progress need no migration.

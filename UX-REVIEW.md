@@ -1,3 +1,11 @@
+# Foreground audio and other music apps: 0.8.1
+
+Foregrounding Anki resumed an empty audio context when only effects were enabled, and unchanged UI updates repeatedly scheduled gain automation. Music was synthesized live with a 100 ms JavaScript scheduler. The engine now leaves effects-only idle alone and plays a bundled original loop without live synthesis or a polling timer.
+
+Music and effects keep the same independent controls, volumes and master mute. Sound previews remain an explicit exception in inactive Settings. Focus holds cancel pending loads and fade existing voices; a later return restores the music position. The engine serializes asynchronous context changes and bounds effect polyphony. No Spotify or system audio settings are changed.
+
+The UI audio description now says that original sounds are available offline. Testing verifies lifecycle behavior and native playback, while actual Spotify crackling on the user’s output device requires their playback check after updating.
+
 # Continuous world, glide catches and gentler balance: 0.8.0
 
 The final landing now uses the ordinary flight camera and the same small Pip. He falls to the existing ground, gets up and dances; only a recalled card opens the score overlay. Score, launchpad and takeoff remain separate stages. Reloaded and reduced-motion landings are static and keep the same gates.

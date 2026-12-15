@@ -1,3 +1,13 @@
+# Audio foreground and idle regression: Pip’s Sky Post 0.8.1
+
+214 automated tests pass on Python 3.13 and 3.10. Nine focused engine groups cover effects-only idle with 10,000 unchanged updates, constant music graph size, stale load cancellation, zero-volume silence, cue deduplication, bounded polyphony, explicit preview and asynchronous suspend/resume races. Bundled WAV metadata, hashes, channel/rate/format, levels and loop boundaries are validated. Gameplay tests retain the current 1,450-snapshot Python/JavaScript parity and both historical browser regressions.
+
+Five real Chromium foreground groups verify that 300 effects-only focus updates never create an AudioContext; music uses one loop with no oscillators/compressor/music interval; 1,000 unchanged updates do not grow the graph or volume automation; ten focus cycles reuse one context without stale voices; and a real cue wakes then suspends the device. The audio clock advances through a 350 ms main-thread stall. The observed playback base latency is 21.3 ms in this runtime; browsers may choose their own latency. These checks do not record Spotify’s output or prove that device-specific crackling is eliminated.
+
+The optional-audio walkthrough passes nine groups, including all fifteen cues and the original music loop decoded from the actual bundled files, no clipping, mute, separate controls, previews, holds, reduced motion and five layouts. Native disposable-profile checks additionally verify that WebEngine serves the WAV assets, music plays as one buffered voice, and effects-only idle remains suspended after an unlock/focus-style event. Native combinations cover Anki 2.1.66 with SM-2, 25.09.4 with FSRS, and 26.11 with both schedulers on macOS with Qt 6. Windows, Linux and Qt 5 remain unvalidated.
+
+Evidence: `unit-v081.log`, `unit-py310-v081.log`, `audio-foreground-v081.json`, `audio-glow-v081.json`, `native-matrix-v081.json`, `gui-v081-*.json`, `performance-v081.log`, `package-v081.json` and `ankiweb-download-v081.json`. Archives exclude profile data. The current content pack and gameplay reducer match 0.8.0 byte for byte.
+
 # Glide catches and gentler flights: Pip’s Sky Post 0.8.0
 
 212 automated tests pass on Python 3.13 and Python 3.10. Current Python/JavaScript parity covers 1,450 snapshots across both modes, plus 60 targeted glide-contact frame/review pairs. Frozen rules 14 and 15 each match 300 snapshots from their previous browser implementation. Existing reviews retain their recorded balance; new reviews use rules 16.
