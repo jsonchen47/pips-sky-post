@@ -173,12 +173,10 @@
 .boss-hud{position:absolute;top:14px;left:14px;z-index:3;width:160px;padding:9px 10px;background:#f4ebd8f2;border:1px solid #cc7765;color:#233641;font:9px/1.4 -apple-system,sans-serif}.boss-hud b{display:block;font-size:11px}.boss-hud span{display:block;color:#a54f3f;margin-top:3px}.boss-hud small{display:block;font-size:8px;margin-top:3px}.boss-hud i{display:block;height:4px;margin-top:7px;background:#d6cfb9}.boss-hud em{display:block;height:100%;background:#cc7765}.has-celebration .boss-hud{visibility:hidden}
 .jetpack-art{display:none}.rocket-flame{display:none}.actor-prepare .jetpack-art,.actor-ready .jetpack-art,.actor-gear .jetpack-art,.actor-launch .jetpack-art,.actor-rescue .jetpack-art{display:inline}.actor-launch .rocket-flame,.actor-rescue .rocket-flame{display:inline}.actor-launch .pip-body{animation:rescue-launch 1.3s ease-out}.actor-gear .jetpack-art{animation:equip-pack .45s ease-out;transform-origin:130px 80px}.actor-prepare .pip-body{animation:prepare-launch 1.8s ease-in-out 2;transform-origin:90px 95px}.actor-gear .wind-trail,.actor-prepare .wind-trail{opacity:0}
 @keyframes equip-pack{from{transform:translate(18px,15px) rotate(18deg);opacity:0}to{transform:translate(0,0);opacity:1}}@keyframes prepare-launch{50%{transform:translateY(4px) rotate(-3deg)}}
-#boss-actor.boss-hit{animation:boss-hit .5s ease-out;transform-box:fill-box;transform-origin:center}#boss-actor.boss-strike{animation:boss-strike .45s ease-out;transform-box:fill-box;transform-origin:center}@keyframes boss-hit{30%{opacity:.3}60%{opacity:1}80%{opacity:.5}}@keyframes boss-strike{45%{opacity:.5}80%{opacity:1}}
 .encounter-stamps{font:10px/1.6 -apple-system,sans-serif;text-align:center;color:var(--teal);border:1px dashed #c9c3ae;padding:10px;margin:0 22px}
 @media(max-height:470px){.mode-switcher button{padding:4px 5px;font-size:8px}.mode-switcher #finish-button,#restart-button{font-size:8px}.territory-label{bottom:8px;left:10px;font-size:7px;max-width:45%}.scene-caption{display:none}.boss-hud{top:8px;left:8px;width:145px;padding:4px 7px;line-height:1.15}.boss-hud small,.boss-hud span{margin-top:2px}.boss-hud b{font-size:9px}.boss-hud small{font-size:7px}.boss-hud span{font-size:8px}.boss-hud i{margin-top:4px}}
 .reduced-motion .pip-body,.reduced-motion .jetpack-art,.reduced-motion #boss-actor{animation:none!important}@media(prefers-reduced-motion:reduce){.pip-body,.jetpack-art,#boss-actor{animation:none!important}}
 .has-boss .shield-label{display:none}.has-boss .milestone{bottom:44px}
-.combat-bolt{animation:combat-bolt .7s ease-out both;pointer-events:none}@keyframes combat-bolt{0%{opacity:0;stroke-dashoffset:100}20%{opacity:1}100%{opacity:0;stroke-dashoffset:0}}
 /* The tiny dock's countdown belongs in the header, clear of the encounter. */
 @media(max-height:470px) and (max-width:459px){.timer-dial{position:fixed;top:10px;right:85px;width:30px;height:23px;border:0;border-radius:0;background:none}.timer-dial:before{display:none}.timer-dial span{font-size:14px}.timer-dial small{font-size:4px;margin-top:1px}}
 .has-boss .scene-caption{display:none}
@@ -333,3 +331,18 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-
 /* Compact docks reserve one timing row and keep the height meter separate. */
 @media(min-height:471px){.maneuver-cue,.has-boss .maneuver-cue{bottom:100px}}
 @media(max-height:470px){.maneuver-cue,.has-boss .maneuver-cue{bottom:3px;left:5px;right:5px;padding:3px 4px;font-size:7px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.altimeter{bottom:28px}.scene-wrap .pickup-hint,.scene-wrap .buff-status,.scene-wrap #gust-cue{display:none!important}.has-pickup .territory-label{display:none}.has-landing .altimeter{bottom:32px}}
+
+/* Combat poses are driven by the flight clock, so holds freeze the exchange. */
+.dragon-jaw,.dragon-tooth{transform-origin:61px 92px;transform:rotate(var(--jaw-angle,0deg))}
+.boss-attacking .dragon-flight-wing{filter:brightness(1.18)}
+.boss-attacking .alien-lights,.boss-attacking .alien-emitter{filter:drop-shadow(0 0 4px #a0ffda)}
+[data-theme=dark] #boss-actor{filter:brightness(.95) saturate(.95) drop-shadow(0 1px 2px #13152e)}
+
+@media(max-height:470px){
+  .has-boss .altimeter{top:7px;bottom:auto}
+  .has-boss .altimeter #altitude-scale,.has-boss .altitude-track{display:none}
+}
+
+#boss-gift{position:fixed;top:0;left:0;width:50px;height:50px;z-index:12;pointer-events:none;
+  background:#fff0c9;border:2px solid #e9a861;border-radius:12px;box-shadow:0 0 18px #ffce858c}
+#boss-gift svg{width:100%;height:100%;display:block}

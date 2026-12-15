@@ -29,7 +29,7 @@
     <g id="near-layer"><g id="route-islands"></g><g id="ground-layer"></g><g id="launch-pad"></g></g>
     <g id="pickup-layer"><g id="world-pickups"></g></g><g id="best-marker"></g>
     <g id="fall-streams" fill="none" stroke="${C.cream}" stroke-width="1.4" opacity="0"></g>
-    <g id="combat-effect"></g><g id="boss-actor"></g><g id="aim-path"></g><g id="course-pickups"></g><g id="ordinary-pickup" style="display:none"></g><g id="gust-pickup" style="display:none"></g><g id="landing-fireworks"></g><g id="pip-actor" class="pip-actor"><g id="pip-size" transform="scale(.5)"><g class="wind-trail" fill="none" stroke="${C.cream}" stroke-width="3"><path d="M-42 25h30m-52 17h42m-32 20h32"/></g>${pip}</g></g></svg>`;}
+    <g id="boss-actor"></g><g id="aim-path"></g><g id="course-pickups"></g><g id="ordinary-pickup" style="display:none"></g><g id="gust-pickup" style="display:none"></g><g id="landing-fireworks"></g><g id="pip-actor" class="pip-actor"><g id="pip-size" transform="scale(.5)"><g class="wind-trail" fill="none" stroke="${C.cream}" stroke-width="3"><path d="M-42 25h30m-52 17h42m-32 20h32"/></g>${pip}</g></g><g id="combat-effect" pointer-events="none"></g></svg>`;}
   function fireworks(height){
     const scale=Math.max(.56,Math.min(1,height/440));
     const bursts=[

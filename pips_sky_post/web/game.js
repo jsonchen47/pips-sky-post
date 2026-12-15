@@ -156,9 +156,10 @@
     const reward=state.effect?.mode===state.mode?state.effect?.wardrobe_unlock:null;unlockKey=reward||'';
     $('wardrobe-unlock').hidden=!reward||!state.unlocked.includes(reward)||dismissedUnlock===reward||state.view!=='flight';
     $('scene-wrap').classList.toggle('has-unlock',!$('wardrobe-unlock').hidden);
-    if(reward){text('unlock-text',`Unlocked · ${items.find(i=>i.key===reward)?.name||''}`);$('unlock-equip').dataset.value=reward;}
+    if(reward){text('unlock-text',`Added to Wardrobe · ${items.find(i=>i.key===reward)?.name||''}`);$('unlock-equip').dataset.value=reward;}
     text('encounter-stamps',`Dragon stamps: ${state.game?.dragon_wins||0} · Alien stamps: ${state.game?.alien_wins||0}`);
     celebration(f);
+    if(!state.active || state.view!=='flight')$('boss-gift').hidden=true;
     const view=state.view||'flight',enteredRoute=view==='route'&&lastView!=='route';
     if(enteredRoute){const waiting=Array.from({length:completed+1},(_,i)=>i).filter(i=>!state.letters_read.includes(i));if(waiting.length)selectedLetter=waiting[waiting.length-1];}
     lastView=view;
@@ -189,7 +190,7 @@
   function renderWardrobe(){
     const key=state.unlocked.join(',')+':'+state.equipped.join(',');if(key===lastWardrobeKey)return;lastWardrobeKey=key;
     $('wardrobe-pip').innerHTML=SkyArt.pipSvg();
-    $('wardrobe-items').innerHTML=items.map(item=>{const unlocked=state.unlocked.includes(item.key),equipped=state.equipped.includes(item.key);return `<button class="wardrobe-item" data-action="equip" data-value="${item.key}" ${!unlocked?'disabled':''}>${SkyArt.cosmetic(item.key)}<span><h2>${item.name}</h2><p>${item.detail}<br>${item.boss?`Defeat the ${item.boss==='dragon'?'Poststorm Dragon':'Star Courier Alien'}`:`${format(item.cost)} lifetime seeds`}</p></span><span class="equip-state">${!unlocked?'Locked':equipped?'Wearing ✓':'Wear'}</span></button>`;}).join('');
+    $('wardrobe-items').innerHTML=items.map(item=>{const unlocked=state.unlocked.includes(item.key),equipped=state.equipped.includes(item.key);return `<button class="wardrobe-item" data-action="equip" data-value="${item.key}" ${!unlocked?'disabled':''}>${SkyArt.cosmetic(item.key)}<span><h2>${item.name}</h2><p>${item.detail}${item.key==='dragon'?'<br>Breathes fire in combat.':item.key==='star'?'<br>Fires a laser in combat.':''}<br>${item.boss?`Defeat the ${item.boss==='dragon'?'Poststorm Dragon':'Star Courier Alien'}`:`${format(item.cost)} lifetime seeds`}</p></span><span class="equip-state">${!unlocked?'Locked':equipped?'Wearing ✓':'Wear'}</span></button>`;}).join('');
   }
   async function init(){
     try{

@@ -18,7 +18,7 @@
     <nav class="tabs" aria-label="Sky Post views">
       <button data-action="view" data-value="flight" aria-current="page">Flight</button>
       <button data-action="view" data-value="route">Route <span id="unread" class="unread" hidden></span></button>
-      <button data-action="view" data-value="wardrobe">Wardrobe</button>
+      <button id="wardrobe-tab" data-action="view" data-value="wardrobe">Wardrobe</button>
       <button data-action="view" data-value="settings" class="settings-tab" aria-label="Settings">⚙</button>
     </nav>
     <div class="mode-switcher" role="group" aria-label="Game mode"><button data-action="mode" data-value="distance" id="mode-distance" aria-pressed="true">Distance</button><button data-action="mode" data-value="journey" id="mode-journey" aria-pressed="false">Journey</button><button id="finish-button" data-action="finish" disabled>Finish Flight</button><button id="restart-button" data-action="restart" title="Restart this mode; keeps seeds, letters and wardrobe">Start over</button></div>
@@ -65,11 +65,13 @@
       <p class="microcopy">Progress stays on this computer, separately for each Anki profile.</p>
     </section>
   </main>
+  <div id="boss-gift" aria-hidden="true" hidden></div>
   <script src="./content.js"></script>
   <script src="./art.js"></script>
   <script src="./rules.js"></script>
   <script src="./world.js"></script>
   <script src="./motion.js"></script>
+  <script src="./combat.js"></script>
   <script src="./flight.js"></script>
   <script src="./audio.js"></script>
   <script src="./game.js"></script>

@@ -1,5 +1,7 @@
-# Pip’s Sky Post 0.8.2: quicker boosts and landing fireworks
+# Pip’s Sky Post 0.8.3: dragon and alien combat
 
-- Successful recalls start Pip’s forward burst as soon as Anki records the rating. Fixed scenery and passing targets make that movement easier to see.
-- Power-ups caught during a fall move Pip forward immediately. The bonus distance is saved once when you rate the card.
-- After the final landing, Pip dances and raises a sign with the exact run distance while fireworks burst overhead. The next recall opens the flight summary. Reduced motion shows a still celebration.
+- The Poststorm Dragon has a new profile, wing art and an animated jaw. On Again, its fire reaches Pip before he loses height.
+- The Star Courier Alien pilots a redesigned saucer and fires a teal beam. Pip’s practice shield and full shield still absorb the relevant attack.
+- Each successful recall throws a boomerang that makes the boss flinch. Filling the charge meter lands a stronger hit. The third hit ends in an explosion. A newly unlocked gift pops out and flies into Wardrobe on the first victory.
+- Pip keeps flying and can chain power-ups during combat. Equip the Dragonwing Cape for fire or the Star Courier Helmet for a laser. Both use the existing charge meter.
+- Reduced motion shows a still impact. The compact display keeps the height meter above the boss so the action stays visible.

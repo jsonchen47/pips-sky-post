@@ -10,7 +10,7 @@ A free, offline Anki gamification add-on. Recall flashcards to boost Pip through
 
 Choose timed or untimed flight, chase a Distance score or follow the Journey, and switch optional music and sound effects on or off. Hard, Good and Easy earn identical rewards.
 
-Version **0.8.2** gives recalls a quicker forward burst. Power-up catches carry Pip past nearby scenery, and the final landing ends with fireworks and a distance sign. Blue menus frame an indigo-purple-rose sky, with warm lanterns and deeper space at 3,000 m.
+Version **0.8.3** gives the dragon and alien new artwork and combat animations. The dragon breathes fire, the alien fires a beam, and Pip throws a boomerang on each successful recall. Blue menus frame an indigo-purple-rose sky, with warm lanterns and deeper space at 3,000 m.
 
 ![Lantern warmth beside sample Anki cards](docs/screenshots/night-study.png)
 
@@ -20,7 +20,7 @@ Install from [AnkiWeb](https://ankiweb.net/shared/info/1395185067) with code **1
 
 For installation from a file:
 
-1. Download [pips-sky-post-0.8.2.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.8.2/pips-sky-post-0.8.2.ankiaddon).
+1. Download [pips-sky-post-0.8.3.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.8.3/pips-sky-post-0.8.3.ankiaddon).
 2. In Anki choose **Tools → Add-ons → Install from file**, select the package, and restart Anki.
 3. Select a deck. Pip’s resizable sidebar opens on the overview; studying uses Anki’s normal cards and answer buttons. Narrow windows put the game underneath.
 
@@ -98,7 +98,9 @@ A **Poststorm Dragon** appears after 8,000 m travelled. A **Star Courier Alien**
 
 Each needs **three hits to defeat**. A hit takes **one new-card recall, three learning/relearning recalls, or ten regular recalls** without a miss. Mixed categories fill the same ten-charge meter: new +10, learning/relearning +4, regular +1. A hit empties the meter without carrying excess charge forward. A miss resets the current meter; landed hits stay. Hard, Good and Easy give equal charge. The HUD shows the number of recalls needed for the current card category. Its attack costs at least 400 m or 30% of height, scaled to 75% strength for red, subject to the ordinary miss penalty minimum. The new-card shield blocks boss damage while a miss still resets the combat combo. Bubbles cushion 50 m. Grounded misses cannot spend rockets. Surviving Journey encounters carry into the next leg. Each boss can be beaten once per Distance run or Journey tour, awarding a persistent stamp; the next qualifying review can start the other encounter. Start over clears that mode’s active encounter.
 
-The first victory against the dragon unlocks the **Dragonwing Cape**; the first alien victory unlocks the **Star Courier Helmet**. Existing saved victories qualify automatically. These are free cosmetics with no stat bonuses. A small notice offers Equip or Later without delaying the next card. Headwear and capes replace other items in their slot; bags remain independent. Undoing the only qualifying victory temporarily removes access, and redo restores it.
+During combat, Again triggers the dragon’s fire breath or the alien’s beam. Pip starts dropping when the attack reaches him. A successful recall throws a boomerang. Every throw makes the boss flinch, and filling the charge meter lands a full hit. The third full hit sets off a burst, and the first victory sends the new item into Wardrobe. Later victories still burst. Pip keeps flying and can collect power-ups during combat. Reduced motion shows still combat feedback.
+
+The first victory against the dragon unlocks the **Dragonwing Cape**; the first alien victory unlocks the **Star Courier Helmet**. Existing saved victories qualify automatically. The Dragonwing Cape gives Pip a fire attack and the Star Courier Helmet gives him a laser. Both attacks use the existing charge meter. When both items are equipped, the most recently equipped boss item sets the attack. A small notice offers Equip or Later without delaying the next card. Headwear and capes replace other items in their slot; bags remain independent. Undoing the only qualifying victory temporarily removes access, and redo restores it.
 
 ## See the flight move forward
 

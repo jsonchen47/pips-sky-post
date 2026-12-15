@@ -34,6 +34,8 @@
       this.glideKey = '';
       this.glideMetres = 0;
       this.flightTween = null;
+      this.combat = null;
+      this.previousBoss = "";
       this.courseCache = new Map();
       this.landingStage = null;
       this.keys = {};
@@ -86,7 +88,8 @@
       const onGround=['ready','grounded','landed'].includes(f.phase);
       const pipY = onGround?2500:Math.min(GROUND - 50, cruise + drop);
       // First let Pip fall across the window; follow only near the lower third.
-      const startBand=f.boss?(this.height<350?.78:this.height<550?.58:.43):.28,followBand=f.boss&&this.height<350?.80:.69;
+      const startBand = f.boss ? (this.height < 350 ? .69 : .43) : .28;
+      const followBand = f.boss && this.height < 350 ? .76 : .69;
       const cameraY = onGround ? 2500-this.height*.76 : this.reduced() ? cruise - this.height * (f.boss?startBand:.36) :
         Math.max((this.anchor ?? cruise) - this.height * startBand, pipY - this.height * followBand);
       return {x: distance * FORWARD_SCALE - WIDTH * .32, y: Math.min(cameraY,GROUND-this.height*.82),
@@ -121,7 +124,16 @@
       if(!newContext&&!rewound&&!still&&glideKey===this.glideKey&&drift.metres>this.glideMetres)this.burst=1;
       this.glideKey=glideKey;
       this.glideMetres=drift.metres;
+      if (newContext || rewound || !state.active || state.overview) this.combat = null;
       if(newContext||rewound){this.travel=0;this.burst=0;this.rush=0;this.flightTween=null;this.courseCache.clear();this.layers['course-pickups'].innerHTML='';this.landingStage=null;}
+      if (freshEffect) {
+        const canFight = state.active && !state.overview && !newContext && !rewound && this.previousPhase === 'flying';
+        const nextCombat = canFight
+          ? SkyCombat.exchange(state.effect, state.flight.boss, this.previousBoss, state.card_kind, state.equipped || []) : null;
+        if (nextCombat || this.combat?.result !== 'victory' || !canFight) this.combat = nextCombat;
+      }
+      this.previousBoss = state.flight.boss;
+      this.previousPhase = state.flight.phase;
       const landed = state.flight.phase === 'landed';
       const showsFlight = landed ? state.effect?.kind === 'finish' : ['flying','grounded'].includes(state.flight.phase);
       if(freshEffect && showsFlight && !still && this.camera && !newContext && !rewound){
@@ -160,7 +172,8 @@
       this.lastDistance = geometryDistance;
       this.runKey = runKey;
       if(freshEffect || (this.reduced() && landed))this.draw();
-      if (!SkyMotion.canAnimate(state,!!this.flightTween?.track.active,document.hidden)) {
+      const combatMoving = !!this.combat && !this.reduced();
+      if (!SkyMotion.canAnimate(state,!!this.flightTween?.track.active || combatMoving,document.hidden)) {
         this.stop();
         return;
       }
@@ -170,7 +183,7 @@
           this.camera = {...this.target};
           this.draw();
         }
-      } else if (this.flightTween?.track.active || this.cruising() || ['x', 'y', 'pipX', 'pipY', 'route'].some(key => Math.abs(this.camera[key] - this.target[key]) > .08)) {
+      } else if (combatMoving || this.flightTween?.track.active || this.cruising() || ['x', 'y', 'pipX', 'pipY', 'route'].some(key => Math.abs(this.camera[key] - this.target[key]) > .08)) {
         this.schedule();
       }
     }
@@ -189,6 +202,11 @@
       this.frame = 0;
       const dt = this.lastTime ? Math.min((now - this.lastTime) / 1000, .05) : 1 / 60;
       this.lastTime = now;
+      if (this.combat) {
+        this.combat.elapsed += dt;
+        if (this.combat.elapsed >= SkyCombat.duration(this.combat)) this.combat = null;
+      }
+      const bracing = this.combat?.result === 'strike' && !this.combat.guarded && this.combat.elapsed < SkyCombat.IMPACT;
       // A quiet continuous glide, with a short stronger sweep on submitted cards.
       // Recheck here as well: no background motion after a focus/view change.
       if(this.cruising()||this.flightTween?.track.active){
@@ -198,7 +216,7 @@
       }
       let unsettled = false;
       if(this.flightTween){
-        const shot=this.flightTween,p=shot.track.step(dt),x=p.distance,y=2500-p.height*HEIGHT_SCALE;
+        const shot=this.flightTween,p=shot.track.step(bracing ? 0 : dt),x=p.distance,y=2500-p.height*HEIGHT_SCALE;
         if(shot.boosts.some(distance=>distance<=x)){
           shot.track.kick(620);
           shot.boosts=shot.boosts.filter(distance=>distance>x);
@@ -206,7 +224,7 @@
         }
         this.camera.pipX=x*FORWARD_SCALE;this.camera.pipY=y;
         this.camera.x+=(x*FORWARD_SCALE-WIDTH*.32-this.camera.x)*(1-Math.exp(-dt/.08));
-        const cameraY=Math.min(shot.track.landing?y-this.height*.76:Math.max((this.anchor??y)-this.height*.28,y-this.height*.69),GROUND-this.height*.82);
+        const cameraY=Math.min(shot.track.landing?y-this.height*.76:Math.max((this.anchor??y)-this.height*(this.state.flight.boss?.43:.28),y-this.height*.69),GROUND-this.height*.82);
         this.camera.y+=(cameraY-this.camera.y)*(1-Math.exp(-dt/.28));this.camera.distance=x;this.camera.route=this.target.route-(this.state.flight.distance-x);
         unsettled=shot.track.active||Math.abs(this.camera.y-cameraY)>.08||Math.abs(this.camera.x-(x*FORWARD_SCALE-WIDTH*.32))>.08;
         if(!shot.track.active){this.flightTween=null;if(this.state.flight.phase==='landed')this.landingStage='touchdown';}
@@ -221,7 +239,7 @@
       }
       if(!this.flightTween)this.camera.distance=this.camera.pipX/FORWARD_SCALE;
       this.draw();
-      if (unsettled || this.cruising()) this.schedule();
+      if (unsettled || this.combat || this.cruising()) this.schedule();
       else this.lastTime = 0;
     }
 
@@ -293,6 +311,70 @@
       layer.setAttribute('transform',`translate(${-x} ${-y})`);
     }
 
+    drawCombat(actorX, actorY) {
+      const layer = this.layers['boss-actor'];
+      const combatLayer = this.layers['combat-effect'];
+      const action = this.combat;
+      const boss = action?.kind || (this.state.flight.phase === 'landed' ? '' : this.state.flight.boss);
+      const reduced = this.reduced();
+      const sceneShort = this.height < 350;
+      const size = Math.min(clamp(this.height / 315, .29, .96), this.height / 205);
+      const motion = SkyCombat.pose(action, reduced);
+      const retreat = reduced && action?.result === 'victory';
+      const x = (sceneShort ? 430 : 391) + motion.x;
+      const showBoss = boss && !retreat && motion.opacity > .001;
+      const y = (sceneShort ? Math.min(this.height * .36, this.height - size * 158 - 18) : this.height * .42) + motion.y;
+      this.content('boss-actor', boss || '', () => boss ? SkyArt.encounter(boss) : '');
+      layer.style.display = showBoss ? '' : 'none';
+      layer.setAttribute('transform', `translate(${x} ${y}) scale(${size}) rotate(${motion.angle} 100 85)`);
+      layer.setAttribute('opacity', motion.opacity);
+      layer.dataset.boss = boss || '';
+      layer.classList.toggle('boss-attacking', motion.attack);
+      if (boss === 'dragon') layer.style.setProperty('--jaw-angle', `${motion.jaw ?? 0}deg`);
+      if (!action || !boss) {
+        this.drawGift(null);
+        if (combatLayer.firstElementChild) combatLayer.innerHTML = '';
+        combatLayer.removeAttribute('data-combat-result');
+        return;
+      }
+      const pip = {x: actorX + 119 * this.scale, y: actorY + 66 * this.scale};
+      const mouth = {x: x + (boss === 'dragon' ? 24 : 35) * size, y: y + (boss === 'dragon' ? 89 : 107) * size};
+      const target = {x: x + (boss === 'dragon' ? 64 : 88) * size, y: y + (boss === 'dragon' ? 71 : 92) * size};
+      combatLayer.dataset.combatResult = action.result;
+      // Victory artwork stays at the impact point while the defeated boss falls away.
+      const impactPoint = action.result === 'victory'
+        ? {x: target.x - motion.x, y: target.y - motion.y}
+        : target;
+      combatLayer.innerHTML = SkyCombat.effects(action, pip, mouth, impactPoint, reduced);
+      this.drawGift(action.gift && !reduced ? action : null, impactPoint);
+    }
+
+    drawGift(action, origin) {
+      const gift = document.getElementById('boss-gift');
+      if (!action || action.elapsed < .42 || this.state.view !== 'flight' || !this.state.unlocked.includes(action.gift)) {
+        if (!gift.hidden) gift.hidden = true;
+        return;
+      }
+      const label = action.gift === 'dragon' ? 'Dragonwing Cape' : 'Star Courier Helmet';
+      if (gift.dataset.item !== action.gift) {
+        gift.dataset.item = action.gift;
+        gift.innerHTML = SkyArt.cosmetic(action.gift);
+        gift.title = label;
+      }
+      const scene = this.host.getBoundingClientRect();
+      const wardrobe = document.getElementById('wardrobe-tab').getBoundingClientRect();
+      const scale = scene.width / WIDTH;
+      const x = scene.left + origin.x * scale;
+      const y = scene.top + origin.y * scale;
+      const fly = clamp((action.elapsed - .76) / .73, 0, 1);
+      const pop = clamp((action.elapsed - .42) / .25, 0, 1);
+      const targetX = wardrobe.left + wardrobe.width / 2;
+      const targetY = wardrobe.top + wardrobe.height / 2;
+      gift.hidden = false;
+      gift.style.transform = `translate(${x + (targetX - x) * fly}px,${y - 23 * Math.sin(fly * Math.PI) - 17 * pop * (1 - fly) + (targetY - y) * fly}px) translate(-50%,-50%) scale(${(.45 + pop * .55) * (1 - fly * .66)})`;
+      gift.style.opacity = String(fly > .93 ? (1 - fly) / .07 : pop);
+    }
+
     draw() {
       if (!this.camera || !this.state) return;
       const c = this.camera, t = this.target, f = this.state.flight;
@@ -354,14 +436,6 @@
       this.layers['distance-posts'].style.display=this.state.mode==='distance'&&f.phase==='flying'?'':'none';
       this.layers['cloud-layer'].setAttribute('opacity',.48*(1-palette.space*.9));
       this.layers['near-cloud-layer'].setAttribute('opacity',.65*(1-palette.space*.9));
-      const boss=f.boss;
-      this.content('boss-actor',boss,()=>boss?SkyArt.encounter(boss):'');
-      const compactDock=matchMedia('(max-height:470px)').matches;
-      this.layers['boss-actor'].setAttribute('transform',`translate(${compactDock&&this.height<350?435:390} ${this.height*(compactDock?(this.height<350?.02:.35):.50)}) scale(${clamp(this.height/300*.85,.25,.85)})`);
-      const bossEvent=this.state.effect?.mode===this.state.mode?this.state.effect.boss_event:'';
-      const bossKey=`${this.state.effect?.serial}:${bossEvent}`;
-      if(this.bossKey!==bossKey){this.bossKey=bossKey;this.layers['boss-actor'].setAttribute('class',`boss-${bossEvent||'idle'} ${this.reduced()?'still':''}`);}
-      this.layers['boss-actor'].style.display=boss?'':'none';
       this.content('launch-pad',`${f.phase}:${Math.round(c.pipX)}`,()=>['ready','grounded'].includes(f.phase)?`<g transform="translate(${c.pipX-48} 2515)"><path d="M0 0 95-3 104 9 2 12Z" fill="#d6ac4a"/><path d="m10 13-3 17m82-18 5 18" stroke="#233641" stroke-width="4"/></g>`:'');
       const base = 0;
       const actorX = clamp(c.pipX - c.x, WIDTH * .25, WIDTH * .63) - 90 * this.scale;
@@ -398,7 +472,7 @@
       const d=path.filter(p=>p.distance>=c.distance).map((p,i)=>`${i?'L':'M'}${p.distance*FORWARD_SCALE} ${2500-p.height*HEIGHT_SCALE}`).join(' ');
       this.content('aim-path',d+':'+!!this.plan?.turn.aligned,()=>d?`<path d="${d}" fill="none" stroke="${this.plan.turn.aligned?'#f4cd7e':'#bed4d1'}" stroke-width="3" stroke-dasharray="5 8" opacity=".7"/>`:'');
       this.layers['aim-path'].setAttribute('transform',`translate(${-c.x} ${-c.y})`);
-      this.content('combat-effect',bossKey,()=>!this.reduced()&&['hit','strike'].includes(bossEvent)?`<path class="combat-bolt" d="M${actorX+90*this.scale} ${actorY+60*this.scale} Q320 ${this.height*.18} 480 ${this.height*.4}" fill="none" stroke="${bossEvent==='hit'?'#d6ac4a':'#cc7765'}" stroke-width="6" stroke-dasharray="8 16"/>`:'');
+      this.drawCombat(actorX, actorY);
 
       const bottom=Math.max(0,Math.floor((2500-c.y-this.height)/HEIGHT_SCALE/100)*100);
       const top=Math.max(0,Math.ceil((2500-c.y)/HEIGHT_SCALE/100)*100);
