@@ -26,6 +26,7 @@
       this.runKey = '';
       this.anchor = null;
       this.eventSerial = 0;
+      this.handoffToken = null;
       this.frame = 0;
       this.lastTime = 0;
       this.travel = 0;
@@ -70,7 +71,7 @@
     }
 
     reduced() {
-      return this.state.settings.reduced_motion || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      return SkyMotion.reduced(this.state.settings);
     }
 
     cruising() {
@@ -96,11 +97,11 @@
         pipX: distance * FORWARD_SCALE, pipY, cruise, distance, fraction, route:SkyWorld.route(s)};
     }
 
-    update(state, pose) {
+    update(state, pose, projected) {
       this.state = state;
       if(state.effect?.mode&&state.effect.mode!==state.mode)pose='glide';
       this.pose = pose;
-      const drift=this.drift=SkyRules.glide(state.flight,state.card_kind,state.flight.phase==='flying'?(state.glide_seconds||0):0);
+      const drift=this.drift=projected?.glide ?? SkyRules.glide(state.flight,state.card_kind,state.flight.phase==='flying'?(state.glide_seconds||0):0);
       const outfit = (state.equipped || []).map(k => 'wear-' + k).join(' ');
       const still = this.reduced() || state.paused;
       const freshEffect = state.effect && state.effect.serial !== this.eventSerial && state.effect.mode === state.mode;
@@ -127,6 +128,7 @@
       if (newContext || rewound || !state.active || state.overview) this.combat = null;
       if(newContext||rewound){this.travel=0;this.burst=0;this.rush=0;this.flightTween=null;this.courseCache.clear();this.layers['course-pickups'].innerHTML='';this.landingStage=null;}
       if (freshEffect) {
+        this.handoffToken = state.side === 'answer' ? state.card_token : null;
         const canFight = state.active && !state.overview && !newContext && !rewound && this.previousPhase === 'flying';
         const nextCombat = canFight
           ? SkyCombat.exchange(state.effect, state.flight.boss, this.previousBoss, state.card_kind, state.equipped || []) : null;
@@ -138,8 +140,13 @@
       const showsFlight = landed ? state.effect?.kind === 'finish' : ['flying','grounded'].includes(state.flight.phase);
       if(freshEffect && showsFlight && !still && this.camera && !newContext && !rewound){
         const from={distance:this.camera.pipX/FORWARD_SCALE,height:Math.max(0,(2500-this.camera.pipY)/HEIGHT_SCALE)};
-        if(!this.flightTween)this.flightTween={track:new SkyMotion.FlightTrack(from),events:[],boosts:[]};
-        const path=state.effect.flight_path?.length?state.effect.flight_path:[{distance:geometryDistance,height:state.flight.lift*10}];
+        let path=state.effect.flight_path?.length?state.effect.flight_path:[{distance:geometryDistance,height:state.flight.lift*10}];
+        if(!this.flightTween){
+          this.flightTween={track:new SkyMotion.FlightTrack(from),events:[],boosts:[]};
+          // The first sample is the timer's final point. Blend into the recall
+          // arc from the displayed glide so a late paint cannot play a vertical dip first.
+          if(state.effect.kind==='success'&&path.length>1&&path[0].distance>=from.distance&&path[0].distance-from.distance<=16)path=path.slice(1);
+        }
         this.flightTween.track.append(path,state.flight.phase!=='flying');
         if(state.effect.kind==='success'||state.effect.rocket_used)this.flightTween.track.kick(420);
         const events=state.effect.route_events||[];
@@ -150,7 +157,7 @@
       }
       if(this.reduced()||!['flying','grounded','landed'].includes(state.flight.phase))this.flightTween=null;
       if(this.reduced() && landed) this.landingStage = 'resting';
-      this.plan=state.flight.phase==='flying'?SkyRules.preview(state.flight,state.card_kind,state.glide_seconds||0,state.turn_timed??state.settings.timer):null;
+      this.plan=state.flight.phase==='flying'?(projected ? projected.aim : SkyRules.preview(state.flight,state.card_kind,state.glide_seconds||0,state.turn_timed??state.settings.timer)):null;
       if(freshEffect && state.effect.distance_earned>0 && !still)this.burst=state.effect.kind==='success'?1:.4;
       if(freshEffect && (state.effect.gust_event==='collected'||state.effect.chain_hits>1) && !still)this.rush=SkyContent.data.balance.wind_pickup.rush_seconds;
       if (newContext || this.lastDistance !== null && geometryDistance < this.lastDistance) this.anchor = cruise;
@@ -173,7 +180,9 @@
       this.runKey = runKey;
       if(freshEffect || (this.reduced() && landed))this.draw();
       const combatMoving = !!this.combat && !this.reduced();
-      if (!SkyMotion.canAnimate(state,!!this.flightTween?.track.active || combatMoving,document.hidden)) {
+      const canFinishMove = state.side === 'question' || landed || this.handoffToken === state.card_token;
+      const submitted = canFinishMove && (!!this.flightTween?.track.active || combatMoving);
+      if (!SkyMotion.canAnimate(state,submitted,document.hidden)) {
         this.stop();
         return;
       }
@@ -200,7 +209,7 @@
 
     animate(now) {
       this.frame = 0;
-      const dt = this.lastTime ? Math.min((now - this.lastTime) / 1000, .05) : 1 / 60;
+      const dt = this.lastTime ? SkyMotion.frameTime((now - this.lastTime) / 1000) : 1 / 60;
       this.lastTime = now;
       if (this.combat) {
         this.combat.elapsed += dt;
@@ -316,6 +325,7 @@
       const combatLayer = this.layers['combat-effect'];
       const action = this.combat;
       const boss = action?.kind || (this.state.flight.phase === 'landed' ? '' : this.state.flight.boss);
+      if (!boss && this.keys['boss-actor'] === '') return;
       const reduced = this.reduced();
       const sceneShort = this.height < 350;
       const size = Math.min(clamp(this.height / 315, .29, .96), this.height / 205);
@@ -544,10 +554,10 @@
 
   let view;
   window.SkyFlight = {height(state){
-    if(!view?.camera||state.settings.reduced_motion||matchMedia('(prefers-reduced-motion: reduce)').matches||view.runKey!==state.mode+':'+state.flight.run_id+':'+state.flight.level)return null;
+    if(!view?.camera||SkyMotion.reduced(state.settings)||view.runKey!==state.mode+':'+state.flight.run_id+':'+state.flight.level)return null;
     return Math.max(0,(2500-view.camera.pipY)/HEIGHT_SCALE);
-  },update(state, pose) {
+  },update(state, pose, projected) {
     if(!view)view = new FlightView();
-    view.update(state, pose);
+    view.update(state, pose, projected);
   }};
 })();

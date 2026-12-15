@@ -3,7 +3,7 @@
   'use strict';
   const $=id=>document.getElementById(id),demo=new URLSearchParams(location.search).get('demo')==='1';
   let state=null,initialized=false,pack,names,items,letters,lastEffect=0,pose='glide',lastView='flight',selectedLetter=0;
-  let lastMapKey='',lastWardrobeKey='',renderedMode=null,dismissedBatch=0,poseTimeout,journeyTimeout,feedback='Your first little gust is waiting.';
+  let lastMapKey='',lastWardrobeKey='',renderedMode=null,dismissedBatch=0,poseTimeout,feedback='Your first little gust is waiting.';
   const format=n=>Number(n).toLocaleString();
   function text(id,value){const node=$(id);if(node&&node.textContent!==String(value))node.textContent=String(value);}
   function send(action,value){
@@ -38,14 +38,9 @@
     if(value.chain_hits)feedback+=` · ${value.chain_hits} pickup${value.chain_hits===1?'':'s'} chained`;
     if(value.turn_aligned)feedback+=' · '+(value.assisted?'assisted turn':'timed swoop');
     if(value.shield_used)feedback+=' · full shield protected your height';
-    if(value.kind==='success'&&!state.settings.reduced_motion&&!state.paused){
-      const scene=$('scene-wrap');scene.classList.remove('paper-journey');void scene.offsetWidth;scene.classList.add('paper-journey');
-      clearTimeout(journeyTimeout);journeyTimeout=setTimeout(()=>scene.classList.remove('paper-journey'),700);
-
-    }
     clearTimeout(poseTimeout);poseTimeout=setTimeout(()=>{pose='glide';renderActor();},value.flight_path?2200:value.rocket_used||value.first_launch?1500:850);
   }
-  function renderActor(){if(state&&initialized)SkyFlight.update(state,pose);}
+  function renderActor(projected){if(state&&initialized)SkyFlight.update(state,pose,projected);}
   function celebration(f){
     const landed=f.phase==='landed';
     const ended=['finished','level_clear','journey_clear','defeat'].includes(f.phase);
@@ -75,7 +70,7 @@
     state=value;SkyAudio.sync(state);effect(value.effect);
     const f=state.flight,journey=state.mode==='journey',level=pack.levels[f.level],completed=state.completed_stops;
     if(switched)feedback=journey?`Journey resumed · ${f.reviews} / ${level.reviews} cards`:`Distance resumed · ${format(f.distance)} m`;
-    $('sky-post').className=(state.settings.reduced_motion?'reduced-motion ':'')+((state.paused||state.audio_hold||state.card_audio||(state.blocked&&state.blocked!=='Enjoy the celebration')||state.side!=='question'||!state.active)?'motion-held ':'')+(state.equipped||[]).map(k=>'wear-'+k).join(' ');
+    $('sky-post').className=(SkyMotion.reduced(state.settings)?'reduced-motion ':'')+((state.paused||state.audio_hold||state.card_audio||(state.blocked&&state.blocked!=='Enjoy the celebration')||state.side!=='question'||!state.active)?'motion-held ':'')+(state.equipped||[]).map(k=>'wear-'+k).join(' ');
     for(const mode of ['distance','journey'])$('mode-'+mode).setAttribute('aria-pressed',state.mode===mode);
     $('finish-button').hidden=journey;$('finish-button').disabled=journey||!['flying','grounded'].includes(f.phase)||f.reviews===0;
     text('mode-label',journey?`DELIVERY ${f.level+1} OF 4`:'2 ROCKETS · 3 LIVES');
@@ -167,12 +162,14 @@
     for(const tab of document.querySelectorAll('.tabs button')){if(tab.dataset.value===view)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current');}
     $('unread').hidden=!Array.from({length:completed+1},(_,i)=>i).some(i=>!state.letters_read.includes(i));
     text('route-hint',journey?'Every rated card carries the letter closer.':'Deliver these letters in Journey mode. Switch modes above whenever you like.');
-    renderActor();
+    renderActor({glide:drift,aim});
     if(view==='route')renderRoute();
     if(enteredRoute)setTimeout(()=>{if(state.view==='route'&&!state.letters_read.includes(selectedLetter))send('letter',selectedLetter);},0);
     if(view==='wardrobe')renderWardrobe();
     if(view==='settings'){
-      for(const [id,key] of [['setting-timer','timer'],['setting-sound','sound'],['setting-music','music'],['setting-motion','reduced_motion']])$(id).checked=state.settings[key];
+      for(const [id,key] of [['setting-timer','timer'],['setting-sound','sound'],['setting-music','music']])$(id).checked=state.settings[key];
+      $('setting-motion').value=state.settings.reduced_motion?'reduced':state.settings.full_motion?'full':'system';
+      text('motion-status',SkyMotion.reduced(state.settings)?'Reduced motion is active.':'Flight animations are active.');
       for(const key of ['sound_volume','music_volume']){const id=key.replace('_','-');if(document.activeElement!==$('setting-'+id))$('setting-'+id).value=state.settings[key]??(key==='sound_volume'?35:18);text(id+'-value',`${state.settings[key]??(key==='sound_volume'?35:18)}%`);}
       if(document.activeElement!==$('setting-seconds'))$('setting-seconds').value=state.settings.seconds;
     }
@@ -209,8 +206,14 @@
         }
         send(action,button.dataset.value);
       });
+      SkyMotion.systemMotion?.addEventListener('change',()=>{if(state)update(state);});
       document.addEventListener('change',e=>{
         const key=e.target.dataset.setting;if(!key)return;
+        if(key==='motion'){
+          const motion=e.target.value;
+          send('settings',{reduced_motion:motion==='reduced',full_motion:motion==='full'});
+          return;
+        }
         const value=e.target.type==='checkbox'?e.target.checked:Number(e.target.value);
         if(['sound_volume','music_volume'].includes(key)&&(!Number.isInteger(value)||value<0||value>100))return;
         if(key==='seconds'&&(!Number.isInteger(value)||value<3||value>120)){e.target.value=state.settings.seconds;return;}
@@ -238,7 +241,7 @@
     parent.postMessage({type:'pip-demo-history',canUndo:journal.some(e=>e.type==='review'&&e.active),canRedo:redoIds.length>0},location.origin);
   }
   function startDemo(){
-    journal=[];ui={creator_links:SkyContent.creatorLinks||[],mode:'distance',settings:{enabled:true,timer:true,seconds:12,seconds_default_version:16,sound:false,music:false,audio_muted:false,sound_volume:35,music_volume:18,reduced_motion:false,mode:'distance'},equipped:[],letters_read:[],active:true,side:'question',card_kind:'new',paused:false,view:'flight',remaining:12,timer_total:12,descent_progress:0,glide_seconds:0,card_token:1,timed_out:false,blocked:'',effect:null};
+    journal=[];ui={creator_links:SkyContent.creatorLinks||[],mode:'distance',settings:{enabled:true,timer:true,seconds:15,seconds_default_version:17,sound:false,music:false,audio_muted:false,sound_volume:35,music_volume:18,reduced_motion:false,mode:'distance'},equipped:[],letters_read:[],active:true,side:'question',card_kind:'new',paused:false,view:'flight',remaining:15,timer_total:15,descent_progress:0,glide_seconds:0,card_token:1,timed_out:false,blocked:'',effect:null};
     window.addEventListener('message',e=>{
       if(e.origin!==location.origin||e.source!==parent)return;const d=e.data;
       if(d?.type==='pip-demo-card'){if(ui.card_kind!==d.card_kind){ui.glide_seconds=0;ui.remaining=ui.settings.seconds;ui.timed_out=false;ui.side=d.side||'question';}ui.card_kind=d.card_kind;demoPublish();}

@@ -70,7 +70,7 @@ try{
  await game.locator('#timer-button').click();await mix('learning');const beforeRed=(await state()).flight.lift;await rate(1);assert.equal((await state()).flight.lift,beforeRed-5);
  await mix('new');const beforeNew=(await state()).flight.lift;for(let i=0;i<8;i++)await rate(1);assert.equal((await state()).flight.lift,beforeNew);assert.equal((await state()).flight.rockets,3);
  report.checks.push('Pause freezes the camera; red misses cost 5 and new misses are free');
- await game.locator('[data-value="settings"]').click();await game.locator('#setting-motion').check();await game.locator('[data-value="flight"]').first().click();await page.waitForTimeout(100);const still=await geometry();await page.waitForTimeout(300);assert.equal((await geometry()).pip.cy,still.pip.cy);
+ await game.locator('[data-value="settings"]').click();await game.locator('#setting-motion').selectOption('reduced');await game.locator('[data-value="flight"]').first().click();await page.waitForTimeout(100);const still=await geometry();await page.waitForTimeout(300);assert.equal((await geometry()).pip.cy,still.pip.cy);
  report.checks.push('Reduced motion uses a still flight view');
  await page.close();
 

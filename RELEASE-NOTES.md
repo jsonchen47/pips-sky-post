@@ -1,3 +1,9 @@
+# Pip’s Sky Post 0.8.4: smoother flight
+
+- Pip follows the full glide arc when you grade another card quickly. Scenery keeps its world position through a boost, and the camera moves in smaller steps after delayed frames.
+- Settings → Flight motion offers Follow system, Full animation and Reduced motion.
+- Questions default to 15 seconds. Profiles on the former default move to 15 seconds once. You can set the duration in Settings.
+
 # Pip’s Sky Post 0.8.3: dragon and alien combat
 
 - The Poststorm Dragon has a new profile, wing art and an animated jaw. On Again, its fire reaches Pip before he loses height.

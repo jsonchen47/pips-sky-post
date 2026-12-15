@@ -42,15 +42,29 @@ class EasierBalance(unittest.TestCase):
         self.assertEqual(project_flight(run,'new',12)['miss_penalty'],0)
 
     def test_default_duration_and_one_time_upgrade(self):
-        self.assertEqual(Ledger().settings['seconds'],12)
-        self.assertEqual(settings_from({'seconds':10})['seconds'],12)
-        for duration in (3,7,12,15,120):
-            self.assertEqual(settings_from({'seconds':duration})['seconds'],duration)
-        self.assertEqual(settings_from({'seconds':10,'seconds_default_version':16})['seconds'],10)
+        self.assertEqual(Ledger().settings['seconds'], 15)
+        self.assertEqual(settings_from({'seconds': 10})['seconds'], 15)
+        self.assertEqual(settings_from({'seconds': 12, 'seconds_default_version': 16})['seconds'], 15)
+        for duration in (3, 7, 12, 15, 120):
+            self.assertEqual(settings_from({'seconds': duration})['seconds'], duration)
+        self.assertEqual(settings_from({'seconds': 10, 'seconds_default_version': 16})['seconds'], 10)
         with tempfile.TemporaryDirectory() as directory:
-            path=Path(directory)/'game.json';ledger=Ledger();ledger.settings['seconds']=10;ledger.save(path)
-            self.assertEqual(Ledger.load(path).settings['seconds'],10)
-            old=json.loads(path.read_text());old['settings'].pop('seconds_default_version');path.write_text(json.dumps(old))
-            upgraded=Ledger.load(path);self.assertEqual(upgraded.settings['seconds'],12)
-            upgraded.settings['seconds']=10;upgraded.save(path)
-            self.assertEqual(Ledger.load(path).settings['seconds'],10)
+            path = Path(directory) / 'game.json'
+            ledger = Ledger()
+            ledger.settings.update(seconds=12, seconds_default_version=16)
+            ledger.save(path)
+            upgraded = Ledger.load(path)
+            self.assertEqual(upgraded.settings['seconds'], 15)
+            upgraded.settings['seconds'] = 12
+            upgraded.save(path)
+            self.assertEqual(Ledger.load(path).settings['seconds'], 12)
+
+    def test_motion_override_is_explicit_and_survives_reload(self):
+        self.assertFalse(settings_from({})['full_motion'])
+        self.assertFalse(settings_from({'full_motion': 'on'})['full_motion'])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'game.json'
+            ledger = Ledger()
+            ledger.settings['full_motion'] = True
+            ledger.save(path)
+            self.assertTrue(Ledger.load(path).settings['full_motion'])

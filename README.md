@@ -10,7 +10,9 @@ A free, offline Anki gamification add-on. Recall flashcards to boost Pip through
 
 Choose timed or untimed flight, chase a Distance score or follow the Journey, and switch optional music and sound effects on or off. Hard, Good and Easy earn identical rewards.
 
-Version **0.8.3** gives the dragon and alien new artwork and combat animations. The dragon breathes fire, the alien fires a beam, and Pip throws a boomerang on each successful recall. Blue menus frame an indigo-purple-rose sky, with warm lanterns and deeper space at 3,000 m.
+Version **0.8.4** keeps the scenery aligned during boosts and preserves flight arcs when cards are rated quickly. The default countdown is 15 seconds, and Flight motion in Settings can follow your system or use your choice for Pip.
+
+Version **0.8.3** gave the dragon and alien new artwork and combat animations. The dragon breathes fire, the alien fires a beam, and Pip throws a boomerang on each successful recall. Blue menus frame an indigo-purple-rose sky, with warm lanterns and deeper space at 3,000 m.
 
 ![Lantern warmth beside sample Anki cards](docs/screenshots/night-study.png)
 
@@ -20,7 +22,7 @@ Install from [AnkiWeb](https://ankiweb.net/shared/info/1395185067) with code **1
 
 For installation from a file:
 
-1. Download [pips-sky-post-0.8.3.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.8.3/pips-sky-post-0.8.3.ankiaddon).
+1. Download [pips-sky-post-0.8.4.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.8.4/pips-sky-post-0.8.4.ankiaddon).
 2. In Anki choose **Tools → Add-ons → Install from file**, select the package, and restart Anki.
 3. Select a deck. Pip’s resizable sidebar opens on the overview; studying uses Anki’s normal cards and answer buttons. Narrow windows put the game underneath.
 
@@ -47,7 +49,7 @@ Regular cards fall **6 metres per active second** and red cards fall **5 metres 
 | Learning/relearning (“red”) | 60 m | At least 120 m or 12% of current height |
 | Regular review | 50 m | At least 200 m or 20% of current height |
 
-These are base values before timing and pickup bonuses. Use whichever penalty is larger. Hard, Good and Easy earn identical rewards. Before timing bonuses, a five-second regular recall gains 20 m and red gains 35 m. At the new 12-second default, regular loses 22 m while red is neutral; new gains 44 m. New misses lose only the slow glide, with no extra penalty. At ten seconds per new card, one recall and nine misses roughly balance height; even a 95% miss sequence loses only about 2.5 m per card. This gives unfamiliar cards room for failed attempts.
+These are base values before timing and pickup bonuses. Use whichever penalty is larger. Hard, Good and Easy earn identical rewards. Before timing bonuses, a five-second regular recall gains 20 m and red gains 35 m. At the 15-second default, an unassisted regular recall loses 40 m, a red recall loses 15 m and a new recall gains 42.5 m. New misses lose only the slow glide, with no extra penalty. At ten seconds per new card, one recall and nine misses roughly balance height; even a 95% miss sequence loses only about 2.5 m per card. This gives unfamiliar cards room for failed attempts.
 
 The optional countdown defaults to twelve seconds. Upgrading changes the old ten-second default to twelve once; other saved durations are retained, and later manual choices stay saved. Timeout reveals once and opens the parachute; **you still choose the rating**. Revealing the answer pauses falling. More Time extends the question at the same fall rate; changing duration retains the fall already made. Untimed mode and Pause remove further time pressure. Audio, typing, dialogs, loss of focus and browsing the other tabs pause active glide time.
 
@@ -108,7 +110,7 @@ Nearby leaves, wind lanterns and cloud wisps pass faster than distant scenery. S
 
 Distance mode has a **post every 100 metres**, with a progress bar and metres remaining to the next post. Journey keeps its delivery progress bar. Passing scenery is a visual glide; saved distance and posts advance through rated cards. Returning to an earlier review with Undo restores the posts and progress.
 
-Movement rests while checking the answer, during Pause, typing/audio/focus holds, browsing menus, ground waiting and score screens. Both the add-on’s reduced-motion setting and the operating system’s preference use static scenery and numeric progress. Motion never gates the next card.
+Movement rests while checking the answer, during Pause, typing/audio/focus holds, browsing menus, ground waiting and score screens. Flight motion follows the system preference by default. Open Settings → Flight motion to choose Full animation or Reduced motion for Pip. Reduced motion uses still scenery and numeric progress. Motion never gates the next card.
 
 ## Optional music and sound
 

@@ -46,7 +46,7 @@ try{
  await page.screenshot({path:path.join(output,'preview-route.png')});checks.push('Every reviewed new card advances Journey, with the newest letter selected');
  await game.locator('[data-value="wardrobe"]').click();await game.locator('[data-value="acorn"]').click();assert.match(await game.locator('[data-value="acorn"]').innerText(),/Wearing/);
  await page.screenshot({path:path.join(output,'preview-wardrobe.png')});checks.push('Wardrobe unlocks are shared between modes');
- await game.locator('[data-value="settings"]').click();await game.locator('#setting-motion').check();await game.locator('#setting-seconds').fill('20');await game.locator('#setting-seconds').dispatchEvent('change');
+ await game.locator('[data-value="settings"]').click();await game.locator('#setting-motion').selectOption('reduced');await game.locator('#setting-seconds').fill('20');await game.locator('#setting-seconds').dispatchEvent('change');
  await game.locator('[data-value="flight"]').first().click();await page.setViewportSize({width:594,height:798});await page.screenshot({path:path.join(output,'preview-narrow.png')});
  const fits=await game.locator('#more-button').evaluate(n=>n.getBoundingClientRect().bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth);assert(fits);checks.push('Settings and compact layout remain usable');
  assert.deepEqual(errors,[]);checks.push('No JavaScript errors');

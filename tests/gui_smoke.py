@@ -228,6 +228,8 @@ def ready_to_reveal():
     assert c.snapshot['overdue_days'] == case['overdue_days']
     assert not getattr(aqt.mw.reviewer, 'auto_advance_enabled', False)
     if not theme_checked:
+        assert c.countdown.total == c.ledger.settings['seconds'] == 15
+        report['checks'].append('A fresh profile starts a native question with a 15-second countdown')
         c.web.evalWithCallback("({ready:!!document.getElementById('flight-sky'),theme:document.documentElement.dataset.theme})", safe(begin_theme_test))
         return
     if case['name'] == 'typed':

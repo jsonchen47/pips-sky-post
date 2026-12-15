@@ -1,6 +1,10 @@
 /* Presentation only: moving scenery never advances the review journal. */
 (() => {
   'use strict';
+  const systemMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const reduced = settings => settings.reduced_motion || (!settings.full_motion && !!systemMotion?.matches);
+  // After a delayed paint, slow the animation instead of crossing several waypoints at once.
+  const frameTime = seconds => Math.max(0, Math.min(1/40, seconds));
   const canCruise=(s,hidden=false,reduced=false)=>!!s&&s.active&&!hidden&&!reduced&&!s.overview&&!s.paused&&!s.blocked&&s.view==='flight'&&s.side==='question'&&s.flight.phase==='flying';
   function canAnimate(s, submitted=false, hidden=false) {
     if (!s.active || hidden || s.audio_hold || s.card_audio || s.overview || s.paused || s.view !== 'flight'
@@ -21,9 +25,17 @@
       const incoming=path.filter(p=>Number.isFinite(p.distance)&&Number.isFinite(p.height)).map(p=>({...p}));
       if(!incoming.length)return;
       const current=this.position,first=incoming[0].distance;
-      let tail=this.points.slice(1).filter(p=>p.distance<first&&p.distance>=current.distance);
-      // Catch up through a continuous bridge rather than replaying a long backlog.
-      if(tail.length>28||first-current.distance>220)tail=[];
+      // Retain the earlier arc when the next card arrives before it has played.
+      let tail=this.points.slice(1).filter(p=>p.distance<=first&&p.distance>=current.distance);
+      let span=0, visible=0;
+      for(let i=0;i<tail.length;i++){
+        const previous=i===0?current:tail[i-1];
+        span+=Math.hypot(tail[i].distance-previous.distance,tail[i].height-previous.height);
+        if(span<=120)visible=i+1;
+      }
+      // Several immediately graded cards can leave seconds of old footage.
+      // Keep the part about to be shown, then join the latest arc continuously.
+      if(span>700)tail=tail.slice(0,visible);
       const future=incoming.filter(p=>p.distance>=current.distance);
       this.points=[{...current},...tail,...future].filter((p,i,a)=>!i||Math.hypot(p.distance-a[i-1].distance,p.height-a[i-1].height)>.0001);
       // Bound visual history if someone grades faster than the animation can run.
@@ -31,7 +43,7 @@
       this.landing=landing;
     }
     step(dt){
-      dt=Math.max(0,Math.min(.05,dt));
+      dt=frameTime(dt);
       let remaining=0;for(let i=1;i<this.points.length;i++)remaining+=Math.hypot(this.points[i].distance-this.points[i-1].distance,this.points[i].height-this.points[i-1].height);
       const target=Math.max(45,Math.min(this.landing?420:850,remaining/.45));
       this.speed+=(target-this.speed)*(1-Math.exp(-dt/.12));let budget=this.speed*dt;
@@ -44,5 +56,5 @@
       return this.position;
     }
   }
-  window.SkyMotion={canCruise,canAnimate,nextPost,FlightTrack};
+  window.SkyMotion={canCruise,canAnimate,nextPost,FlightTrack,reduced,systemMotion,frameTime};
 })();

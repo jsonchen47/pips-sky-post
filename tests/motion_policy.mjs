@@ -1,5 +1,6 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
-const context={window:{}};vm.createContext(context);vm.runInContext(fs.readFileSync('pips_sky_post/web/motion.js','utf8'),context);
+const systemMotion={matches:false};
+const context={window:{matchMedia:()=>systemMotion}};vm.createContext(context);vm.runInContext(fs.readFileSync('pips_sky_post/web/motion.js','utf8'),context);
 const {canCruise,canAnimate,nextPost}=context.window.SkyMotion;
 const base={active:true,view:'flight',side:'question',flight:{phase:'flying'}};
 assert(canCruise(base));assert(!canCruise(base,true));assert(!canCruise(base,false,true));
@@ -30,3 +31,25 @@ const boost=new FlightTrack({distance:0,height:1000});
 boost.append([{distance:80,height:1080}]);
 boost.kick(420);
 assert(boost.step(1/60).distance>4,'A recall moves Pip on the first animation frame');
+
+const route = new FlightTrack({distance:0,height:100});
+route.append([{distance:110,height:280},{distance:240,height:100}]);
+route.append([{distance:240,height:100},{distance:300,height:200}]);
+route.kick(850);
+let summit = 0;
+for(let i=0;i<150&&route.active;i++){
+  const before={...route.position}, after=route.step(i%2?.090:.065);
+  assert(Math.hypot(after.distance-before.distance,after.height-before.height)<=850/40+.001,
+    'Late animation frames must not jump ahead');
+  if(after.distance>90&&after.distance<135)summit=Math.max(summit,after.height);
+}
+assert(!route.active);
+assert(summit>260,'The pending climb must survive ratings submitted more than 220 m ahead');
+assert.equal(route.position.distance,300);
+assert.equal(route.position.height,200);
+const {reduced}=context.window.SkyMotion;
+assert(!reduced({}));
+systemMotion.matches=true;
+assert(reduced({}));
+assert(!reduced({full_motion:true}));
+assert(reduced({reduced_motion:true,full_motion:true}));
