@@ -1,6 +1,5 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
-const systemMotion={matches:false};
-const context={window:{matchMedia:()=>systemMotion}};vm.createContext(context);vm.runInContext(fs.readFileSync('pips_sky_post/web/motion.js','utf8'),context);
+const context={window:{}};vm.createContext(context);vm.runInContext(fs.readFileSync('pips_sky_post/web/motion.js','utf8'),context);
 const {canCruise,canAnimate,nextPost}=context.window.SkyMotion;
 const base={active:true,view:'flight',side:'question',flight:{phase:'flying'}};
 assert(canCruise(base));assert(!canCruise(base,true));assert(!canCruise(base,false,true));
@@ -47,9 +46,3 @@ assert(!route.active);
 assert(summit>260,'The pending climb must survive ratings submitted more than 220 m ahead');
 assert.equal(route.position.distance,300);
 assert.equal(route.position.height,200);
-const {reduced}=context.window.SkyMotion;
-assert(!reduced({}));
-systemMotion.matches=true;
-assert(reduced({}));
-assert(!reduced({full_motion:true}));
-assert(reduced({reduced_motion:true,full_motion:true}));

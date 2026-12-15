@@ -1,8 +1,6 @@
 /* Presentation only: moving scenery never advances the review journal. */
 (() => {
   'use strict';
-  const systemMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-  const reduced = settings => settings.reduced_motion || (!settings.full_motion && !!systemMotion?.matches);
   // After a delayed paint, slow the animation instead of crossing several waypoints at once.
   const frameTime = seconds => Math.max(0, Math.min(1/40, seconds));
   const canCruise=(s,hidden=false,reduced=false)=>!!s&&s.active&&!hidden&&!reduced&&!s.overview&&!s.paused&&!s.blocked&&s.view==='flight'&&s.side==='question'&&s.flight.phase==='flying';
@@ -56,5 +54,5 @@
       return this.position;
     }
   }
-  window.SkyMotion={canCruise,canAnimate,nextPost,FlightTrack,reduced,systemMotion,frameTime};
+  window.SkyMotion={canCruise,canAnimate,nextPost,FlightTrack,frameTime};
 })();

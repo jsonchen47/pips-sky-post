@@ -73,7 +73,7 @@
     }
 
     reduced() {
-      return SkyMotion.reduced(this.state.settings);
+      return this.state.settings.reduced_motion;
     }
 
     cruising() {
@@ -595,7 +595,7 @@
 
   let view;
   window.SkyFlight = {height(state){
-    if(!view?.camera||SkyMotion.reduced(state.settings)||view.runKey!==state.mode+':'+state.flight.run_id+':'+state.flight.level)return null;
+    if(!view?.camera||state.settings.reduced_motion||view.runKey!==state.mode+':'+state.flight.run_id+':'+state.flight.level)return null;
     return Math.max(0,(2500-view.camera.pipY)/HEIGHT_SCALE);
   },update(state, pose, projected) {
     if(!view)view = new FlightView();

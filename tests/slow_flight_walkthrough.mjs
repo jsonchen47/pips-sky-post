@@ -1,4 +1,4 @@
-/* Exercise the native web payload, with slow frames and the system motion preference. */
+/* Exercise the native web payload, with slow frames and the OS requesting reduced motion. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createRequire} from 'node:module';
@@ -44,13 +44,28 @@ try {
   }, seed);
   const actor = page.locator('#pip-actor');
   await actor.waitFor();
+  const initial = await actor.getAttribute('transform');
+  await page.evaluate(() => {
+    // A previous profile with Follow system selected still gets full animation.
+    skyTest.settings.full_motion = false;
+    skyTest.glide_seconds = 2;
+    SkyPost.update(skyTest);
+  });
+  await page.waitForFunction(initial => document.getElementById('pip-actor').getAttribute('transform') !== initial, initial);
+  assert.equal(await page.locator('#motion-shortcut').isVisible(), false);
+  await page.getByRole('button', {name:'Settings', exact:true}).click();
+  assert.equal(await page.locator('#setting-motion').inputValue(), 'full');
+  assert.deepEqual(await page.locator('#setting-motion option').allTextContents(), ['Full animation', 'Reduced motion']);
+  await page.locator('#setting-motion').selectOption('reduced');
+  await page.locator('[data-value="flight"]').first().click();
+  await page.getByRole('button', {name:'Reduced motion', exact:true}).waitFor();
   const still = await actor.getAttribute('transform');
   await page.evaluate(() => {
     skyTest.glide_seconds = 4;
     SkyPost.update(skyTest);
   });
   await page.waitForTimeout(220);
-  assert.equal(await actor.getAttribute('transform'), still, 'Follow system must respect reduced motion');
+  assert.equal(await actor.getAttribute('transform'), still, 'Explicit reduced motion keeps Pip still');
   const anchorError = () => page.locator('#aim-path path').evaluate(path => {
     const start = path.getPointAtLength(0).matrixTransform(path.getCTM());
     const rig = document.getElementById('pip-size');
@@ -68,11 +83,11 @@ try {
     SkyPost.update(skyTest);
   });
   await page.getByRole('button', {name:'Reduced motion', exact:true}).click();
-  assert.equal(await page.locator('#setting-motion').inputValue(), 'system');
-  assert.match(await page.locator('#motion-status').innerText(), /Pip follows your system/);
+  assert.equal(await page.locator('#setting-motion').inputValue(), 'reduced');
+  assert.match(await page.locator('#motion-status').innerText(), /Reduced motion is active for Pip/);
   await page.locator('#setting-motion').selectOption('full');
   assert.match(await page.locator('#motion-status').innerText(), /Flight animations are active/);
-  await page.screenshot({path:'test-results/flight-motion-settings-v084.png'});
+  await page.screenshot({path:'test-results/flight-motion-settings.png'});
   await page.locator('[data-value="flight"]').first().click();
   await page.waitForFunction(still => document.getElementById('pip-actor').getAttribute('transform') !== still, still);
   assert.equal(await page.locator('#motion-shortcut').isVisible(), false);
@@ -119,18 +134,23 @@ try {
   report.forward_metres = result.reward;
   report.frame_delay_ms = 65;
 
-  // Recreate the reported dragon miss under the system's reduced-motion setting.
+  // Recreate the reported dragon miss with reduced motion selected in Pip.
   await page.evaluate(() => {
     const game = SkyRules.initial();
     Object.assign(game.distance, {
       phase:'flying', run_id:5, distance:8335, lift:103.4, boss:'dragon', boss_combo:4,
       pickup_kind:'lantern', pickup_distance:8383, pickup_height:1082
     });
-    Object.assign(skyTest.settings, {reduced_motion:false, full_motion:false});
+    skyTest.settings.reduced_motion = true;
     Object.assign(skyTest, {game, flight:game.distance, side:'question', effect:null, card_token:3,
       card_kind:'overdue', glide_seconds:6, blocked:''});
     SkyPost.update(skyTest);
-    const [next, effect] = SkyRules.review(game, 1, 'overdue', 'distance', 6, true);
+  });
+  await page.getByRole('button', {name:'Reduced motion', exact:true}).waitFor();
+  await page.evaluate(async () => {
+    // Let the controls and scene resize for the newly visible motion shortcut.
+    await new Promise(requestAnimationFrame);
+    const [next, effect] = SkyRules.review(skyTest.game, 1, 'overdue', 'distance', 6, true);
     Object.assign(skyTest, {game:next, flight:next.distance, effect:{...effect, serial:101},
       glide_seconds:0, card_token:4});
     SkyPost.update(skyTest);
@@ -144,10 +164,11 @@ try {
   await flame.waitFor({state:'detached'});
   assert(await anchorError() < .1, 'The next forecast returns at the drawn Pip');
   report.reduced_motion_dragon = true;
+  report.full_motion_with_system_reduce = true;
   assert.deepEqual(report.errors, []);
   report.passed = true;
   console.log(JSON.stringify(report));
 } finally {
-  fs.writeFileSync('test-results/slow-flight-v084.json', JSON.stringify(report, null, 2));
+  fs.writeFileSync('test-results/slow-flight-v086.json', JSON.stringify(report, null, 2));
   await browser.close();
 }

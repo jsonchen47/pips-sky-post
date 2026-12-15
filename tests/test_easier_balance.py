@@ -59,12 +59,16 @@ class EasierBalance(unittest.TestCase):
             upgraded.save(path)
             self.assertEqual(Ledger.load(path).settings['seconds'], 12)
 
-    def test_motion_override_is_explicit_and_survives_reload(self):
-        self.assertFalse(settings_from({})['full_motion'])
-        self.assertFalse(settings_from({'full_motion': 'on'})['full_motion'])
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / 'game.json'
-            ledger = Ledger()
-            ledger.settings['full_motion'] = True
-            ledger.save(path)
-            self.assertTrue(Ledger.load(path).settings['full_motion'])
+    def test_previous_motion_settings_preserve_explicit_reduced_motion(self):
+        self.assertFalse(settings_from({})['reduced_motion'])
+        for old_full_motion in (False, True):
+            with self.subTest(old_full_motion=old_full_motion):
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory) / 'game.json'
+                    ledger = Ledger()
+                    ledger.settings['full_motion'] = old_full_motion
+                    ledger.save(path)
+                    self.assertFalse(Ledger.load(path).settings['reduced_motion'])
+                    ledger.settings['reduced_motion'] = True
+                    ledger.save(path)
+                    self.assertTrue(Ledger.load(path).settings['reduced_motion'])

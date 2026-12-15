@@ -10,6 +10,8 @@ A free, offline Anki gamification add-on. Recall flashcards to boost Pip through
 
 Choose timed or untimed flight, chase a Distance score or follow the Journey, and switch optional music and sound effects on or off. Hard, Good and Easy earn identical rewards.
 
+Version **0.8.6** uses full flight animation by default. Reduced motion remains available in Pip’s settings.
+
 Version **0.8.5** attaches the dotted recall guide to Pip, clears it when you reveal the answer, and shows when reduced motion is active.
 
 Version **0.8.4** keeps the scenery aligned during boosts and preserves flight arcs when cards are rated quickly. The default countdown is 15 seconds, and Flight motion in Settings can follow your system or use your choice for Pip.
@@ -24,7 +26,7 @@ Install from [AnkiWeb](https://ankiweb.net/shared/info/1395185067) with code **1
 
 For installation from a file:
 
-1. Download [pips-sky-post-0.8.5.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.8.5/pips-sky-post-0.8.5.ankiaddon).
+1. Download [pips-sky-post-0.8.6.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.8.6/pips-sky-post-0.8.6.ankiaddon).
 2. In Anki choose **Tools → Add-ons → Install from file**, select the package, and restart Anki.
 3. Select a deck. Pip’s resizable sidebar opens on the overview; studying uses Anki’s normal cards and answer buttons. Narrow windows put the game underneath.
 
@@ -112,7 +114,7 @@ Nearby leaves, wind lanterns and cloud wisps pass faster than distant scenery. S
 
 Distance mode has a **post every 100 metres**, with a progress bar and metres remaining to the next post. Journey keeps its delivery progress bar. Passing scenery is a visual glide; saved distance and posts advance through rated cards. Returning to an earlier review with Undo restores the posts and progress.
 
-Movement rests while checking the answer, during Pause, typing/audio/focus holds, browsing menus, ground waiting and score screens. Flight motion follows the system preference by default. If you see Reduced motion beside the flight controls, select it to open Settings. Flight motion lets you choose Full animation or Reduced motion for Pip. Reduced motion uses still scenery and numeric progress. Motion never gates the next card.
+Movement rests while checking the answer, during Pause, typing/audio/focus holds, browsing menus, ground waiting and score screens. Flight motion defaults to Full animation and uses the setting chosen in Pip. If you see Reduced motion beside the flight controls, select it to open Settings. Flight motion lets you choose Full animation or Reduced motion for Pip. Reduced motion uses still scenery and numeric progress. Motion never gates the next card.
 
 ## Optional music and sound
 

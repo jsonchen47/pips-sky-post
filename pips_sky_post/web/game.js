@@ -70,7 +70,7 @@
     state=value;SkyAudio.sync(state);effect(value.effect);
     const f=state.flight,journey=state.mode==='journey',level=pack.levels[f.level],completed=state.completed_stops;
     if(switched)feedback=journey?`Journey resumed · ${f.reviews} / ${level.reviews} cards`:`Distance resumed · ${format(f.distance)} m`;
-    const reducedMotion=SkyMotion.reduced(state.settings);
+    const reducedMotion=state.settings.reduced_motion;
     $('motion-shortcut').hidden=!reducedMotion;
     $('sky-post').className=(reducedMotion?'reduced-motion ':'')+((state.paused||state.audio_hold||state.card_audio||(state.blocked&&state.blocked!=='Enjoy the celebration')||state.side!=='question'||!state.active)?'motion-held ':'')+(state.equipped||[]).map(k=>'wear-'+k).join(' ');
     for(const mode of ['distance','journey'])$('mode-'+mode).setAttribute('aria-pressed',state.mode===mode);
@@ -170,8 +170,8 @@
     if(view==='wardrobe')renderWardrobe();
     if(view==='settings'){
       for(const [id,key] of [['setting-timer','timer'],['setting-sound','sound'],['setting-music','music']])$(id).checked=state.settings[key];
-      $('setting-motion').value=state.settings.reduced_motion?'reduced':state.settings.full_motion?'full':'system';
-      text('motion-status',state.settings.reduced_motion?'Reduced motion is active for Pip.':reducedMotion?'Reduced motion is active because Pip follows your system. Choose Full animation to change Pip only.':'Flight animations are active.');
+      $('setting-motion').value=reducedMotion?'reduced':'full';
+      text('motion-status',reducedMotion?'Reduced motion is active for Pip.':'Flight animations are active.');
       for(const key of ['sound_volume','music_volume']){const id=key.replace('_','-');if(document.activeElement!==$('setting-'+id))$('setting-'+id).value=state.settings[key]??(key==='sound_volume'?35:18);text(id+'-value',`${state.settings[key]??(key==='sound_volume'?35:18)}%`);}
       if(document.activeElement!==$('setting-seconds'))$('setting-seconds').value=state.settings.seconds;
     }
@@ -208,12 +208,10 @@
         }
         send(action,button.dataset.value);
       });
-      SkyMotion.systemMotion?.addEventListener('change',()=>{if(state)update(state);});
       document.addEventListener('change',e=>{
         const key=e.target.dataset.setting;if(!key)return;
         if(key==='motion'){
-          const motion=e.target.value;
-          send('settings',{reduced_motion:motion==='reduced',full_motion:motion==='full'});
+          send('settings',{reduced_motion:e.target.value==='reduced'});
           return;
         }
         const value=e.target.type==='checkbox'?e.target.checked:Number(e.target.value);

@@ -1,3 +1,7 @@
+# Pip’s Sky Post 0.8.6: full animation by default
+
+- Pip uses its own motion setting. Profiles that followed the system now use Full animation, and profiles with Reduced motion selected keep that choice.
+
 # Pip’s Sky Post 0.8.5: motion and the flight guide
 
 - The dotted route starts at Pip, updates when the camera is still, and clears when Anki reveals the answer.
