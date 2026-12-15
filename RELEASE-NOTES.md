@@ -1,3 +1,8 @@
+# Pip’s Sky Post 0.8.7: flight guide alignment
+
+- The dotted guide follows Pip’s visible pose during recall boosts and parachuting. It appears after takeoff and rescue flight.
+- Altitude labels use short ticks at the left edge so the flight guide is easy to spot.
+
 # Pip’s Sky Post 0.8.6: full animation by default
 
 - Pip uses its own motion setting. Profiles that followed the system now use Full animation, and profiles with Reduced motion selected keep that choice.

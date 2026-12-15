@@ -2,6 +2,7 @@
 (() => {
   "use strict";
   const WIDTH = 640, FORWARD_SCALE = 4.2, HEIGHT_SCALE = 2.5, HEIGHT_UNIT = 25, GROUND = 2530;
+  const PIP_CENTER = {x: 90, y: 70}, AIM_ORIGIN = {x: 119, y: 61};
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const hash = (x, y = 0) => {
     const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -15,6 +16,7 @@
       this.root = document.getElementById('flight-sky');
       this.host = document.getElementById('scene');
       this.actor = document.getElementById('pip-actor');
+      this.body = this.actor.querySelector('.pip-body');
       this.distanceSign = this.actor.querySelector('.victory-distance');
       this.state = null;
       this.pose = 'glide';
@@ -407,22 +409,40 @@
       };
     }
 
+    aimOrigin() {
+      const actor = this.actorPosition();
+      // In a normal glide the body has no inner transform. Read SVG matrices
+      // only during poses or parachute use, when CSS can move the visible face.
+      if (this.pose !== 'glide' || this.actor.classList.contains('has-parachute')) {
+        const bodyMatrix = this.body.getCTM(), rootMatrix = this.root.getCTM();
+        if (bodyMatrix && rootMatrix) {
+          return new DOMPoint(AIM_ORIGIN.x, AIM_ORIGIN.y).matrixTransform(rootMatrix.inverse().multiply(bodyMatrix));
+        }
+      }
+      return {
+        x: actor.x + (AIM_ORIGIN.x - PIP_CENTER.x) * this.scale,
+        y: actor.y + (AIM_ORIGIN.y - PIP_CENTER.y) * this.scale
+      };
+    }
+
     drawAim() {
       const layer = this.layers['aim-path'];
       const inQuestion = this.state.active && this.state.view === 'flight' && this.state.side === 'question';
-      const path = inQuestion && !this.flightTween && !this.combat ? this.plan?.path : null;
+      const takingOff = !this.reduced() && (this.pose === 'launch' || this.pose === 'rescue');
+      const path = inQuestion && !takingOff && !this.flightTween && !this.combat ? this.plan?.path : null;
       if (!path?.length) {
         this.content('aim-path', '', () => '');
         return;
       }
-      const actor = this.actorPosition(), {x, y} = this.camera;
-      const distance = x + actor.x, height = y + actor.y;
+      const {x, y} = this.camera;
+      const rendered = this.aimOrigin();
+      const distance = x + rendered.x, height = y + rendered.y;
       const ahead = path.filter(point => point.distance * FORWARD_SCALE > distance);
       const d = ahead.length ? `M${distance} ${height}` + ahead.map(point =>
         ` L${point.distance * FORWARD_SCALE} ${2500 - point.height * HEIGHT_SCALE}`).join('') : '';
       const aligned = this.plan.turn.aligned;
       this.content('aim-path', d ? d + ':' + aligned : '', () => d ?
-        `<path d="${d}" fill="none" stroke="${aligned ? '#f4cd7e' : '#bed4d1'}" stroke-width="3" stroke-dasharray="5 8" opacity=".7"/>` : '');
+        `<path d="${d}" fill="none" stroke="${aligned ? '#f4cd7e' : '#bed4d1'}" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8" opacity=".7"/>` : '');
       const transform = `translate(${-x} ${-y})`;
       if (d && layer.getAttribute('transform') !== transform) layer.setAttribute('transform', transform);
     }
@@ -492,8 +512,8 @@
       this.content('launch-pad',`${f.phase}:${Math.round(c.pipX)}`,()=>['ready','grounded'].includes(f.phase)?`<g transform="translate(${c.pipX-48} 2515)"><path d="M0 0 95-3 104 9 2 12Z" fill="#d6ac4a"/><path d="m10 13-3 17m82-18 5 18" stroke="#233641" stroke-width="4"/></g>`:'');
       const base = 0;
       const actor = this.actorPosition();
-      const actorX = actor.x - 90 * this.scale;
-      const actorY = actor.y - 70 * this.scale;
+      const actorX = actor.x - PIP_CENTER.x * this.scale;
+      const actorY = actor.y - PIP_CENTER.y * this.scale;
       this.actor.setAttribute('transform', `translate(${actorX} ${actorY})`);
       this.layers['ordinary-pickup'].style.display='none';
       this.layers['gust-pickup'].style.display='none';
@@ -530,7 +550,7 @@
       this.content('height-ruler',`${bottom}:${top}:${palette.ink}`,()=>{
         let marks='';for(let metres=bottom;metres<=top;metres+=100){
           const y=2500-metres*HEIGHT_SCALE;
-          marks+=`<g class="height-guide" transform="translate(0 ${y})"><path d="M78 0H640" stroke="${palette.ink}" stroke-opacity=".10" stroke-dasharray="4 8"/><text x="12" y="4" font-family="sans-serif" font-size="10" fill="${palette.ink}" opacity=".55">${metres.toLocaleString()} m</text></g>`;
+          marks+=`<g class="height-guide" transform="translate(0 ${y})"><path d="M65 0h12" stroke="${palette.ink}" stroke-opacity=".32"/><text x="12" y="4" font-family="sans-serif" font-size="10" fill="${palette.ink}" opacity=".55">${metres.toLocaleString()} m</text></g>`;
         }return marks;
       });
       this.layers['height-ruler'].setAttribute('transform',`translate(0 ${-c.y})`);

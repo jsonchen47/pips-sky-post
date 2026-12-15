@@ -10,6 +10,8 @@ A free, offline Anki gamification add-on. Recall flashcards to boost Pip through
 
 Choose timed or untimed flight, chase a Distance score or follow the Journey, and switch optional music and sound effects on or off. Hard, Good and Easy earn identical rewards.
 
+Version **0.8.7** keeps the dotted flight guide attached to Pip while his pose changes. Altitude labels use short ruler ticks.
+
 Version **0.8.6** uses full flight animation by default. Reduced motion remains available in Pip’s settings.
 
 Version **0.8.5** attaches the dotted recall guide to Pip, clears it when you reveal the answer, and shows when reduced motion is active.
@@ -26,7 +28,7 @@ Install from [AnkiWeb](https://ankiweb.net/shared/info/1395185067) with code **1
 
 For installation from a file:
 
-1. Download [pips-sky-post-0.8.6.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.8.6/pips-sky-post-0.8.6.ankiaddon).
+1. Download [pips-sky-post-0.8.7.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.8.7/pips-sky-post-0.8.7.ankiaddon).
 2. In Anki choose **Tools → Add-ons → Install from file**, select the package, and restart Anki.
 3. Select a deck. Pip’s resizable sidebar opens on the overview; studying uses Anki’s normal cards and answer buttons. Narrow windows put the game underneath.
 

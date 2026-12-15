@@ -68,8 +68,8 @@ try {
   assert.equal(await actor.getAttribute('transform'), still, 'Explicit reduced motion keeps Pip still');
   const anchorError = () => page.locator('#aim-path path').evaluate(path => {
     const start = path.getPointAtLength(0).matrixTransform(path.getCTM());
-    const rig = document.getElementById('pip-size');
-    const pip = new DOMPoint(90, 70).matrixTransform(rig.getCTM());
+    const body = document.querySelector('#pip-actor .pip-body');
+    const pip = new DOMPoint(119, 61).matrixTransform(body.getCTM());
     return Math.hypot(start.x - pip.x, start.y - pip.y);
   });
   assert(await anchorError() < .1, 'Reduced motion guide starts on the drawn Pip');
@@ -134,6 +134,42 @@ try {
   report.forward_metres = result.reward;
   report.frame_delay_ms = 65;
 
+  // The parachute changes the body transform independently of the camera.
+  await page.evaluate(() => {
+    skyTest.card_kind = 'learning';
+    skyTest.glide_seconds = 4;
+    SkyPost.update(skyTest);
+  });
+  await page.locator('#aim-path path').waitFor();
+  assert(await anchorError() < .1, 'The guide attaches to the parachuting body');
+  await page.setViewportSize({width:340,height:465});
+  await page.waitForFunction(() => {
+    const scene = document.getElementById('scene').getBoundingClientRect();
+    const box = document.getElementById('flight-sky').viewBox.baseVal;
+    return Math.abs(box.height / box.width - scene.height / scene.width) < .001;
+  });
+  assert(await anchorError() < .1, 'The compact sidebar keeps the guide attached');
+  assert.equal(await page.locator('#height-ruler [stroke-dasharray]').count(), 0);
+  report.parachute_and_compact_guide = true;
+
+  // A short recall can end while Pip is still hopping within the sprite.
+  await page.evaluate(() => {
+    const game = SkyRules.initial();
+    Object.assign(game.distance, {phase:'flying', run_id:9, distance:1200, lift:120});
+    Object.assign(skyTest, {game, flight:game.distance, side:'question', effect:null, card_token:6,
+      card_kind:'review', glide_seconds:0, blocked:''});
+    SkyPost.update(skyTest);
+    const [next, effect] = SkyRules.review(game, 3, 'review', 'distance', 8, true);
+    Object.assign(skyTest, {game:next, flight:next.distance, effect:{...effect, serial:102}, card_token:7});
+    SkyPost.update(skyTest);
+    const [hop] = document.querySelector('#pip-actor .pip-body').getAnimations();
+    hop.pause();
+    hop.currentTime = 245;
+  });
+  await page.locator('#aim-path path').waitFor();
+  assert(await anchorError() < .1, 'The guide attaches to the actual body during a recall hop');
+  report.recall_hop_guide = true;
+
   // Recreate the reported dragon miss with reduced motion selected in Pip.
   await page.evaluate(() => {
     const game = SkyRules.initial();
@@ -169,6 +205,6 @@ try {
   report.passed = true;
   console.log(JSON.stringify(report));
 } finally {
-  fs.writeFileSync('test-results/slow-flight-v086.json', JSON.stringify(report, null, 2));
+  fs.writeFileSync('test-results/slow-flight-v087.json', JSON.stringify(report, null, 2));
   await browser.close();
 }
