@@ -4,11 +4,15 @@ from pathlib import Path
 import json
 import tempfile
 import unittest
-from pips_sky_post.core import Game, Run, Ledger, review, project_flight, finish_flight
+from pips_sky_post.core import Game as SavedGame, Run, Ledger, fresh_run, review, project_flight, finish_flight
 from pips_sky_post.content import BALANCES
 from functools import partial
 BALANCE = BALANCES[15]
 review = partial(review, rules_version=15)
+
+def Game(**kwargs):
+    return SavedGame(distance=kwargs.pop('distance', fresh_run('distance', rules_version=15)), journey=kwargs.pop('journey', fresh_run('journey', rules_version=15)), **kwargs)
+
 from pips_sky_post.route_flight import targets, turn
 
 

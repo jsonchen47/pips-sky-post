@@ -41,6 +41,16 @@
   return {lift,fall:q(Math.max(0,run.lift-lift)),raw_penalty:raw,miss_penalty:q(raw-absorbed),glide:drift};
  }
  function end(state,run,reason){run.pickup_kind='';run.phase='finished';run.end_reason=reason;run.new_best=run.distance>state.best_distance;state.best_distance=Math.max(state.best_distance,run.distance);}
+ function singleLife(state){
+  for(const mode of ['distance','journey']){
+   const run=state[mode];run.rockets=0;
+   if(run.phase==='grounded'){
+    if(mode==='distance')end(state,run,'rockets');
+    else{run.end_reason='rockets';run.pickup_kind='';}
+    run.phase='landed';
+   }
+  }
+ }
  function finish(game){
   if(!['flying','grounded'].includes(game.distance.phase)||game.distance.reviews===0)return [game,null];
   const state=clone(game);end(state,state.distance,'manual');
@@ -140,7 +150,9 @@
  function review(game,rating,kind,mode='distance',seconds=0,timed=true){
   if(typeof timed!=='boolean')throw new Error('Invalid timing mode');
   if(![1,2,3,4].includes(rating)||!['new','learning','review','overdue'].includes(kind)||!['distance','journey'].includes(mode)||typeof seconds!=='number'||!Number.isFinite(seconds)||seconds<0)throw new Error('Invalid review');
-  let state=clone(game),run=state[mode],effect;const b=pack().balance,bosses=pack().bosses,new_run=['finished','level_clear','journey_clear','defeat'].includes(run.phase);
+  let state=clone(game),effect;const b=pack().balance,bosses=pack().bosses;
+  if(pack().rules_version>=17)singleLife(state);
+  let run=state[mode];const new_run=['finished','level_clear','journey_clear','defeat'].includes(run.phase);
   if(run.phase==='landed'){state.reviews++;const earned=rating!==1?b.cards[kind].seeds:0;state.seeds+=earned;if(rating!==1)run.phase=mode==='distance'?'finished':'defeat';return [state,{mode,pose:'celebrate',kind:rating!==1?'score':'waiting',new_run:false,rocket_used:false,finished:true,seeds_earned:earned,message:rating!==1?'Your flight score is ready':'Pip is safe · recall a card to see your score'}];}
   if(new_run&&rating===1){state.reviews++;return [state,{mode,pose:'celebrate',kind:'waiting',new_run:false,rocket_used:false,finished:true,message:'Recall a card to return to the launchpad'}];}
   if(new_run){const previous=run,level=run.phase==='level_clear'?run.level+1:run.phase==='journey_clear'?0:run.level;run=fresh(mode,level,run.run_id+1);
@@ -173,7 +185,7 @@
   }
   return [state,effect];
  }
- function restart(game,mode){const state=clone(game),run=state[mode];if(mode==='distance'&&run.distance&&run.phase!=='finished')end(state,run,'restart');
+ function restart(game,mode){const state=clone(game);if(pack().rules_version>=17)singleLife(state);const run=state[mode];if(mode==='distance'&&run.distance&&run.phase!=='finished')end(state,run,'restart');
   const level=run.phase==='level_clear'?run.level+1:run.phase==='journey_clear'?0:run.level;state[mode]=fresh(mode,level,run.run_id+1);
   return [state,{mode,pose:'prepare',kind:'restart',message:'Launchpad ready · your first recall launches Pip'}];
  }

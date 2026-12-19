@@ -1,3 +1,10 @@
+# Pip’s Sky Post 0.8.8: one life
+
+- Each flight and delivery leg has one life. Landing ends the flight.
+- Recall boosts now grant 40 m for regular, 50 m for learning, 55 m for comeback and 45 m for new cards.
+- Smaller forward rewards, fan gusts and tailwinds increase the challenge. New-card miss protection and seed rewards stay available.
+- Existing progress and earlier scores are preserved. Saved grounded flights become completed landings.
+
 # Pip’s Sky Post 0.8.7: flight guide alignment
 
 - The dotted guide follows Pip’s visible pose during recall boosts and parachuting. It appears after takeoff and rescue flight.

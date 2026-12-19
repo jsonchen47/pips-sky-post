@@ -4,11 +4,15 @@ from dataclasses import asdict
 from pathlib import Path
 import tempfile
 import unittest
-from pips_sky_post.core import Game,Run,Ledger,review,project_flight,restart_flight,finish_flight
+from pips_sky_post.core import Game as SavedGame, Run, Ledger, fresh_run,review,project_flight,restart_flight,finish_flight
 
 # Frozen rules-14 regression coverage. Current behavior is in test_flight_course.py.
 from functools import partial
 review = partial(review, rules_version=14)
+
+def Game(**kwargs):
+    return SavedGame(distance=kwargs.pop('distance', fresh_run('distance', rules_version=14)), journey=kwargs.pop('journey', fresh_run('journey', rules_version=14)), **kwargs)
+
 project_flight = partial(project_flight, rules_version=14)
 
 
@@ -71,7 +75,7 @@ class CurrentFlight(unittest.TestCase):
  def test_restart_banks_best_keeps_collections(self):
   g=Game(seeds=500,completed_stops=3,dragon_wins=2,alien_wins=1,distance=Run(distance=1400,boss='dragon',boss_hits=2))
   g,e=restart_flight(g,'distance')
-  self.assertEqual((g.distance.phase,g.distance.lift,g.distance.rockets,g.distance.boss),('ready',0,2,''))
+  self.assertEqual((g.distance.phase,g.distance.lift,g.distance.rockets,g.distance.boss),('ready',0,0,''))
   self.assertEqual((g.seeds,g.completed_stops,g.dragon_wins,g.alien_wins,g.best_distance),(500,3,2,1,1400))
  def test_dragon_and_alien_thresholds_and_priority(self):
   for height,distance,boss in [(100,7970,'dragon'),(295,0,'alien'),(295,7970,'alien')]:
@@ -121,34 +125,34 @@ class CurrentFlight(unittest.TestCase):
   g,e=finish_flight(Game(distance=Run(phase='grounded',lift=0,reviews=10,distance=300)))
   self.assertEqual(g.distance.phase,'finished');self.assertTrue(e['finished'])
 
-class TwoRocketRelease(unittest.TestCase):
- def test_all_fresh_flights_have_at_most_two_rockets(self):
+class SingleLifeRelease(unittest.TestCase):
+ def test_all_fresh_flights_have_one_life(self):
   from pips_sky_post.core import fresh_run
-  self.assertEqual(fresh_run('distance').rockets,2)
-  self.assertEqual([fresh_run('journey',n).rockets for n in range(4)],[2,2,1,1])
- def test_old_ready_flight_caps_at_two_without_losing_collections(self):
+  self.assertEqual(fresh_run('distance').rockets,0)
+  self.assertEqual([fresh_run('journey',n).rockets for n in range(4)],[0,0,0,0])
+ def test_old_ready_flight_removes_rescues_without_losing_collections(self):
   with tempfile.TemporaryDirectory() as directory:
    p=Path(directory)/'old.json';old=Ledger(rules_version=8);old.base.seeds=500;old.base.dragon_wins=2;old.save(p)
    current=Ledger.load(p)
-   self.assertEqual((current.state.distance.rockets,current.state.journey.rockets),(2,2))
+   self.assertEqual((current.state.distance.rockets,current.state.journey.rockets),(0,0))
    self.assertEqual((current.state.seeds,current.state.dragon_wins),(500,2))
  def test_upgrade_never_refills_used_rockets(self):
   with tempfile.TemporaryDirectory() as directory:
    for remaining in (0,1,2):
     p=Path(directory)/f'{remaining}.json';old=Ledger(rules_version=8);old.base.distance=Run(rockets=remaining);old.save(p)
-    current=Ledger.load(p);self.assertEqual(current.state.distance.rockets,remaining)
+    current=Ledger.load(p);self.assertEqual(current.state.distance.rockets,0)
     current.save(p);self.assertEqual(Ledger.load(p).state,current.state)
- def test_old_grounded_last_rocket_still_works(self):
+ def test_old_grounded_flight_shows_score_on_recall(self):
   with tempfile.TemporaryDirectory() as directory:
    p=Path(directory)/'old.json';old=Ledger(rules_version=8);old.base.distance=Run(phase='grounded',lift=0,rockets=1);old.save(p)
    current=Ledger.load(p);current.commit(1,1,3,'review')
-   self.assertEqual((current.state.distance.lift,current.state.distance.rockets),(100,0))
+   self.assertEqual((current.state.distance.phase,current.state.distance.lift,current.state.distance.rockets),('finished',0,0))
  def test_mixed_rule_replay_and_undo_preserve_new_budget(self):
   with tempfile.TemporaryDirectory() as directory:
    p=Path(directory)/'old.json';old=Ledger(rules_version=8);old.commit(1,1,3,'new');old.restart();old.commit(2,2,3,'new');old.save(p)
    current=Ledger.load(p);before=current.state
    current.commit(3,3,1,'review',glide_seconds=200);current.commit(4,4,3,'review');after=current.state
-   self.assertEqual(after.distance.rockets,1)
+   self.assertEqual(after.distance.rockets,0)
    current.reconcile([1,2]);self.assertEqual(current.state,before)
    current.reconcile([1,2,3,4]);self.assertEqual(current.state,after)
    current.save(p);self.assertEqual(Ledger.load(p).state,after)
@@ -196,9 +200,56 @@ class LowerSpaceThreshold(unittest.TestCase):
  def test_existing_flight_and_rewards_survive_upgrade(self):
   with tempfile.TemporaryDirectory() as directory:
    p=Path(directory)/'prior.json';old=Ledger(rules_version=9);old.base.distance=Run(lift=350,peak_lift=350,distance=4000);old.base.seeds=2000;old.save(p)
-   current=Ledger.load(p);self.assertEqual(current.state,old.state)
+   current=Ledger.load(p);expected=old.state;expected.distance.rockets=expected.journey.rockets=0;self.assertEqual(current.state,expected)
    current.commit(1,1,3,'review');self.assertEqual(current.state.distance.boss,'alien');self.assertEqual(current.state.seeds,2010)
-   current.reconcile([]);self.assertEqual(current.state,old.state)
+   current.reconcile([]);self.assertEqual(current.state,expected)
  def test_active_encounter_is_not_replaced_on_upgrade(self):
   g,e=review(Game(distance=Run(lift=400,boss='dragon',boss_hits=1,boss_combo=5)),3,'review')
   self.assertEqual((g.distance.boss,g.distance.boss_hits,g.distance.boss_combo),('dragon',1,6))
+
+ def test_current_new_card_practice_over_200_attempts(self):
+  g, _ = review(SavedGame(), 3, 'new', rules_version=RULES_VERSION)
+  for _ in range(10):
+   for rating in [1]*19+[3]:
+    g, _ = review(g, rating, 'new', rules_version=RULES_VERSION, glide_seconds=10)
+  self.assertEqual(g.distance.phase, 'flying')
+  self.assertGreater(g.distance.lift, 30)
+
+class CurrentSingleLife(unittest.TestCase):
+ def test_version_16_save_replays_then_applies_single_life(self):
+  with tempfile.TemporaryDirectory() as directory:
+   path = Path(directory) / 'profile.json'
+   legacy = Ledger(rules_version=16)
+   legacy.commit(1, 11, 3, 'review', glide_seconds=5)
+   legacy.commit(2, 12, 3, 'new', glide_seconds=5)
+   old = legacy.state
+   legacy.save(path)
+   current = Ledger.load(path)
+   old.distance.rockets = old.journey.rockets = 0
+   self.assertEqual(current.state, old)
+   current.commit(3, 13, 3, 'review', glide_seconds=5)
+   after = current.state
+   current.reconcile([1, 2])
+   self.assertEqual(current.state, old)
+   current.reconcile([1, 2, 3])
+   self.assertEqual(current.state, after)
+   current.save(path)
+   self.assertEqual(Ledger.load(path).state, after)
+
+ def test_landing_score_launch_and_final_delivery(self):
+  for mode in ('distance','journey'):
+   g = SavedGame()
+   run = getattr(g, mode)
+   run.phase, run.lift, run.distance, run.reviews = 'flying', 10, 500, 10
+   ended,e = review(g,1,'review',mode,rules_version=RULES_VERSION)
+   self.assertEqual(getattr(ended,mode).phase,'landed')
+   self.assertEqual(getattr(ended,mode).rockets,0)
+   self.assertFalse(e['rocket_used'])
+   score,_=review(ended,3,'review',mode,rules_version=RULES_VERSION)
+   self.assertIn(getattr(score,mode).phase,('finished','defeat'))
+   ready,_=review(score,3,'review',mode,rules_version=RULES_VERSION)
+   launched,_=review(ready,3,'review',mode,rules_version=RULES_VERSION)
+   self.assertEqual((getattr(launched,mode).phase,getattr(launched,mode).rockets),('flying',0))
+  g=SavedGame(journey=Run(lift=1,rockets=0,level=3,reviews=69))
+  g,e=review(g,1,'review','journey',rules_version=RULES_VERSION)
+  self.assertEqual(g.journey.phase,'journey_clear')

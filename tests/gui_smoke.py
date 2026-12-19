@@ -774,7 +774,7 @@ def glide_shield_graded():
     c=controller();glide_after,effect=review(glide_before,1,'review')
     assert c.ledger.state==glide_after
     assert effect['shield_used'] and len(effect['glide_events'])==1
-    assert glide_after.distance.lift==97 and glide_after.distance.distance==1045
+    assert glide_after.distance.lift==97 and glide_after.distance.distance==1038
     report['checks'].append('The native Again submission commits a glide shield once and protects that same answer')
     aqt.mw.undo();later(400,glide_undo)
 

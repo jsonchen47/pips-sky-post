@@ -12,17 +12,17 @@ try{
   const beforeCatch=Number(await page.locator('#pip-actor').getAttribute('data-world-distance'));
   await page.evaluate(()=>tick(4.5));await page.waitForTimeout(250);assert((await page.locator('[data-course-id="0"]').getAttribute('class')).includes('course-caught'));assert((await page.locator('#feedback').innerText()).includes('Glide catch'));
   const afterCatch=Number(await page.locator('#pip-actor').getAttribute('data-world-distance'));
-  assert(afterCatch-beforeCatch>20,'A glide catch surges forward before any rating');
+  assert(afterCatch-beforeCatch>15,'A glide catch surges forward before any rating');
   assert(afterCatch>1010,'Pip flies past the collected pickup');
   assert(await page.locator('.flight-marker').count()>2,'Nearby sky markers provide more than one depth reference');
   const played=await page.evaluate(()=>SkyAudio.status().played);await page.evaluate(()=>{tick(4.6);tick(4.7);tick(4.9);tick(5);});await page.waitForTimeout(400);assert.equal(await page.evaluate(()=>SkyAudio.status().played),played,'Timer ticks cannot replay a catch sound');
   const projection=await page.evaluate(()=>SkyRules.project(live.flight,'review',5));assert.equal(projection.glide.events.length,1);assert.equal(await page.evaluate(()=>live.flight.distance),1000,'A timer must not edit saved distance');
   if(kind==='lantern'){assert(await page.locator('#buff-status').isVisible());assert((await page.locator('#pip-actor').getAttribute('class')).includes('is-warm'));}
-  if(kind==='fan')assert.equal(projection.lift,100);
+  if(kind==='fan')assert.equal(projection.lift,99.5);
   if(kind==='shield'){assert((await page.locator('#shield-label').innerText()).includes('Full shield'));assert.equal(projection.miss_penalty,0);}
   await page.screenshot({path:`test-results/glide-${kind}.png`});
   const result=await page.evaluate(()=>{const [game,effect]=SkyRules.review(live.game,1,'review','distance',5,true);live.game=game;live.flight=game.distance;live.glide_seconds=0;live.card_token++;live.effect={...effect,serial:token+10000};SkyPost.update(live);return {game,effect};});
-  assert.equal(result.effect.glide_events.length,1);assert.equal(result.effect.distance_earned,kind==='fan'?55:45);assert.equal(result.game.seeds,0);if(kind==='shield')assert(result.effect.shield_used);report.checks.push(`${kind}: live glide contact, immediate effect, one sound and one committed reward even on Again`);
+  assert.equal(result.effect.glide_events.length,1);assert.equal(result.effect.distance_earned,kind==='fan'?46:38);assert.equal(result.game.seeds,0);if(kind==='shield')assert(result.effect.shield_used);report.checks.push(`${kind}: live glide contact, immediate effect, one sound and one committed reward even on Again`);
  }
  await page.evaluate(()=>{installPickup('fan');live.paused=true;live.blocked='Flight paused';SkyPost.update(live);});const held=await page.locator('#pip-actor').getAttribute('transform');await page.waitForTimeout(300);assert.equal(await page.locator('#pip-actor').getAttribute('transform'),held);assert.equal(await page.evaluate(()=>SkyRules.project(live.flight,'review',live.glide_seconds).glide.events.length),0);report.checks.push('Paused questions do not acquire contacts from elapsed wall-clock time');
  assert.deepEqual(report.errors,[]);report.passed=true;console.log('Glide pickup walkthrough passed:',report.checks.length);

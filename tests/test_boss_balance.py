@@ -61,13 +61,17 @@ class BossBalance(unittest.TestCase):
                 path = Path(directory) / 'profile.json'
                 old.save(path)
                 current = Ledger.load(path)
-                self.assertEqual(current.state, old.state)
+                expected = old.state
+                expected.distance.rockets = expected.journey.rockets = 0
+                self.assertEqual(current.state, expected)
                 current.commit(10, 10, 3, 'new')
                 won = current.state
                 self.assertEqual(won.dragon_wins, 1)
                 self.assertEqual(current.events[-1]['rules_version'], RULES_VERSION)
                 current.reconcile(range(1, 10))
-                self.assertEqual(current.state, old.state)
+                expected = old.state
+                expected.distance.rockets = expected.journey.rockets = 0
+                self.assertEqual(current.state, expected)
                 current.reconcile(range(1, 11))
                 self.assertEqual(current.state, won)
 

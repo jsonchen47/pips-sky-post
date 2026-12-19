@@ -20,17 +20,18 @@ class EasierBalance(unittest.TestCase):
                 self.assertLess(now['miss_penalty'],old['miss_penalty'])
                 self.assertEqual(BALANCE['cards'][kind]['penalty'],penalty)
 
-    def test_new_card_rules_are_identical_to_previous_release(self):
-        self.assertEqual(BALANCE['cards']['new'],BALANCES[15]['cards']['new'])
-        for rating in (1,2,3,4):
-            for seconds in (0,5,10,12,30):
-                game=Game(distance=Run(lift=100))
-                now,_=review(game,rating,'new',glide_seconds=seconds)
-                old,_=review(game,rating,'new',rules_version=15,glide_seconds=seconds)
-                self.assertEqual(now.distance.lift,old.distance.lift)
+    def test_new_card_misses_keep_practice_protection(self):
+        for key in ('penalty', 'penalty_fraction', 'glide_per_second', 'seeds'):
+            self.assertEqual(BALANCE['cards']['new'][key], BALANCES[16]['cards']['new'][key])
+        self.assertLess(BALANCE['cards']['new']['boost'], BALANCES[16]['cards']['new']['boost'])
+        for seconds in (0, 5, 10, 12, 30):
+            game = Game(distance=Run(lift=100))
+            now, _ = review(game, 1, 'new', glide_seconds=seconds)
+            old, _ = review(game, 1, 'new', rules_version=16, glide_seconds=seconds)
+            self.assertEqual(now.distance.lift, old.distance.lift)
 
     def test_twelve_second_base_recall_net(self):
-        for kind,expected in [('review',-22),('learning',0),('new',44)]:
+        for kind,expected in [('review',-32),('learning',-10),('new',39)]:
             game=Game(distance=Run(lift=100))
             after,_=review(game,3,kind,glide_seconds=12)
             self.assertAlmostEqual((after.distance.lift-100)*10,expected)

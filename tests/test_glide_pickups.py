@@ -26,8 +26,8 @@ class GlidePickups(unittest.TestCase):
         self.assertAlmostEqual(caught['glide']['events'][0]['at'], 4.333)
         self.assertEqual(caught['glide']['warmth'], 2)
         after, effect = review(game, 1, 'review', glide_seconds=5)
-        self.assertEqual(effect['glide_metres'], 25)
-        self.assertEqual(effect['distance_earned'], 45)
+        self.assertEqual(effect['glide_metres'], 20)
+        self.assertEqual(effect['distance_earned'], 38)
         self.assertEqual(after.seeds, game.seeds)
         self.assertEqual(after.distance.warmth, 1)
         self.assertEqual(after.distance.lift, 79)
@@ -37,10 +37,10 @@ class GlidePickups(unittest.TestCase):
         game = self.game('fan')
         heights = [project_flight(game.distance, 'review', t)['lift'] for t in (4.333, 4.433, 4.533, 4.933, 5)]
         self.assertLess(heights[0], heights[1]);self.assertLess(heights[1], heights[2])
-        self.assertEqual(heights[-1], 100)
+        self.assertEqual(heights[-1], 99.5)
         _, effect = review(game, 1, 'review', glide_seconds=4.433)
-        self.assertEqual(effect['glide_metres'], 35)
-        self.assertEqual(effect['distance_earned'], 55)
+        self.assertEqual(effect['glide_metres'], 28)
+        self.assertEqual(effect['distance_earned'], 46)
         self.assertEqual(effect['chain_hits'], 1)
         self.assertEqual(sum(e['id'] == 0 for e in effect['route_events']), 1)
 
@@ -58,7 +58,7 @@ class GlidePickups(unittest.TestCase):
         for seconds in (4.5, 5, 8, 10, 20):
             frame = project_flight(game.distance, 'review', seconds)
             self.assertEqual([e['id'] for e in frame['glide']['events']], [0])
-            self.assertEqual(frame['glide']['metres'], 25)
+            self.assertEqual(frame['glide']['metres'], 20)
         self.assertEqual(game.distance.distance, 1000)
 
     def test_miss_outside_horizontal_or_vertical_reach(self):

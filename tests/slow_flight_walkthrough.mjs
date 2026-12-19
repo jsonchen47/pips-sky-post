@@ -91,7 +91,14 @@ try {
   await page.locator('[data-value="flight"]').first().click();
   await page.waitForFunction(still => document.getElementById('pip-actor').getAttribute('transform') !== still, still);
   assert.equal(await page.locator('#motion-shortcut').isVisible(), false);
-  assert(await anchorError() < .1, 'Full motion guide starts on the drawn Pip');
+  await page.waitForFunction(() => {
+    const path=document.querySelector('#aim-path path');
+    if(!path)return false;
+    const start=path.getPointAtLength(0).matrixTransform(path.getCTM());
+    const body=document.querySelector('#pip-actor .pip-body');
+    const pip=new DOMPoint(119,61).matrixTransform(body.getCTM());
+    return Math.hypot(start.x-pip.x,start.y-pip.y)<.1;
+  });
 
   // Record the same kind of low-altitude pickup chain as the reported clip.
   const result = await page.evaluate(async () => {
@@ -205,6 +212,6 @@ try {
   report.passed = true;
   console.log(JSON.stringify(report));
 } finally {
-  fs.writeFileSync('test-results/slow-flight-v087.json', JSON.stringify(report, null, 2));
+  fs.writeFileSync('test-results/slow-flight-v088.json', JSON.stringify(report, null, 2));
   await browser.close();
 }

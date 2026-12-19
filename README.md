@@ -10,6 +10,8 @@ A free, offline Anki gamification add-on. Recall flashcards to boost Pip through
 
 Choose timed or untimed flight, chase a Distance score or follow the Journey, and switch optional music and sound effects on or off. Hard, Good and Easy earn identical rewards.
 
+Version **0.8.8** gives each flight one life and reduces recall and pickup boosts.
+
 Version **0.8.7** keeps the dotted flight guide attached to Pip while his pose changes. Altitude labels use short ruler ticks.
 
 Version **0.8.6** uses full flight animation by default. Reduced motion remains available in Pip’s settings.
@@ -28,7 +30,7 @@ Install from [AnkiWeb](https://ankiweb.net/shared/info/1395185067) with code **1
 
 For installation from a file:
 
-1. Download [pips-sky-post-0.8.7.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.8.7/pips-sky-post-0.8.7.ankiaddon).
+1. Download [pips-sky-post-0.8.8.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.8.8/pips-sky-post-0.8.8.ankiaddon).
 2. In Anki choose **Tools → Add-ons → Install from file**, select the package, and restart Anki.
 3. Select a deck. Pip’s resizable sidebar opens on the overview; studying uses Anki’s normal cards and answer buttons. Narrow windows put the game underneath.
 
@@ -44,41 +46,41 @@ Older reviewers without native auto-advance still suppress and restore the teste
 
 ## Launch, glide and rescue
 
-A fresh flight waits on the launchpad. **The first correct answer launches Pip to 1,000 m without spending a rocket.** Misses before launch keep him on the ground. There is no height ceiling: the camera follows a larger world, with a numeric altimeter, height guides and saved peak height.
+A fresh flight waits on the launchpad. **The first correct answer launches Pip to 1,000 m.** Misses before launch keep him on the ground. There is no height ceiling: the camera follows a larger world, with a numeric altimeter, height guides and saved peak height.
 
 Regular cards fall **6 metres per active second** and red cards fall **5 metres per active second** while the question is visible. New cards fall gently at **0.5 metres per second**. Comeback reviews fall at **5 metres per second**. Recall adds a fixed boost from the height reached while thinking:
 
 | Pre-answer card type | Recall boost | Extra Again penalty |
 | --- | ---: | --- |
-| New | 50 m | None; practice shield also blocks boss damage |
-| Comeback (60+ days overdue) | 60 m | 100 m or 10% of height |
-| Learning/relearning (“red”) | 60 m | At least 120 m or 12% of current height |
-| Regular review | 50 m | At least 200 m or 20% of current height |
+| New | 45 m | None; practice shield also blocks boss damage |
+| Comeback (60+ days overdue) | 55 m | 100 m or 10% of height |
+| Learning/relearning (“red”) | 50 m | At least 120 m or 12% of current height |
+| Regular review | 40 m | At least 200 m or 20% of current height |
 
-These are base values before timing and pickup bonuses. Use whichever penalty is larger. Hard, Good and Easy earn identical rewards. Before timing bonuses, a five-second regular recall gains 20 m and red gains 35 m. At the 15-second default, an unassisted regular recall loses 40 m, a red recall loses 15 m and a new recall gains 42.5 m. New misses lose only the slow glide, with no extra penalty. At ten seconds per new card, one recall and nine misses roughly balance height; even a 95% miss sequence loses only about 2.5 m per card. This gives unfamiliar cards room for failed attempts.
+These are base values before timing and pickup bonuses. Use whichever penalty is larger. Hard, Good and Easy earn identical rewards. Before timing bonuses, a five-second regular recall gains 10 m and red gains 25 m. At the 15-second default, an unassisted regular recall loses 50 m, a red recall loses 25 m and a new recall gains 37.5 m. New misses lose only the slow glide, with no extra penalty. At ten seconds per new card, one recall and nine misses lose 5 m over ten cards; a 95% miss sequence averages a 2.75 m loss per card. This gives unfamiliar cards room for failed attempts.
 
-The optional countdown defaults to twelve seconds. Upgrading changes the old ten-second default to twelve once; other saved durations are retained, and later manual choices stay saved. Timeout reveals once and opens the parachute; **you still choose the rating**. Revealing the answer pauses falling. More Time extends the question at the same fall rate; changing duration retains the fall already made. Untimed mode and Pause remove further time pressure. Audio, typing, dialogs, loss of focus and browsing the other tabs pause active glide time.
+The optional countdown defaults to 15 seconds. Upgrading from a former default changes it to 15 once; other saved durations are retained, and later manual choices stay saved. Timeout reveals once and opens the parachute; **you still choose the rating**. Revealing the answer pauses falling. More Time extends the question at the same fall rate; changing duration retains the fall already made. Untimed mode and Pause remove further time pressure. Audio, typing, dialogs, loss of focus and browsing the other tabs pause active glide time.
 
-**At ground, Pip equips a jetpack. A wrong answer leaves him there; a correct answer spends one rescue rocket and relaunches to 1,000 m.** Distance starts with two rockets: three lives including the initial flight. A landing with none left ends the run. Reaching the floor during a question also requires a rescue on the committed rating, including a correct one. The final Journey delivery wins before a landing spends a rocket.
+**Each flight has one life.** Pip launches to 1,000 m on his first recall. Landing ends the run, including when his height reaches zero during a question and the review is committed. A final Journey delivery wins before a landing. The score and launchpad sequence prepares the next flight.
 
-Returning to the main deck screen preserves the flight. **Start over** resets only the selected mode to its launchpad and restores its rocket budget, preserving seeds, clothing, letters, completed deliveries, stamps and best scores. A Distance restart banks its current score. An unsubmitted question’s timer restarts when reopened.
+Returning to the main deck screen preserves the flight. **Start over** resets only the selected mode to its launchpad, preserving seeds, clothing, letters, completed deliveries, stamps and best scores. A Distance restart banks its current score. An unsubmitted question’s timer restarts when reopened.
 
 ## Flight rewards and modes
 
-While airborne, every rating moves forward 20 m; recall adds another 10/15/20 m and seeds for regular/red/new. Comeback recalls instead earn 20 bonus metres and 20 seeds. Waiting on the ground counts study effort and Journey card progress without moving forward. Four consecutive recalls charge a tailwind. On the next recall, lining up the turn and catching a course pickup releases 100 extra forward metres and a three-second visual rush. A miss, an unaligned turn or a missed course resets the separate wind chain. Audio, typing, focus, dialogs and Pause hold active thinking time. Untimed mode assists the turn. New/red misses can preserve the ordinary study streak while resetting this separate chain. A bubble arrives at 10, 20, 30…, holding one maximum. It cushions the next nonzero miss penalty by 50 m and preserves the study streak; protected new misses do not spend it. New/red misses preserve the study streak; boss combos always reset on any miss.
+While airborne, every rating moves forward 18 m. Recalls add 8/12/16 m and earn 10/15/20 seeds for regular/red/new cards. Comeback recalls add 16 m and earn 20 seeds. Waiting on the ground counts study effort and Journey card progress without moving forward. Four consecutive recalls charge a tailwind. On the next recall, lining up the turn and catching a course pickup releases 80 extra forward metres and a three-second visual rush. A miss, an unaligned turn or a missed course resets the separate wind chain. Audio, typing, focus, dialogs and Pause hold active thinking time. Untimed mode assists the turn. New/red misses can preserve the ordinary study streak while resetting this separate chain. A bubble arrives at 10, 20, 30…, holding one maximum. It cushions the next nonzero miss penalty by 50 m and preserves the study streak; protected new misses do not spend it. New/red misses preserve the study streak; boss combos always reset on any miss.
 
 **Distance** is the default, with 500 m milestones and a previous-best marker. **Finish Flight** banks a score voluntarily. Pip dances while the next Anki question remains available; its timer waits. After the final landing, the same small Pip falls to the ground, gets up and dances with a sign showing the run distance while fireworks fill the sky. A recalled card opens the flight summary. Another recalled card returns him to the launchpad; a separate recall launches him. Wrong answers keep the current landing, score or launchpad screen. These ratings count once; the animation never blocks Anki. Reduced motion uses a static landing with the same score gate.
 
 **Journey** carries letters through four deliveries:
 
-| Destination | Rated cards | Rockets |
+| Destination | Rated cards | Lives |
 | --- | ---: | ---: |
-| Lantern Village | 40 | 2 |
-| Windmill Ridge | 50 | 2 |
+| Lantern Village | 40 | 1 |
+| Windmill Ridge | 50 | 1 |
 | Star Observatory | 60 | 1 |
 | Old Post Office | 70 | 1 |
 
-Every rated card advances effort, including misses while waiting for launch. Delivery completes after a launch/airborne review; waiting on the launchpad alone cannot deliver a letter. Defeat retries only the current level. The last rating wins before a rescue or defeat; celebrations wait for the next rating. After the final delivery, another tour begins. Route holds collected letters.
+Every rated card advances effort, including misses while waiting for launch. Delivery completes after a launch/airborne review; waiting on the launchpad alone cannot deliver a letter. Defeat retries only the current level. The last rating wins before a defeat; celebrations wait for the next rating. After the final delivery, another tour begins. Route holds collected letters.
 
 Modes preserve separate flights and encounters. Seeds, clothing, letters and stamps are shared. The acorn helmet, satchel and night cape unlock automatically at 1,000, 2,500 and 5,000 lifetime seeds; equipping never spends seeds. Previously earned cosmetics remain available after upgrading. A rest invitation appears every 25 reviews.
 
@@ -86,9 +88,9 @@ Modes preserve separate flights and encounters. Seeds, clothing, letters and sta
 
 A nearby course is generated at launch and after each completed cluster, using saved world distances and heights. Each cluster starts 48 m ahead and contains three targets spaced 30 m apart. The sequence alternates lantern/fan/lantern and lantern/fan/shield. The next course appears after the current sweep, so it cannot be collected during its own creation.
 
-The dotted arc previews a recalled-card maneuver. In timed mode, the regular-card turn window is 3 to 6 active seconds; learning and comeback cards use 2 to 8, and new cards use 1 to 9. A lined-up recall adds 40 forward metres and 20 m lift, or 5 m lift for new cards. Timing locks when the answer is revealed, not when you select the rating. Hard, Good and Easy remain equal. Untimed mode offers assisted turns and wider pickup reach.
+The dotted arc previews a recalled-card maneuver. In timed mode, the regular-card turn window is 3 to 6 active seconds; learning and comeback cards use 2 to 8, and new cards use 1 to 9. A lined-up recall adds 35 forward metres and 15 m lift, or 4 m lift for new cards. Timing locks when the answer is revealed, not when you select the rating. Hard, Good and Easy remain equal. Untimed mode offers assisted turns and wider pickup reach.
 
-During the question, the camera advances slowly by up to 16 provisional metres while Pip descends. These provisional metres do not award score. A committed rating then follows the same world-space path used for collision checks. A caught lantern or shield adds 25 forward metres; a fan adds 35 forward metres and ramps up to 30 m lift over the next 30 m of travel. A catch can extend the sweep into another pickup, up to three per card. Extra coasting beyond the initial arc loses 0.08 m height per forward metre.
+During the question, the camera advances slowly by up to 16 provisional metres while Pip descends. These provisional metres do not award score. A committed rating then follows the same world-space path used for collision checks. A caught lantern or shield adds 20 forward metres; a fan adds 28 forward metres and ramps up to 25 m lift over the next 30 m of travel. A catch can extend the sweep into another pickup, up to three per card. Extra coasting beyond the initial arc loses 0.08 m height per forward metre.
 
 The active waiting glide also checks contact with each target. Falling through a lantern, fan or shield counts before reveal, even if you later choose Again. The fan lifts over 0.6 seconds; warmth or a shield can help with that answer. Bonus distance and saved buffs commit when you submit the rating. Each target counts once across the glide and answer animation; waiting outside a target gives no reward. Reopening an unsubmitted question restarts its provisional glide.
 
@@ -138,7 +140,7 @@ The panel follows Anki’s resolved light/dark theme live, including when Anki f
 
 A regular review **60 or more days past its due date** gets the comeback bonus. This uses Anki’s scheduler day and the original due date for reviews in filtered decks; card age and long intervals alone do not qualify. New and learning/relearning cards keep their own rules. Eligibility is captured before answering and recorded with that review, so a later due-date change cannot alter its undo/redo reward.
 
-Comeback recalls add **60 m**, **20 seeds** and **20 bonus forward metres**. The question glide falls at **5 m/s**. Again costs **100 m or 10% of post-glide height**, whichever is greater, and resets the study streak unless a bubble cushions it. Boss charge is **+4**, giving a hit in three comeback recalls; a boss miss costs at least **125 m or 10% of height**. Completed boss hits stay. The bonus is fixed for all eligible ages and does not grow with additional delay. Hard, Good and Easy remain equal, and Anki scheduling is unchanged.
+Comeback recalls add **55 m**, **20 seeds** and **16 bonus forward metres**. The question glide falls at **5 m/s**. Again costs **100 m or 10% of post-glide height**, whichever is greater, and resets the study streak unless a bubble cushions it. Boss charge is **+4**, giving a hit in three comeback recalls; a boss miss costs at least **125 m or 10% of height**. Completed boss hits stay. The bonus is fixed for all eligible ages and does not grow with additional delay. Hard, Good and Easy remain equal, and Anki scheduling is unchanged.
 
 ## Controls, saves and compatibility
 
@@ -148,7 +150,7 @@ Undo/redo replays recorded active glide, pre-answer category, mode and rules ver
 
 During review, Sky Post temporarily suppresses the tested Speed Focus implementation and native auto-advance, restoring them on exit. Saved deck options are unchanged. Other timer add-ons and timers embedded in templates are not integrated.
 
-Saves are local under `user_files/profiles/`, keyed by profile folder path, and do not sync through Anki. Back up that folder to move progress. Renaming/moving a profile creates a separate save. Version-1 and schema-2 migrations preserve backup copies; unreadable saves are kept for repair. Schema 3 and frozen rules 4 to 15 preserve previous rewards alongside new rules 16. Upgrading caps remaining rockets at two without refilling spent rockets or resetting collections.
+Saves are local under `user_files/profiles/`, keyed by profile folder path, and do not sync through Anki. Back up that folder to move progress. Renaming/moving a profile creates a separate save. Version-1 and schema-2 migrations preserve backup copies; unreadable saves are kept for repair. Schema 3 and frozen rules 4 to 16 preserve previous rewards alongside new rules 16. Upgrading caps remaining rockets at two without refilling spent rockets or resetting collections.
 
 Artwork is authored editable SVG. Content, territory palettes, sky thresholds and encounters live in `web/content/sky-post.json`. The add-on loads no remote assets or telemetry. See [CONTENT-PACKS.md](CONTENT-PACKS.md), [PILOT.md](PILOT.md), [LICENSING.md](LICENSING.md), [UX-REVIEW.md](UX-REVIEW.md) and [TEST-REPORT.md](TEST-REPORT.md). Release details and listing copy are in [RELEASE-NOTES.md](RELEASE-NOTES.md) and [ANKIWEB-LISTING.html](ANKIWEB-LISTING.html).
 

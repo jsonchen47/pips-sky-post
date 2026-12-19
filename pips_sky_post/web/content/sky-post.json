@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "id": "sky-post",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "title": "Pip’s Sky Post",
-  "rules_version": 16,
+  "rules_version": 17,
   "license": "MIT",
   "assets": {
     "pip": "assets/pip.svg",
@@ -30,25 +30,25 @@
       "id": "lantern",
       "name": "Lantern Village",
       "reviews": 40,
-      "rockets": 2
+      "rockets": 0
     },
     {
       "id": "windmill",
       "name": "Windmill Ridge",
       "reviews": 50,
-      "rockets": 2
+      "rockets": 0
     },
     {
       "id": "observatory",
       "name": "Star Observatory",
       "reviews": 60,
-      "rockets": 1
+      "rockets": 0
     },
     {
       "id": "post-office",
       "name": "Old Post Office",
       "reviews": 70,
-      "rockets": 1
+      "rockets": 0
     }
   ],
   "letters": [
@@ -81,38 +81,38 @@
   "balance": {
     "initial_lift": 100,
     "max_lift": null,
-    "distance_rockets": 2,
-    "base_metres": 20,
+    "distance_rockets": 0,
+    "base_metres": 18,
     "tailwind_metres": 100,
     "cards": {
       "new": {
-        "boost": 5,
+        "boost": 4.5,
         "penalty": 0,
-        "bonus": 20,
+        "bonus": 16,
         "seeds": 20,
         "glide_per_second": 0.05,
         "penalty_fraction": 0
       },
       "learning": {
-        "boost": 6,
+        "boost": 5,
         "penalty": 12,
-        "bonus": 15,
+        "bonus": 12,
         "seeds": 15,
         "glide_per_second": 0.5,
         "penalty_fraction": 0.12
       },
       "review": {
-        "boost": 5,
+        "boost": 4,
         "penalty": 20,
-        "bonus": 10,
+        "bonus": 8,
         "seeds": 10,
         "glide_per_second": 0.6,
         "penalty_fraction": 0.2
       },
       "overdue": {
-        "boost": 6,
+        "boost": 5.5,
         "penalty": 10,
-        "bonus": 20,
+        "bonus": 16,
         "seeds": 20,
         "glide_per_second": 0.5,
         "penalty_fraction": 0.1
@@ -122,7 +122,7 @@
     "wind_pickup": {
       "chain": 4,
       "seconds": 9,
-      "metres": 100,
+      "metres": 80,
       "rush_seconds": 3
     },
     "pickups": {
@@ -168,15 +168,15 @@
           8
         ]
       },
-      "lift": 2,
-      "new_lift": 0.5,
-      "metres": 40,
+      "lift": 1.5,
+      "new_lift": 0.4,
+      "metres": 35,
       "arc": 30,
       "coast_drop": 0.08,
       "fan_ramp": 30,
-      "fan_lift": 3,
-      "pickup_metres": 25,
-      "fan_metres": 35,
+      "fan_lift": 2.5,
+      "pickup_metres": 20,
+      "fan_metres": 28,
       "spacing": 30,
       "ahead": 48,
       "offsets": [
@@ -207,9 +207,9 @@
         "y": 14
       },
       "fan_seconds": 0.6,
-      "fan_lift": 30,
-      "fan_metres": 35,
-      "pickup_metres": 25,
+      "fan_lift": 25,
+      "fan_metres": 28,
+      "pickup_metres": 20,
       "max_catches": 3
     }
   },

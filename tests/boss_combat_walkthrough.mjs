@@ -76,7 +76,7 @@ try {
     const hit = await page.evaluate(() => gradeEncounter(3, 4.5));
     assert.equal(hit.flight.boss_hits, 2);
     assert.equal(hit.effect.chain_hits, 3, 'The boss fight still permits a three-pickup chain');
-    assert(hit.flight.distance - beforeBoost >= 150, 'A boss hit earns the full move and pickup distance');
+    assert(hit.flight.distance - beforeBoost >= 125, 'A boss hit earns the full move and pickup distance');
     await page.waitForFunction(before => +document.getElementById('pip-actor').dataset.worldDistance > before + 8, beforeBoost);
     await page.locator('#combat-effect[data-combat-result="hit"] [data-combat-art="boomerang"]').waitFor();
     await page.locator('#combat-effect [data-combat-art="impact"]').waitFor();

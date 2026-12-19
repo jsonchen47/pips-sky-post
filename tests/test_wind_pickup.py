@@ -90,7 +90,9 @@ class WindPickup(unittest.TestCase):
             path = Path(directory) / 'profile.json'
             old.save(path)
             current = Ledger.load(path)
-            self.assertEqual(current.state, old.state)
+            expected = old.state
+            expected.distance.rockets = expected.journey.rockets = 0
+            self.assertEqual(current.state, expected)
             for n in range(5, 9):
                 current.commit(n + 1, n + 1, 3, 'new')
             self.assertEqual(current.state.distance.gust_streak, 4)

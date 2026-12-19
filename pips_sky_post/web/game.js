@@ -33,7 +33,7 @@
     lastEffect=value.serial;pose=value.pose||'glide';
     feedback=state.flight.phase==='landed'?'Safe landing':value.message||feedback;
     if(value.gust_event==='appeared')feedback='Wind charged · line up the next course pickup';if(value.gust_event==='missed')feedback+=' · wind pickup missed';if(value.distance_earned>0)feedback=`+${format(value.distance_earned)} m forward · ${feedback}`;
-    if(value.pickup_event==='collected')feedback+=' · '+({lantern:'Lantern warmth · next 2 cards',fan:'+30 m · fan gust',shield:'Full shield ready'}[value.pickup_type]);
+    if(value.pickup_event==='collected')feedback+=' · '+({lantern:'Lantern warmth · next 2 cards',fan:`+${pack.balance.glide_pickups.fan_lift} m · fan gust`,shield:'Full shield ready'}[value.pickup_type]);
     else if(value.pickup_event==='missed')feedback+=' · pickup passed by';
     if(value.chain_hits)feedback+=` · ${value.chain_hits} pickup${value.chain_hits===1?'':'s'} chained`;
     if(value.turn_aligned)feedback+=' · '+(value.assisted?'assisted turn':'timed swoop');
@@ -75,10 +75,10 @@
     $('sky-post').className=(reducedMotion?'reduced-motion ':'')+((state.paused||state.audio_hold||state.card_audio||(state.blocked&&state.blocked!=='Enjoy the celebration')||state.side!=='question'||!state.active)?'motion-held ':'')+(state.equipped||[]).map(k=>'wear-'+k).join(' ');
     for(const mode of ['distance','journey'])$('mode-'+mode).setAttribute('aria-pressed',state.mode===mode);
     $('finish-button').hidden=journey;$('finish-button').disabled=journey||!['flying','grounded'].includes(f.phase)||f.reviews===0;
-    text('mode-label',journey?`DELIVERY ${f.level+1} OF 4`:'2 ROCKETS · 3 LIVES');
+    text('mode-label',journey?`DELIVERY ${f.level+1} OF 4`:'ONE LIFE');
     text('destination-name',journey?level.name:SkyWorld.at(SkyWorld.route(state)).name);
-    text('seed-count',format(state.seeds));text('distance',format(f.distance));text('streak',f.streak);text('rocket-count',f.rockets);
-    $('rocket-counter').setAttribute('aria-label',`${f.rockets} rescue rockets remaining; recall to relaunch`);
+    text('seed-count',format(state.seeds));text('distance',format(f.distance));text('streak',f.streak);const lives=['ready','flying'].includes(f.phase)?1:0;text('life-count',lives);text('life-label',lives===1?'life':'lives');
+    $('life-counter').setAttribute('aria-label',`${lives} ${lives===1?'life':'lives'} remaining`);
     const frame=SkyRules.project(f,state.card_kind,f.phase==='flying'?(state.glide_seconds||0):0);
     const drift=frame.glide,liveWarmth=drift?.warmth??f.warmth,liveShield=drift?.full_shield??f.full_shield;
     const contactKey=state.mode+':'+f.run_id+':'+state.card_token;
@@ -92,7 +92,7 @@
     text('altitude-scale',`Peak ${format(peak)} m`);$('altitude-scale').title=`View scale 0–${format(scale)} m`;
     const critical=f.phase==='flying'&&frame.raw_penalty>0&&frame.miss_penalty>=frame.lift;
     $('ground-warning').hidden=!critical&&height>0;
-    text('ground-warning',height===0?(f.phase==='landed'?'Safe landing':'Recall to launch'):f.rockets>0?'Next miss: rescue':'Next miss: landing');
+    text('ground-warning',height===0?(f.phase==='landed'?'Safe landing':'Recall to launch'):'Next miss: landing');
     $('altimeter').classList.toggle('low-altitude',height<=200||critical);
     $('altitude-fill').style.transform=`scaleY(${height/scale})`;
     text('lift-value',`${format(Math.round(peak))} m`);$('lift-fill').style.width=(height/scale*100)+'%';
@@ -137,7 +137,7 @@
     if(f.boss){const boss=pack.bosses[f.boss];text('boss-title',boss.name);text('boss-hits',`${f.boss_hits} / ${boss.hits} hits · ${f.boss_combo} / ${boss.combo} charge`);const charge=pack.bosses.recall_charge[state.card_kind],needed=Math.ceil(Math.max(0,boss.combo-f.boss_combo)/charge);text('boss-combo',`${needed} ${state.card_kind==='overdue'?'comeback':state.card_kind==='learning'?'learning':state.card_kind} recall${needed===1?'':'s'} to hit`);text('boss-rule',`Recall +${charge} · Again resets charge`);$('boss-combo-fill').style.width=(f.boss_combo/boss.combo*100)+'%';}
     const windWaiting=f.gust_streak===pack.balance.wind_pickup.chain&&f.phase==='flying',windLeft=Math.max(0,pack.balance.wind_pickup.seconds-(state.glide_seconds||0));
     $('gust-cue').hidden=!windWaiting;$('scene-wrap').classList.toggle('has-gust',windWaiting);
-    text('gust-cue',pack.rules_version>=15?'Wind charged · catch a course pickup for +100 m':frame.lift<=0?'Wind out of reach · recall to relaunch':windLeft<=0?'Wind slipped past · keep gliding':state.paused||state.blocked?'Wind pickup · waiting for you':!timerOn?'Wind pickup · recall to catch':`Wind pickup · ${Math.ceil(windLeft)}s · recall to catch`);
+    text('gust-cue',pack.rules_version>=15?`Wind charged · catch a course pickup for +${pack.balance.wind_pickup.metres} m`:frame.lift<=0?'Wind out of reach · recall to relaunch':windLeft<=0?'Wind slipped past · keep gliding':state.paused||state.blocked?'Wind pickup · waiting for you':!timerOn?'Wind pickup · recall to catch':`Wind pickup · ${Math.ceil(windLeft)}s · recall to catch`);
     $('buff-status').hidden=!liveWarmth;text('buff-status',`◈ ${'▣'.repeat(liveWarmth||0)} Warmth · ${liveWarmth||0} cards`);
     const aim=SkyRules.preview(f,state.card_kind,state.glide_seconds||0,state.turn_timed??timerOn);
     const turn=aim?.turn;
@@ -180,7 +180,7 @@
     const completed=state.completed_stops,current=state.mode==='journey'?state.flight.level+1:completed,key=[completed,current,state.letters_read.join(',')].join(':');
     if(key!==lastMapKey){
       lastMapKey=key;
-      $('route-map').innerHTML=names.map((name,i)=>`<button class="route-stop ${i>completed?'locked':i===current?'current':''}" data-letter="${i}" ${i>completed?'disabled':''}>${SkyArt.islandSvg(i)}<span><span class="stop-title">${name}</span><small>${i===0?'THE FIRST LETTER':`${pack.levels[i-1].reviews} CARDS · ${pack.levels[i-1].rockets} RESCUES`}</small></span><span class="stop-seal">${i>completed?'⌑':state.letters_read.includes(i)?'✓':'✉'}</span></button>`).join('');
+      $('route-map').innerHTML=names.map((name,i)=>`<button class="route-stop ${i>completed?'locked':i===current?'current':''}" data-letter="${i}" ${i>completed?'disabled':''}>${SkyArt.islandSvg(i)}<span><span class="stop-title">${name}</span><small>${i===0?'THE FIRST LETTER':`${pack.levels[i-1].reviews} CARDS · 1 LIFE`}</small></span><span class="stop-seal">${i>completed?'⌑':state.letters_read.includes(i)?'✓':'✉'}</span></button>`).join('');
       selectedLetter=Math.min(selectedLetter,completed);
     }
     showLetter(selectedLetter);

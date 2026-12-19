@@ -84,6 +84,21 @@ def _finish(game: Game, run: Run, reason: str) -> None:
     run.new_best = run.distance > game.best_distance
     game.best_distance = max(game.best_distance, run.distance)
 
+def apply_single_life(game: Game) -> None:
+    # Earlier journals retain their original rescue rules when replayed.
+    # Once the current rules apply, an old grounded run ends safely.
+    for mode in MODES:
+        run = getattr(game, mode)
+        run.rockets = 0
+        if run.phase == 'grounded':
+            if mode == 'distance':
+                _finish(game, run, 'rockets')
+            else:
+                run.end_reason = 'rockets'
+                run.pickup_kind = ''
+            run.phase = 'landed'
+
+
 def finish_flight(game: Game) -> tuple[Game, dict | None]:
     if game.distance.phase not in ('flying', 'grounded') or game.distance.reviews == 0:
         return game, None
@@ -296,7 +311,10 @@ def review(game: Game, rating: int, kind: str, mode: str = 'distance',
     if type(timed) is not bool:
         raise ValueError('Invalid timing mode')
     balance,bosses=BALANCES[rules_version],BOSSES_BY_VERSION[rules_version]
-    state=deepcopy(game);run=getattr(state,mode);new_run=run.phase in ('finished','level_clear','journey_clear','defeat')
+    state=deepcopy(game)
+    if rules_version >= 17:
+        apply_single_life(state)
+    run=getattr(state,mode);new_run=run.phase in ('finished','level_clear','journey_clear','defeat')
     if rules_version >= 15 and run.phase == 'landed':
         state.reviews += 1
         earned = balance['cards'][kind]['seeds'] if rating != 1 else 0
@@ -379,7 +397,10 @@ def review(game: Game, rating: int, kind: str, mode: str = 'distance',
 
 def restart_flight(game: Game, mode: str, rules_version: int = RULES_VERSION) -> tuple[Game, dict | None]:
     if mode not in MODES:raise ValueError('Invalid mode')
-    state=deepcopy(game);run=getattr(state,mode)
+    state=deepcopy(game)
+    if rules_version >= 17:
+        apply_single_life(state)
+    run=getattr(state,mode)
     if mode=='distance' and run.distance and run.phase!='finished':_finish(state,run,'restart')
     level=run.level+1 if run.phase=='level_clear' else 0 if run.phase=='journey_clear' else run.level
     setattr(state,mode,fresh_run(mode,level,run.run_id+1,rules_version))
@@ -468,7 +489,9 @@ class Ledger:
                     result, _ = restart_flight(result,event['mode'],event['rules_version'])
                 else:
                     result, _ = finish_flight(result)
-            if self.rules_version>=9:
+            if self.rules_version >= 17:
+                apply_single_life(result)
+            elif self.rules_version>=9:
                 for mode in MODES:
                     run=getattr(result,mode)
                     run.rockets=min(run.rockets,2)

@@ -194,10 +194,10 @@ class JournalTests(unittest.TestCase):
     def test_undo_final_landing_removes_best(self):
         ledger=Ledger();ledger.base.distance=Run(lift=10,rockets=0,distance=600,reviews=20)
         ledger.commit(1,1,1,'review')
-        self.assertEqual(ledger.state.best_distance,620)
+        self.assertEqual(ledger.state.best_distance,618)
         ledger.reconcile([]);self.assertEqual(ledger.state.best_distance,0)
         self.assertEqual((ledger.state.distance.lift,ledger.state.distance.rockets),(10,0))
-        ledger.reconcile([1]);self.assertEqual(ledger.state.best_distance,620)
+        ledger.reconcile([1]);self.assertEqual(ledger.state.best_distance,618)
 
     def test_undo_delivery_boundary(self):
         ledger=Ledger()
@@ -232,7 +232,7 @@ class JournalTests(unittest.TestCase):
             loaded=Ledger.load(path,resolve_ids=lambda ids:[])
             self.assertEqual((loaded.state.seeds,loaded.state.reviews),(500,100))
             self.assertEqual((loaded.state.completed_stops,loaded.state.journey.level,loaded.state.journey.reviews),(2,2,27))
-            self.assertEqual((loaded.state.distance.lift,loaded.state.distance.rockets),(0,2))
+            self.assertEqual((loaded.state.distance.lift,loaded.state.distance.rockets),(0,0))
             self.assertEqual(loaded.equipped,['acorn']);self.assertEqual(loaded.letters_read,[0,1,2]);self.assertFalse(loaded.settings['timer'])
             self.assertTrue(path.with_suffix('.v1-backup.json').exists())
             loaded.save(path);self.assertEqual(json.loads(path.read_text())['schema'],3)
@@ -247,13 +247,13 @@ class JournalTests(unittest.TestCase):
             old.commit(1,1,3,'review');old.save(path)
             loaded=Ledger.load(path,resolve_ids=lambda ids:ids)
             self.assertEqual((loaded.state.distance.lift,loaded.state.distance.distance),(75,1264))
-            self.assertEqual((loaded.state.distance.rockets,loaded.state.journey.rockets),(1,0))
+            self.assertEqual((loaded.state.distance.rockets,loaded.state.journey.rockets),(0,0))
             self.assertEqual((loaded.state.seeds,loaded.state.best_distance,loaded.state.completed_stops),(510,1500,2))
             self.assertEqual(loaded.equipped,['acorn']);self.assertEqual(loaded.letters_read,[0,1,2])
             self.assertTrue(path.with_suffix('.v3-backup.json').exists())
             loaded.save(path);self.assertEqual(Ledger.load(path).state,loaded.state)
             effect=loaded.commit(2,2,3,'review')
-            self.assertEqual(loaded.state.distance.lift,80)
+            self.assertEqual(loaded.state.distance.lift,79)
             self.assertEqual(loaded.events[-1]['rules_version'],RULES_VERSION)
             loaded.reconcile([]);self.assertEqual(loaded.state.distance.lift,75)
 
@@ -271,7 +271,7 @@ class JournalTests(unittest.TestCase):
             ledger.save(path);loaded=Ledger.load(path)
             self.assertEqual(loaded.state.distance.lift,53.504)
             loaded.commit(4,4,3,'review',glide_seconds=4)
-            self.assertEqual(loaded.state.distance.lift,58.104)
+            self.assertEqual(loaded.state.distance.lift,56.604)
             loaded.reconcile([1,2,3]);self.assertEqual(loaded.state.distance.lift,53.504)
             loaded.reconcile([1,2,3,4]);loaded.save(path)
             self.assertEqual(Ledger.load(path).state,loaded.state)
@@ -299,12 +299,12 @@ class JournalTests(unittest.TestCase):
     def test_high_altitude_and_peak_survive_save_reload_and_undo(self):
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'game.json';ledger=Ledger()
-            for n in range(1,201):ledger.commit(n,n,3,'review')
-            final=ledger.state;ledger.reconcile(range(1,200));previous=ledger.state;ledger.reconcile(range(1,201))
+            for n in range(1,251):ledger.commit(n,n,3,'review')
+            final=ledger.state;ledger.reconcile(range(1,250));previous=ledger.state;ledger.reconcile(range(1,251))
             ledger.save(path);loaded=Ledger.load(path)
             self.assertGreater(final.distance.lift,1000);self.assertEqual(loaded.state,final)
-            loaded.reconcile(range(1,200));self.assertEqual(loaded.state,previous)
-            loaded.reconcile(range(1,201));self.assertEqual(loaded.state,ledger.state)
+            loaded.reconcile(range(1,250));self.assertEqual(loaded.state,previous)
+            loaded.reconcile(range(1,251));self.assertEqual(loaded.state,ledger.state)
 
     def test_invalid_glide_cannot_append_an_event(self):
         ledger=Ledger()

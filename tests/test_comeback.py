@@ -49,8 +49,8 @@ class Comeback(unittest.TestCase):
         self.assertEqual(results[0], results[1])
         self.assertEqual(results[1], results[2])
         g, effect = results[0]
-        self.assertEqual((g.distance.lift, g.seeds, g.distance.distance), (101, 20, 40))
-        self.assertEqual((effect['fall'], effect['rise']), (5, 6))
+        self.assertEqual((g.distance.lift, g.seeds, g.distance.distance), (100.5, 20, 34))
+        self.assertEqual((effect['fall'], effect['rise']), (5, 5.5))
 
     def test_misses_at_low_and_high_altitude_with_bubble(self):
         for lift, penalty in [(100, 10), (1000, 100)]:
@@ -105,7 +105,9 @@ class Comeback(unittest.TestCase):
             path = Path(directory) / 'profile.json'
             old.save(path)
             loaded = Ledger.load(path)
-            self.assertEqual(loaded.state, old.state)
+            expected = old.state
+            expected.distance.rockets = expected.journey.rockets = 0
+            self.assertEqual(loaded.state, expected)
             self.assertEqual(loaded.state.seeds, 10)
             loaded.commit(2, 1, 3, 'overdue', overdue_days=60)
             self.assertEqual(loaded.state.seeds, 30)

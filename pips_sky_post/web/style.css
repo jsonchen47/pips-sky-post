@@ -109,9 +109,9 @@
 .mode-switcher button{font-size:10px;padding:5px 10px;border-radius:3px}
 .mode-switcher button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
 .mode-switcher #finish-button{margin-left:auto;border:1px solid #c9c3ae;font-size:9px}
-.rocket-counter{display:flex;align-items:center;gap:4px;white-space:nowrap;color:var(--ink)}
-.rocket-counter i{display:block;width:11px;height:18px;background:var(--coral);clip-path:polygon(50% 0,75% 28%,75% 55%,100% 90%,65% 80%,50% 100%,35% 80%,0 90%,25% 55%,25% 28%)}
-.rocket-counter b{font-size:17px!important}.rocket-counter small{font-size:8px}
+.life-counter{display:flex;align-items:center;gap:4px;white-space:nowrap;color:var(--ink)}
+
+.life-counter b{font-size:17px!important}.life-counter small{font-size:8px}
 .celebration{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;text-align:center;background:#f4ebd8f5;overflow:auto}
 .celebration-pip{width:150px;height:145px;flex-shrink:0}.celebration-pip svg{width:100%;height:100%;overflow:visible}
 .celebration h2{font:normal 30px/1.1 Georgia,serif;letter-spacing:-.7px}
@@ -128,8 +128,8 @@
 @keyframes rescue-launch{0%{transform:translateY(20px) rotate(14deg)}35%{transform:translateY(-60px) rotate(-15deg)}100%{transform:translateY(0)}}
 @keyframes pip-dance{0%,100%{transform:rotate(-8deg) translateY(0)}25%{transform:rotate(8deg) translateY(-12px)}50%{transform:rotate(-7deg) translateY(0)}75%{transform:rotate(7deg) translateY(-12px)}}
 @media(max-height:700px){.celebration{flex-direction:row;gap:12px;padding:12px}.celebration-pip{width:92px;height:100px}.celebration-copy{min-width:0}.celebration h2{font-size:23px}.celebration .final-score{font-size:25px;margin:7px 0}.celebration .eyebrow{font-size:6px;letter-spacing:1px}.celebration #personal-best{font-size:9px}.celebration .next-flight{font-size:8px;margin-top:7px}}
-@media(max-height:470px){.mode-switcher{padding:4px 12px;min-height:30px}.mode-switcher button{font-size:9px;padding:4px 8px}.celebration{padding:8px;gap:5px}.celebration-pip{width:64px;height:75px}.celebration h2{font-size:19px}.celebration .final-score{font-size:21px}.celebration .eyebrow{display:none}.celebration .next-flight{font-size:7px}.celebration #personal-best{font-size:8px}.rocket-counter b{font-size:14px!important}.rocket-counter small{font-size:7px}}
-@media(max-height:470px) and (max-width:459px){.flight-numbers .streak{display:none}.flight-numbers{gap:3px}.rocket-counter i{height:14px;width:9px}.flight-numbers b{font-size:17px}.celebration-pip{width:48px;height:65px}.celebration .final-score{font-size:17px}.celebration h2{font-size:17px}.celebration .next-flight{font-size:6px}.celebration #personal-best{font-size:7px}}
+@media(max-height:470px){.mode-switcher{padding:4px 12px;min-height:30px}.mode-switcher button{font-size:9px;padding:4px 8px}.celebration{padding:8px;gap:5px}.celebration-pip{width:64px;height:75px}.celebration h2{font-size:19px}.celebration .final-score{font-size:21px}.celebration .eyebrow{display:none}.celebration .next-flight{font-size:7px}.celebration #personal-best{font-size:8px}.life-counter b{font-size:14px!important}.life-counter small{font-size:7px}}
+@media(max-height:470px) and (max-width:459px){.flight-numbers .streak{display:none}.flight-numbers{gap:3px}.flight-numbers b{font-size:17px}.celebration-pip{width:48px;height:65px}.celebration .final-score{font-size:17px}.celebration h2{font-size:17px}.celebration .next-flight{font-size:6px}.celebration #personal-best{font-size:7px}}
 
 /* A two-line destination and the score need separate space in a tiny dock. */
 .flight-view.is-ended .lift-track i{transition:none}
@@ -347,3 +347,5 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-
 
 .setting select{max-width:55%;padding:6px;border:1px solid var(--line);border-radius:4px;background:var(--cream);color:var(--ink);font:inherit;font-size:12px}
 .setting select:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+
+.life-icon{font-size:17px;line-height:1;color:var(--coral)}
