@@ -417,8 +417,8 @@ def settings_from(value: dict) -> dict:
         legacy_default = 12 if version == 16 else 10
         if version == DEFAULT_SETTINGS['seconds_default_version'] or seconds != legacy_default:
             result['seconds'] = seconds
-    for key in ('sound_volume', 'music_volume'):
-        if type(value.get(key)) is int and 0 <= value[key] <= 100:
+    for key, maximum in (('sound_volume', 400), ('music_volume', 100)):
+        if type(value.get(key)) is int and 0 <= value[key] <= maximum:
             result[key] = value[key]
     if value.get('mode') in MODES:
         result['mode'] = value['mode']

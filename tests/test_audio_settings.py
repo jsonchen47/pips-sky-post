@@ -20,14 +20,16 @@ class AudioSettings(unittest.TestCase):
         self.assertEqual((values['sound_volume'], values['music_volume']), (0, 100))
         self.assertTrue(values['music'])
         self.assertTrue(values['audio_muted'])
-        for invalid in (-1, 101, True, '50', 0.5):
+        boosted = settings_from({'sound_volume': 400, 'music_volume': 101})
+        self.assertEqual((boosted['sound_volume'], boosted['music_volume']), (400, 18))
+        for invalid in (-1, 401, True, '50', 0.5):
             value = settings_from({'sound_volume': invalid, 'music_volume': invalid})
             self.assertEqual((value['sound_volume'], value['music_volume']), (35, 18))
 
     def test_profile_save_restores_audio_without_changing_game(self):
         ledger = Ledger()
         before = ledger.state
-        ledger.settings.update(sound=True, music=True, audio_muted=True, sound_volume=42, music_volume=23)
+        ledger.settings.update(sound=True, music=True, audio_muted=True, sound_volume=350, music_volume=23)
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'profile.json'
             ledger.save(path)

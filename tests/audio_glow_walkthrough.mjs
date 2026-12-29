@@ -8,8 +8,14 @@ try{
  await frame.locator('#audio-button').click();await page.waitForTimeout(300);assert.equal((await status()).contextState,'running');assert((await status()).musicRunning);assert((await state()).settings.sound&&(await state()).settings.music);
  await frame.locator('#timer-button').click();await page.locator('#reveal').click();await page.locator('[data-rating="3"]').click();await page.waitForTimeout(120);assert.equal((await status()).lastCue,'launch');assert((await status()).played>0);
  await frame.locator('#audio-button').click();await page.waitForTimeout(150);assert.equal((await status()).voices,0);assert(!(await status()).musicRunning);assert((await state()).settings.audio_muted);await frame.locator('#audio-button').click();await page.waitForTimeout(200);assert((await status()).musicRunning);report.checks.push('Audio starts off, trusted speaker click starts music/effects, launch has a cue, and master mute/unmute works immediately');
- await frame.locator('[data-value="settings"]').click();await frame.locator('#setting-music').uncheck();await page.waitForTimeout(150);assert(!(await status()).musicRunning);assert((await state()).settings.sound);await frame.locator('#audio-preview').click();await page.waitForTimeout(50);assert.equal((await status()).lastCue,'wind');
+ await frame.getByRole('button',{name:'Settings',exact:true}).click();await frame.locator('#setting-music').uncheck();await page.waitForTimeout(150);assert(!(await status()).musicRunning);assert((await state()).settings.sound);await frame.locator('#audio-preview').click();await page.waitForTimeout(50);assert.equal((await status()).lastCue,'wind');
  await frame.locator('#setting-music-volume').press('Home');await page.waitForTimeout(120);assert.equal((await state()).settings.music_volume,0);assert.equal((await state()).settings.sound_volume,35);await frame.locator('#setting-music-volume').press('End');await page.waitForTimeout(120);assert.equal((await state()).settings.music_volume,100);await frame.locator('#setting-music').check();await page.waitForTimeout(150);assert((await status()).musicRunning);assert(await frame.locator('#creator-support').isVisible());assert.deepEqual((await state()).creator_links,[{id:'tip',url:'https://ko-fi.com/jaysun47',label:'Support Pip'}]);await page.screenshot({path:'test-results/audio-settings-light.png'});report.checks.push('Independent toggles, volume endpoints, preview cue and the configured Ko-fi support link work in Settings');
+ const effects=frame.locator('#setting-sound-volume');
+ await effects.press('End');
+ assert.equal((await state()).settings.sound_volume,400);
+ assert.equal((await state()).settings.music_volume,100);
+ assert.equal(await frame.locator('#sound-volume-value').innerText(),'400%');
+ await effects.fill('35');
  const saved=await state();await page.close();const dock=await browser.newPage({viewport:{width:420,height:850}});dock.on('pageerror',e=>report.errors.push(e.message));await dock.goto('http://127.0.0.1:8785/pips_sky_post/web/index.html');await dock.waitForFunction(()=>!!window.SkyPost);await dock.waitForTimeout(300);
  report.waveforms=await dock.evaluate(async()=>{
   const results=[];
@@ -20,6 +26,17 @@ try{
   return results;
  });
  for(const wave of report.waveforms){assert(wave.rms>.0001,`${wave.name} silent`);assert(wave.peak<.95,`${wave.name} clips`);if(wave.name==='music')assert(wave.seam<.02,'Music loop has an abrupt edge');}report.checks.push('Fifteen original effect clips and the seamless original score decode as non-silent, unclipped audio');
+ const maxEffect=Math.max(...report.waveforms.filter(w=>w.name!=='music').map(w=>w.peak));
+ const musicPeak=report.waveforms.find(w=>w.name==='music').peak;
+ report.peakBounds=await dock.evaluate(({maxEffect,musicPeak})=>{
+   const engine=new SkyAudio.AudioEngine();
+   engine.state={settings:{sound_volume:100}};
+   const oldGain=engine.effectsGain(1);
+   engine.state.settings.sound_volume=400;
+   return {ratio:engine.effectsGain(1)/oldGain,peaks:[1,2,3,4].map(n=>n*maxEffect*engine.effectsGain(n)+musicPeak*.22)};
+ },{maxEffect,musicPeak});
+ assert.equal(report.peakBounds.ratio,4);
+ assert(report.peakBounds.peaks.every(peak=>peak<.95),'Effects and music need headroom at maximum volume');
  const update=change=>dock.evaluate(({saved,change})=>{const s=structuredClone(saved);s.active=true;s.overview=false;s.view='flight';s.paused=false;s.card_audio=false;s.audio_hold=false;s.effect=null;s.settings={...s.settings,sound:true,music:true,audio_muted:false,music_volume:18};Object.assign(s,change);SkyPost.update(s);},{saved,change});
  await update({});await dock.locator('#seed-count').click();await dock.waitForTimeout(300);assert((await dock.evaluate(()=>SkyAudio.status())).musicRunning);
  for(const change of [{card_audio:true},{audio_hold:true},{paused:true},{overview:true},{active:false},{view:'route'}]){await update(change);await dock.waitForTimeout(150);const s=await dock.evaluate(()=>SkyAudio.status());assert(!s.musicRunning&&s.voices===0,JSON.stringify(change));await update({});await dock.waitForTimeout(120);}

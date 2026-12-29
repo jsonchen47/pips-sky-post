@@ -1,3 +1,7 @@
+# Pip’s Sky Post 0.8.9: louder sound effects
+
+- Set Effects volume up to 400% in Settings. Use Preview sound to try the new range. Music has its own 0 to 100% slider.
+
 # Pip’s Sky Post 0.8.8: one life
 
 - Each flight and delivery leg has one life. Landing ends the flight.

@@ -53,6 +53,12 @@
         return true;
       }catch(error){this.error=String(error);return false;}
     }
+    effectsGain(voices){
+      // Each bundled effect peaks below .16. Reserve headroom for the music
+      // when a burst of reviews plays several clips at once.
+      const requested=(this.state.settings.sound_volume??35)*.006;
+      return Math.min(requested,5/Math.max(1,voices));
+    }
     gain(bus,value){
       if(!bus||this.gains.get(bus)===value)return;
       this.gains.set(bus,value);const t=this.context.currentTime;
@@ -124,7 +130,7 @@
       if(!p.music)this.stopMusic();
       // Effects being enabled is permission to play a cue, not a reason to run.
       if(!p.music&&!this.voices.size&&!this.pendingFx.size){this.idle();return;}
-      if(this.context){this.gain(this.fx,p.effects?(s.settings.sound_volume??35)/100*.6:0);this.gain(this.music,p.music?(s.settings.music_volume??18)/100*.22:0);}
+      if(this.context){this.gain(this.fx,p.effects?this.effectsGain(this.voices.size-(this.musicVoice?1:0)):0);this.gain(this.music,p.music?(s.settings.music_volume??18)/100*.22:0);}
       if(p.music&&!this.running&&!this.musicLoading){
         this.musicLoading=true;const generation=this.musicGeneration;
         this.clip('music').then(buffer=>{
@@ -146,7 +152,7 @@
         const valid=this.pendingFx.delete(ticket);
         if(!valid||generation!==this.generation||!buffer||!this.permissions().effects||!this.ensure()){this.idle();return false;}
         const current=[...this.voices].filter(v=>v.bus===this.fx);if(current.length>=4)this.release(current[0]);
-        this.gain(this.fx,(this.state.settings.sound_volume??35)/100*.6);
+        this.gain(this.fx,this.effectsGain(Math.min(4,current.length+1)));
         this.source(buffer,this.fx);this.lastCue=name;this.played++;return true;
       });
     }

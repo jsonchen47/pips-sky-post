@@ -215,7 +215,7 @@
           return;
         }
         const value=e.target.type==='checkbox'?e.target.checked:Number(e.target.value);
-        if(['sound_volume','music_volume'].includes(key)&&(!Number.isInteger(value)||value<0||value>100))return;
+        if(['sound_volume','music_volume'].includes(key)&&(!Number.isInteger(value)||value<0||value>Number(e.target.max)))return;
         if(key==='seconds'&&(!Number.isInteger(value)||value<3||value>120)){e.target.value=state.settings.seconds;return;}
         send('settings',{[key]:value});
       });

@@ -10,6 +10,8 @@ A free, offline Anki gamification add-on. Recall flashcards to boost Pip through
 
 Choose timed or untimed flight, chase a Distance score or follow the Journey, and switch optional music and sound effects on or off. Hard, Good and Easy earn identical rewards.
 
+Version **0.8.9** extends the effects volume to 400%.
+
 Version **0.8.8** gives each flight one life and reduces recall and pickup boosts.
 
 Version **0.8.7** keeps the dotted flight guide attached to Pip while his pose changes. Altitude labels use short ruler ticks.
@@ -30,7 +32,7 @@ Install from [AnkiWeb](https://ankiweb.net/shared/info/1395185067) with code **1
 
 For installation from a file:
 
-1. Download [pips-sky-post-0.8.8.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.8.8/pips-sky-post-0.8.8.ankiaddon).
+1. Download [pips-sky-post-0.8.9.ankiaddon](https://github.com/jsonchen47/pips-sky-post/releases/download/v0.8.9/pips-sky-post-0.8.9.ankiaddon).
 2. In Anki choose **Tools → Add-ons → Install from file**, select the package, and restart Anki.
 3. Select a deck. Pip’s resizable sidebar opens on the overview; studying uses Anki’s normal cards and answer buttons. Narrow windows put the game underneath.
 
@@ -122,7 +124,7 @@ Movement rests while checking the answer, during Pause, typing/audio/focus holds
 
 ## Optional music and sound
 
-Audio starts off. The music-note button beside the seed counter enables game audio and provides a quick master mute. Settings has separate **Sound effects** and **Background music** switches, independent 0 to 100% sliders, and a sound preview. Preferences save separately for each profile. Existing users keep their old effects choice; music is off until enabled.
+Audio starts off. The music-note button beside the seed counter enables game audio and provides a quick master mute. Settings has separate **Sound effects** and **Background music** switches, independent sliders for effects (0 to 400%) and music (0 to 100%), and a sound preview. Preferences save separately for each profile. Existing users keep their old effects choice; music is off until enabled.
 
 The original, gently looping instrumental score and effect clips are bundled with the add-on. Music plays as one buffered loop instead of being synthesized live. Recall, wind pickups, launches/rescues, landings, bubbles, boss encounters/hits, deliveries and endings use distinct soft cues. Playback works offline with no streaming service. Effects-only idle does not keep the audio device running; ordinary foreground clicks do not wake it. Card audio, typing/focus/dialog holds, Pause and leaving study silence the game. Music can continue in Settings for volume adjustment; Route/Wardrobe are quiet. Reduced motion does not force audio off.
 
